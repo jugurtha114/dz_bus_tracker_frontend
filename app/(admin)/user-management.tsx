@@ -1,45 +1,207 @@
-import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
-import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
+import React, { useEffect, useState, useCallback } from 'react';
+import {
+  View, Text, TextInput, TouchableOpacity,
+  ActivityIndicator, Alert, RefreshControl, FlatList,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
-import { Avatar } from '../../src/components/ui/Avatar';
 import { StatusBadge } from '../../src/components/ui/StatusBadge';
-import { PaginatedList } from '../../src/components/shared/PaginatedList';
-import { usePagination } from '../../src/hooks/usePagination';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 import { UserService } from '../../src/services/user.service';
 import type { User } from '../../src/types/user.types';
 
+const C = {
+  bg: '#030D1A',
+  card: 'rgba(13,31,53,0.80)',
+  primary: '#06B6D4',
+  border: 'rgba(6,182,212,0.18)',
+  text: '#F0F8FF',
+  muted: '#64748b',
+  danger: '#EF4444',
+};
+
+const ROLE_COLORS: Record<string, string> = {
+  admin: '#8B5CF6',
+  driver: '#F59E0B',
+  passenger: '#06B6D4',
+};
+
 export default function UserManagementScreen() {
-  const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<User>(
-    (page, pageSize) => UserService.list({ page, page_size: pageSize })
-  );
-  useEffect(() => { initialLoad(); }, []);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [search, setSearch] = useState('');
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+
+  const fetchUsers = useCallback(async (pageNum = 1, replace = true) => {
+    try {
+      const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
+      if (search.trim()) params.search = search.trim();
+      const res = await UserService.list(params);
+      const results = res.results ?? [];
+      setUsers((prev) => replace ? results : [...prev, ...results]);
+      setHasMore(!!res.next);
+      setPage(pageNum);
+    } catch {
+      /* keep state */
+    }
+  }, [search]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    fetchUsers(1, true).finally(() => setIsLoading(false));
+  }, [fetchUsers]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchUsers(1, true);
+    setIsRefreshing(false);
+  };
+
+  const handleLoadMore = async () => {
+    if (!hasMore || isLoadingMore) return;
+    setIsLoadingMore(true);
+    await fetchUsers(page + 1, false);
+    setIsLoadingMore(false);
+  };
+
+  const handleToggleActive = (user: User) => {
+    const isActive = user.status === 'active';
+    const action = isActive ? 'Suspendre' : 'Activer';
+    const name = `${user.first_name} ${user.last_name}`.trim() || user.email;
+
+    Alert.alert(
+      `${action} l'utilisateur`,
+      `${action} ${name} ?`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: action, style: isActive ? 'destructive' : 'default',
+          onPress: async () => {
+            setActionLoadingId(user.id);
+            try {
+              const newStatus = isActive ? 'suspended' : 'active';
+              await apiClient.patch(ENDPOINTS.USERS.DETAIL(user.id), { status: newStatus });
+              setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, status: newStatus as User['status'] } : u));
+            } catch {
+              Alert.alert('Erreur', `Impossible de ${action.toLowerCase()} cet utilisateur.`);
+            } finally {
+              setActionLoadingId(null);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const getInitials = (user: User) => {
+    const f = user.first_name?.charAt(0) ?? '';
+    const l = user.last_name?.charAt(0) ?? '';
+    return (f + l).toUpperCase() || (user.email?.charAt(0).toUpperCase() ?? '?');
+  };
+
+  const renderUser = ({ item }: { item: User }) => {
+    const isActing = actionLoadingId === item.id;
+    const isActive = item.status === 'active';
+    const roleColor = ROLE_COLORS[item.role] ?? C.primary;
+
+    return (
+      <GlassCard style={{ marginHorizontal: 16, marginBottom: 10, padding: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {/* Avatar */}
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: `${roleColor}22`, borderWidth: 1.5, borderColor: roleColor, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: roleColor, fontWeight: '800', fontSize: 15 }}>{getInitials(item)}</Text>
+          </View>
+
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ color: C.text, fontWeight: '700', fontSize: 14 }}>
+              {item.first_name} {item.last_name}
+            </Text>
+            <Text style={{ color: C.muted, fontSize: 12 }}>{item.email}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+              <View style={{ backgroundColor: `${roleColor}22`, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}>
+                <Text style={{ color: roleColor, fontSize: 10, fontWeight: '700', textTransform: 'capitalize' }}>{item.role}</Text>
+              </View>
+              <StatusBadge status={item.status} />
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => handleToggleActive(item)}
+            disabled={isActing}
+            style={{
+              paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
+              backgroundColor: isActive ? 'rgba(100,116,139,0.12)' : 'rgba(6,182,212,0.12)',
+              borderWidth: 1,
+              borderColor: isActive ? 'rgba(100,116,139,0.25)' : 'rgba(6,182,212,0.30)',
+              alignItems: 'center', justifyContent: 'center', minWidth: 80,
+            }}
+          >
+            {isActing ? (
+              <ActivityIndicator size="small" color={isActive ? '#64748b' : C.primary} />
+            ) : (
+              <Text style={{ color: isActive ? '#64748b' : C.primary, fontWeight: '700', fontSize: 12 }}>
+                {isActive ? 'Suspendre' : 'Activer'}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </GlassCard>
+    );
+  };
 
   return (
-    <ScreenContainer>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <AppBar title="Gestion des utilisateurs" showBack variant="glass" />
-      <PaginatedList
-        data={data}
-        renderItem={({ item }) => (
-          <View className="px-4">
-            <GlassCard className="p-4 flex-row items-center gap-3">
-              <Avatar name={`${item.first_name} ${item.last_name}`} uri={item.avatar} size="sm" />
-              <View className="flex-1 gap-1">
-                <Text className="text-text-primary font-semibold text-sm">{item.first_name} {item.last_name}</Text>
-                <Text className="text-text-secondary text-xs">{item.email}</Text>
-              </View>
-              <View className="items-end gap-1">
-                <StatusBadge status={item.status as 'active' | 'inactive' | 'suspended'} />
-                <Text className="text-text-muted text-xs capitalize">{item.role}</Text>
-              </View>
-            </GlassCard>
-          </View>
-        )}
-        keyExtractor={(item) => item.id} isLoading={isLoading} error={error} hasMore={hasMore}
-        onLoadMore={loadMore} onRefresh={refresh} isRefreshing={isRefreshing}
-        emptyTitle="Aucun utilisateur" emptyIcon="account-group" estimatedItemSize={80} contentContainerStyle={{ paddingTop: 12 }}
-      />
-    </ScreenContainer>
+
+      <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, height: 46, gap: 8 }}>
+          <MaterialCommunityIcons name="magnify" size={18} color={C.muted} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Rechercher par nom ou email..."
+            placeholderTextColor={C.muted}
+            style={{ flex: 1, color: C.text, fontSize: 14 }}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+
+      {isLoading ? (
+        <View style={{ paddingHorizontal: 16, gap: 10 }}>
+          {[1, 2, 3].map((i) => (
+            <View key={i} style={{ backgroundColor: C.card, borderRadius: 14, padding: 14, gap: 8 }}>
+              <SkeletonLoader height={14} />
+              <SkeletonLoader width="60%" height={12} />
+            </View>
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          data={users}
+          keyExtractor={(item) => item.id}
+          renderItem={renderUser}
+          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={C.primary} />}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.3}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}
+          ListEmptyComponent={<EmptyState icon="account-group" title="Aucun utilisateur" message="Aucun résultat pour cette recherche." />}
+          ListFooterComponent={isLoadingMore ? <ActivityIndicator color={C.primary} style={{ marginVertical: 16 }} /> : null}
+        />
+      )}
+    </SafeAreaView>
   );
 }

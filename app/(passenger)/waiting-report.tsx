@@ -1,86 +1,151 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { CounterWidget } from '../../src/components/ui/CounterWidget';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { SelectField } from '../../src/components/forms/SelectField';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { TrackingService } from '../../src/services/tracking.service';
 import { StopService } from '../../src/services/stop.service';
 import type { Stop } from '../../src/types/stop.types';
 
+const C = {
+  bg: '#030D1A',
+  primary: '#06B6D4',
+  border: 'rgba(6,182,212,0.18)',
+  text: '#F0F8FF',
+  muted: '#64748b',
+  card: 'rgba(13,31,53,0.80)',
+};
+
 export default function WaitingReportScreen() {
   const router = useRouter();
-  const { stopId: preselectedStopId } = useLocalSearchParams<{ stopId?: string }>();
+  const { stopId: preselectedStopId, stopName: preselectedStopName } = useLocalSearchParams<{ stopId?: string; stopName?: string }>();
+
   const [count, setCount] = useState(1);
   const [stopId, setStopId] = useState(preselectedStopId ?? '');
   const [stops, setStops] = useState<Stop[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingStops, setIsLoadingStops] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    StopService.list({ page_size: 50 }).then((r) => setStops(r.results)).catch(() => {});
+    StopService.list({ page_size: 100 })
+      .then((r) => setStops(r.results ?? []))
+      .catch(() => {})
+      .finally(() => setIsLoadingStops(false));
   }, []);
 
   const handleSubmit = async () => {
-    if (!stopId) return;
-    setIsLoading(true);
+    if (!stopId) {
+      Alert.alert('Arrêt requis', 'Veuillez sélectionner un arrêt.');
+      return;
+    }
+    setIsSubmitting(true);
     try {
       await TrackingService.reportWaiting({ stop: stopId, count });
       setSubmitted(true);
-      setTimeout(() => router.back(), 2000);
-    } catch {} finally { setIsLoading(false); }
+      setTimeout(() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace('/(passenger)/' as never);
+        }
+      }, 2000);
+    } catch (err: any) {
+      const message = err?.response?.data?.detail ?? err?.message ?? 'Impossible d\'envoyer le signalement.';
+      Alert.alert('Erreur', message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  // Find stop name for display when preselected
+  const selectedStop = stops.find((s) => s.id === stopId);
+  const displayStopName = preselectedStopName ?? selectedStop?.name;
   const stopOptions = stops.map((s) => ({ label: s.name, value: s.id }));
 
   return (
-    <SafeAreaView className="flex-1 bg-background-dark">
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <AppBar title="Signaler l'attente" showBack variant="glass" />
-      <ScrollView className="flex-1 px-4" contentContainerStyle={{ gap: 20, paddingTop: 20, paddingBottom: 40 }}>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ gap: 20, paddingTop: 20, paddingHorizontal: 16, paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+      >
         {submitted ? (
-          <View className="items-center py-16 gap-4">
-            <View className="w-20 h-20 rounded-full glass-primary items-center justify-center">
-              <MaterialCommunityIcons name="check-circle" size={36} color="#06B6D4" />
+          <View style={{ alignItems: 'center', paddingVertical: 64, gap: 16 }}>
+            <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 2, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+              <MaterialCommunityIcons name="check-circle" size={40} color={C.primary} />
             </View>
-            <View className="items-center gap-2">
-              <Text className="text-text-primary font-bold text-xl">Signalement envoyé !</Text>
-              <Text className="text-text-secondary text-sm text-center">Merci pour votre contribution. Vous gagnez des points !</Text>
+            <View style={{ alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: C.text, fontWeight: '800', fontSize: 22, textAlign: 'center' }}>Signalement envoyé !</Text>
+              <Text style={{ color: C.muted, fontSize: 14, textAlign: 'center', lineHeight: 20 }}>
+                Merci pour votre contribution.{'\n'}Vous gagnez des points de réputation !
+              </Text>
             </View>
           </View>
         ) : (
           <>
-            <GlassCard className="p-5 gap-4">
-              <View className="flex-row items-center gap-2">
-                <MaterialCommunityIcons name="map-marker" size={18} color="#06B6D4" />
-                <Text className="text-text-primary font-semibold">Arrêt</Text>
+            {/* Stop selection */}
+            <GlassCard style={{ padding: 16, gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <MaterialCommunityIcons name="map-marker" size={18} color={C.primary} />
+                <Text style={{ color: C.text, fontWeight: '600', fontSize: 15 }}>Arrêt</Text>
               </View>
-              <SelectField
-                placeholder="Sélectionner un arrêt"
-                options={stopOptions}
-                value={stopId}
-                onChange={setStopId}
-              />
+
+              {preselectedStopId && displayStopName ? (
+                // Show pre-selected stop name as a non-editable chip
+                <View style={{ backgroundColor: 'rgba(6,182,212,0.10)', borderRadius: 10, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <MaterialCommunityIcons name="map-marker-check" size={18} color={C.primary} />
+                  <Text style={{ color: C.text, fontWeight: '600', fontSize: 14 }}>{displayStopName}</Text>
+                </View>
+              ) : isLoadingStops ? (
+                <SkeletonLoader height={46} borderRadius={12} />
+              ) : (
+                <SelectField
+                  placeholder="Sélectionner un arrêt"
+                  options={stopOptions}
+                  value={stopId}
+                  onChange={setStopId}
+                />
+              )}
             </GlassCard>
 
-            <GlassCard className="p-5 gap-5 items-center">
-              <View className="flex-row items-center gap-2">
-                <MaterialCommunityIcons name="account-group" size={18} color="#06B6D4" />
-                <Text className="text-text-primary font-semibold">Nombre de personnes en attente</Text>
+            {/* Counter */}
+            <GlassCard style={{ padding: 20, gap: 16, alignItems: 'center' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <MaterialCommunityIcons name="account-group" size={20} color={C.primary} />
+                <Text style={{ color: C.text, fontWeight: '600', fontSize: 15 }}>Personnes en attente</Text>
               </View>
+
               <CounterWidget value={count} min={1} max={200} onChange={setCount} />
-              <Text className="text-text-secondary text-xs text-center">Estimez le nombre de personnes attendant à l'arrêt</Text>
+
+              <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
+                Estimez le nombre de personnes attendant à cet arrêt
+              </Text>
+            </GlassCard>
+
+            {/* Info card */}
+            <GlassCard style={{ padding: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+              <MaterialCommunityIcons name="information-outline" size={18} color={C.primary} style={{ marginTop: 1 }} />
+              <Text style={{ color: C.muted, fontSize: 12, flex: 1, lineHeight: 18 }}>
+                Vos signalements aident les autres passagers à planifier leur trajet. Plus vos signalements sont précis, plus vous gagnez de points.
+              </Text>
             </GlassCard>
 
             <PrimaryButton
               label="Envoyer le signalement"
               onPress={handleSubmit}
-              loading={isLoading}
-              disabled={!stopId}
+              loading={isSubmitting}
+              disabled={!stopId || isSubmitting}
               icon="send"
+              size="lg"
             />
           </>
         )}

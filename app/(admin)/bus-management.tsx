@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  Modal, ActivityIndicator, Alert, RefreshControl, FlatList,
+  Modal, ActivityIndicator, Alert, RefreshControl, FlatList, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -14,6 +14,9 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { BusService } from '../../src/services/bus.service';
 import type { Bus } from '../../src/types/bus.types';
+
+const BUS_TABS = ['Tous', 'En attente', 'Approuvés'] as const;
+type BusTab = typeof BUS_TABS[number];
 
 const C = {
   bg: '#030D1A',
@@ -41,15 +44,24 @@ export default function AdminBusManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<BusTab>('Tous');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreateForm>(EMPTY_FORM);
   const [creating, setCreating] = useState(false);
 
+  // Reject modal state
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectTargetBus, setRejectTargetBus] = useState<Bus | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const [isRejecting, setIsRejecting] = useState(false);
+
   const fetchBuses = useCallback(async (pageNum = 1, replace = true) => {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
       if (search.trim()) params.search = search.trim();
+      if (activeTab === 'En attente') params.status = 'pending_approval';
+      else if (activeTab === 'Approuvés') params.status = 'active';
       const res = await BusService.list(params);
       const results = res.results ?? [];
       setBuses((prev) => replace ? results : [...prev, ...results]);
@@ -58,7 +70,7 @@ export default function AdminBusManagementScreen() {
     } catch {
       /* keep state */
     }
-  }, [search]);
+  }, [search, activeTab]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -91,27 +103,24 @@ export default function AdminBusManagementScreen() {
   };
 
   const handleReject = (bus: Bus) => {
-    Alert.alert(
-      'Rejeter le bus',
-      `Rejeter le bus ${bus.license_plate} ?`,
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Rejeter', style: 'destructive',
-          onPress: async () => {
-            setActionLoadingId(bus.id);
-            try {
-              await BusService.reject(bus.id, 'Rejeté par admin');
-              setBuses((prev) => prev.map((b) => b.id === bus.id ? { ...b, status: 'inactive' } : b));
-            } catch {
-              Alert.alert('Erreur', 'Impossible de rejeter ce bus.');
-            } finally {
-              setActionLoadingId(null);
-            }
-          },
-        },
-      ],
-    );
+    setRejectTargetBus(bus);
+    setRejectReason('');
+    setShowRejectModal(true);
+  };
+
+  const confirmReject = async () => {
+    if (!rejectTargetBus) return;
+    setIsRejecting(true);
+    try {
+      await BusService.reject(rejectTargetBus.id, rejectReason.trim() || 'Rejeté par admin');
+      setBuses((prev) => prev.map((b) => b.id === rejectTargetBus.id ? { ...b, status: 'inactive' } : b));
+      setShowRejectModal(false);
+      setRejectTargetBus(null);
+    } catch {
+      Alert.alert('Erreur', 'Impossible de rejeter ce bus.');
+    } finally {
+      setIsRejecting(false);
+    }
   };
 
   const handleSuspend = (bus: Bus) => {
@@ -251,7 +260,7 @@ export default function AdminBusManagementScreen() {
       />
 
       {/* Search */}
-      <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, height: 46, gap: 8 }}>
           <MaterialCommunityIcons name="magnify" size={18} color={C.muted} />
           <TextInput
@@ -268,6 +277,19 @@ export default function AdminBusManagementScreen() {
           )}
         </View>
       </View>
+
+      {/* Filter Tabs */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 48 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8, flexDirection: 'row' }}>
+        {BUS_TABS.map((tab) => (
+          <TouchableOpacity
+            key={tab}
+            onPress={() => setActiveTab(tab)}
+            style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border }}
+          >
+            <Text style={{ color: activeTab === tab ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 13 }}>{tab}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       {isLoading ? (
         <View style={{ paddingHorizontal: 16, gap: 10 }}>
@@ -322,6 +344,55 @@ export default function AdminBusManagementScreen() {
               </View>
             </View>
             <PrimaryButton label="Créer le bus" onPress={handleCreate} loading={creating} icon="bus-plus" size="lg" />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Reject with Reason Modal */}
+      <Modal visible={showRejectModal} transparent animationType="fade" onRequestClose={() => setShowRejectModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+              <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>Rejeter le bus</Text>
+              <TouchableOpacity onPress={() => setShowRejectModal(false)}>
+                <MaterialCommunityIcons name="close" size={24} color={C.muted} />
+              </TouchableOpacity>
+            </View>
+            {rejectTargetBus && (
+              <View style={{ backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+                <Text style={{ color: C.text, fontWeight: '600' }}>{rejectTargetBus.license_plate}</Text>
+                <Text style={{ color: C.muted, fontSize: 12 }}>{rejectTargetBus.model}</Text>
+              </View>
+            )}
+            <InputField
+              label="Raison du rejet (optionnel)"
+              placeholder="Ex: Documents non conformes"
+              value={rejectReason}
+              onChangeText={setRejectReason}
+              leftIcon="alert-circle-outline"
+            />
+            <View style={{ gap: 10, marginTop: 20 }}>
+              <TouchableOpacity
+                onPress={confirmReject}
+                disabled={isRejecting}
+                style={{ height: 50, borderRadius: 14, backgroundColor: 'rgba(239,68,68,0.12)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
+              >
+                {isRejecting
+                  ? <ActivityIndicator size="small" color={C.danger} />
+                  : (
+                    <>
+                      <MaterialCommunityIcons name="close-circle-outline" size={18} color={C.danger} />
+                      <Text style={{ color: C.danger, fontWeight: '700', fontSize: 15 }}>Confirmer le rejet</Text>
+                    </>
+                  )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowRejectModal(false)}
+                style={{ height: 50, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(6,182,212,0.4)', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ color: C.primary, fontWeight: '700', fontSize: 15 }}>Annuler</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
