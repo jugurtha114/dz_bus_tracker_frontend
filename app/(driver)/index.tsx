@@ -1,0 +1,101 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GlassCard } from '../../src/components/ui/GlassCard';
+import { Avatar } from '../../src/components/ui/Avatar';
+import { StatCard } from '../../src/components/ui/StatCard';
+import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
+import { SectionHeader } from '../../src/components/ui/SectionHeader';
+import { StatusBadge } from '../../src/components/ui/StatusBadge';
+import { useAuthStore } from '../../src/stores/auth.store';
+import { useTrackingStore } from '../../src/stores/tracking.store';
+import { DriverService } from '../../src/services/driver.service';
+import { TrackingService } from '../../src/services/tracking.service';
+import type { Driver } from '../../src/types/driver.types';
+
+export default function DriverDashboardScreen() {
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const { activeTrip, setActiveTrip } = useTrackingStore();
+  const [driver, setDriver] = useState<Driver | null>(null);
+
+  useEffect(() => {
+    DriverService.getMyProfile().then(setDriver).catch(() => {});
+    TrackingService.getActiveTrip().then((t) => t && setActiveTrip(t)).catch(() => {});
+  }, []);
+
+  const fullName = user ? `${user.first_name} ${user.last_name}` : '';
+
+  return (
+    <SafeAreaView className="flex-1 bg-background-dark">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View className="flex-row items-center gap-3">
+          <Avatar uri={user?.avatar} name={fullName} size="lg" />
+          <View className="flex-1">
+            <Text className="text-text-secondary text-sm">Bonjour,</Text>
+            <Text className="text-text-primary font-black text-xl">{user?.first_name}</Text>
+            {driver && <StatusBadge status={driver.status as 'approved' | 'pending'} />}
+          </View>
+          <TouchableOpacity onPress={() => router.push('/(driver)/notifications' as never)} className="min-w-[44px] min-h-[44px] items-center justify-center">
+            <MaterialCommunityIcons name="bell-outline" size={24} color="#f1f5f3" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Active Trip */}
+        {activeTrip ? (
+          <GlassCard variant="primary" className="p-4 gap-3">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2">
+                <View className="w-2 h-2 rounded-full bg-green-400" />
+                <Text className="text-primary font-semibold">Trajet en cours</Text>
+              </View>
+              <StatusBadge status="active" />
+            </View>
+            <PrimaryButton label="Gérer le trajet" onPress={() => router.push('/(driver)/tracking' as never)} />
+          </GlassCard>
+        ) : (
+          <PrimaryButton
+            label="Démarrer un trajet"
+            onPress={() => router.push('/(driver)/trip-start' as never)}
+            icon="play-circle"
+            size="lg"
+          />
+        )}
+
+        {/* Stats */}
+        {driver && (
+          <>
+            <SectionHeader title="Performances" action={{ label: 'Détails', onPress: () => router.push('/(driver)/performance' as never) }} />
+            <View className="flex-row gap-3">
+              <StatCard icon="bus-clock" label="Trajets" value={driver.total_trips} />
+              <StatCard icon="star" label="Note" value={driver.rating.toFixed(1)} iconColor="#f59e0b" />
+            </View>
+            <View className="flex-row gap-3">
+              <StatCard icon="map-marker-distance" label="Distance (km)" value={Math.round(driver.total_distance)} />
+            </View>
+          </>
+        )}
+
+        {/* Quick Actions */}
+        <SectionHeader title="Actions rapides" />
+        <View className="flex-row gap-3 flex-wrap">
+          {[
+            { icon: 'bus', label: 'Mes bus', route: '/(driver)/bus-management' },
+            { icon: 'calendar-clock', label: 'Horaires', route: '/(driver)/schedules' },
+            { icon: 'star-outline', label: 'Avis', route: '/(driver)/ratings' },
+          ].map((item) => (
+            <TouchableOpacity key={item.route} onPress={() => router.push(item.route as never)} className="flex-1 min-w-[28%]">
+              <GlassCard className="p-4 items-center gap-2">
+                <MaterialCommunityIcons name={item.icon as never} size={24} color="#21c45d" />
+                <Text className="text-text-secondary text-xs text-center">{item.label}</Text>
+              </GlassCard>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
