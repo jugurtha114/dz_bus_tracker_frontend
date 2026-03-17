@@ -1,13 +1,15 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  ActivityIndicator, Alert, RefreshControl, FlatList,
+  View, Text, TextInput, TouchableOpacity, Modal,
+  ActivityIndicator, Alert, RefreshControl, FlatList, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { StatusBadge } from '../../src/components/ui/StatusBadge';
+import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
+import { InputField } from '../../src/components/ui/InputField';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { DriverService } from '../../src/services/driver.service';
@@ -22,7 +24,13 @@ const C = {
   muted: '#64748b',
   danger: '#EF4444',
   warn: '#F59E0B',
+  success: '#10B981',
 };
+
+const DRIVER_TABS = ['Tous', 'En attente', 'Approuvés', 'Suspendus'] as const;
+type DriverTab = typeof DRIVER_TABS[number];
+
+type ReasonModalMode = 'reject' | 'suspend';
 
 export default function DriverManagementScreen() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -32,21 +40,32 @@ export default function DriverManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<DriverTab>('Tous');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+
+  // Reason modal
+  const [showReasonModal, setShowReasonModal] = useState(false);
+  const [reasonModalMode, setReasonModalMode] = useState<ReasonModalMode>('reject');
+  const [reasonTargetDriver, setReasonTargetDriver] = useState<Driver | null>(null);
+  const [reason, setReason] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchDrivers = useCallback(async (pageNum = 1, replace = true) => {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
       if (search.trim()) params.search = search.trim();
+      if (activeTab === 'En attente') params.status = 'pending_approval';
+      else if (activeTab === 'Approuvés') params.status = 'approved';
+      else if (activeTab === 'Suspendus') params.status = 'suspended';
       const res = await DriverService.list(params);
       const results = res.results ?? [];
       setDrivers((prev) => replace ? results : [...prev, ...results]);
       setHasMore(!!res.next);
       setPage(pageNum);
     } catch {
-      /* keep state */
+      // keep state
     }
-  }, [search]);
+  }, [search, activeTab]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -78,29 +97,38 @@ export default function DriverManagementScreen() {
     }
   };
 
-  const handleSuspend = (driver: Driver) => {
-    const name = `${driver.user_details?.first_name ?? ''} ${driver.user_details?.last_name ?? ''}`.trim();
-    Alert.alert(
-      'Suspendre le chauffeur',
-      `Suspendre ${name || 'ce chauffeur'} ?`,
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Suspendre', style: 'destructive',
-          onPress: async () => {
-            setActionLoadingId(driver.id);
-            try {
-              await DriverService.suspend(driver.id, 'Suspendu par admin');
-              setDrivers((prev) => prev.map((d) => d.id === driver.id ? { ...d, status: 'suspended' } : d));
-            } catch {
-              Alert.alert('Erreur', 'Impossible de suspendre ce chauffeur.');
-            } finally {
-              setActionLoadingId(null);
-            }
-          },
-        },
-      ],
-    );
+  const openRejectModal = (driver: Driver) => {
+    setReasonTargetDriver(driver);
+    setReasonModalMode('reject');
+    setReason('');
+    setShowReasonModal(true);
+  };
+
+  const openSuspendModal = (driver: Driver) => {
+    setReasonTargetDriver(driver);
+    setReasonModalMode('suspend');
+    setReason('');
+    setShowReasonModal(true);
+  };
+
+  const confirmAction = async () => {
+    if (!reasonTargetDriver) return;
+    setIsSubmitting(true);
+    try {
+      if (reasonModalMode === 'reject') {
+        await DriverService.reject(reasonTargetDriver.id, reason.trim() || 'Documents non conformes');
+        setDrivers((prev) => prev.map((d) => d.id === reasonTargetDriver.id ? { ...d, status: 'rejected' } : d));
+      } else {
+        await DriverService.suspend(reasonTargetDriver.id, reason.trim() || 'Suspendu par admin');
+        setDrivers((prev) => prev.map((d) => d.id === reasonTargetDriver.id ? { ...d, status: 'suspended' } : d));
+      }
+      setShowReasonModal(false);
+      setReasonTargetDriver(null);
+    } catch {
+      Alert.alert('Erreur', `Impossible de ${reasonModalMode === 'reject' ? 'rejeter' : 'suspendre'} ce chauffeur.`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getStatusBadge = (status: Driver['status']): 'approved' | 'pending' | 'rejected' | 'suspended' => {
@@ -115,7 +143,7 @@ export default function DriverManagementScreen() {
     const isPending = item.status === 'pending_approval';
     const isApproved = item.status === 'approved';
     const name = `${item.user_details?.first_name ?? ''} ${item.user_details?.last_name ?? ''}`.trim() || 'Chauffeur';
-    const stars = Math.round(item.rating ?? 0);
+    const stars = Math.round(typeof item.rating === 'string' ? parseFloat(item.rating) : (item.rating ?? 0));
 
     return (
       <GlassCard style={{ marginHorizontal: 16, marginBottom: 10, padding: 14 }}>
@@ -130,7 +158,9 @@ export default function DriverManagementScreen() {
               {[1, 2, 3, 4, 5].map((s) => (
                 <MaterialCommunityIcons key={s} name={s <= stars ? 'star' : 'star-outline'} size={12} color={s <= stars ? C.warn : C.muted} />
               ))}
-              <Text style={{ color: C.muted, fontSize: 11, marginLeft: 2 }}>{(item.rating ?? 0).toFixed(1)}</Text>
+              <Text style={{ color: C.muted, fontSize: 11, marginLeft: 2 }}>
+                {(typeof item.rating === 'string' ? parseFloat(item.rating) : (item.rating ?? 0)).toFixed(1)}
+              </Text>
             </View>
           </View>
           <StatusBadge status={getStatusBadge(item.status)} />
@@ -138,24 +168,34 @@ export default function DriverManagementScreen() {
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
           {isPending && (
-            <TouchableOpacity
-              onPress={() => handleApprove(item)}
-              disabled={isActing}
-              style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
-            >
-              {isActing
-                ? <ActivityIndicator size="small" color={C.primary} />
-                : (
-                  <>
-                    <MaterialCommunityIcons name="check" size={16} color={C.primary} />
-                    <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Approuver</Text>
-                  </>
-                )}
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity
+                onPress={() => handleApprove(item)}
+                disabled={isActing}
+                style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+              >
+                {isActing
+                  ? <ActivityIndicator size="small" color={C.primary} />
+                  : (
+                    <>
+                      <MaterialCommunityIcons name="check" size={16} color={C.primary} />
+                      <Text style={{ color: C.primary, fontWeight: '700', fontSize: 13 }}>Approuver</Text>
+                    </>
+                  )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => openRejectModal(item)}
+                disabled={isActing}
+                style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+              >
+                <MaterialCommunityIcons name="close" size={16} color={C.danger} />
+                <Text style={{ color: C.danger, fontWeight: '700', fontSize: 13 }}>Rejeter</Text>
+              </TouchableOpacity>
+            </>
           )}
           {isApproved && (
             <TouchableOpacity
-              onPress={() => handleSuspend(item)}
+              onPress={() => openSuspendModal(item)}
               disabled={isActing}
               style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(100,116,139,0.10)', borderWidth: 1, borderColor: 'rgba(100,116,139,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
             >
@@ -171,7 +211,10 @@ export default function DriverManagementScreen() {
           )}
           <TouchableOpacity
             style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
-            onPress={() => Alert.alert(name, `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone ?? '-'}\nPermis: ${item.license_number}\nTrajets: ${item.total_trips ?? 0}`)}
+            onPress={() => Alert.alert(
+              name,
+              `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone ?? '-'}\nPermis: ${item.license_number}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`
+            )}
           >
             <MaterialCommunityIcons name="eye-outline" size={18} color={C.primary} />
           </TouchableOpacity>
@@ -184,7 +227,8 @@ export default function DriverManagementScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <AppBar title="Gestion des chauffeurs" showBack variant="glass" />
 
-      <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}>
+      {/* Search */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, height: 46, gap: 8 }}>
           <MaterialCommunityIcons name="magnify" size={18} color={C.muted} />
           <TextInput
@@ -201,6 +245,19 @@ export default function DriverManagementScreen() {
           )}
         </View>
       </View>
+
+      {/* Filter Tabs */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 48 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8, flexDirection: 'row' }}>
+        {DRIVER_TABS.map((tab) => (
+          <TouchableOpacity
+            key={tab}
+            onPress={() => setActiveTab(tab)}
+            style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border }}
+          >
+            <Text style={{ color: activeTab === tab ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 13 }}>{tab}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
       {isLoading ? (
         <View style={{ paddingHorizontal: 16, gap: 10 }}>
@@ -225,6 +282,80 @@ export default function DriverManagementScreen() {
           ListFooterComponent={isLoadingMore ? <ActivityIndicator color={C.primary} style={{ marginVertical: 16 }} /> : null}
         />
       )}
+
+      {/* Reject / Suspend with Reason Modal */}
+      <Modal visible={showReasonModal} transparent animationType="fade" onRequestClose={() => setShowReasonModal(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+              <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>
+                {reasonModalMode === 'reject' ? 'Rejeter le chauffeur' : 'Suspendre le chauffeur'}
+              </Text>
+              <TouchableOpacity onPress={() => setShowReasonModal(false)}>
+                <MaterialCommunityIcons name="close" size={24} color={C.muted} />
+              </TouchableOpacity>
+            </View>
+
+            {reasonTargetDriver && (
+              <View style={{ backgroundColor: 'rgba(13,31,53,0.50)', borderRadius: 10, padding: 12, marginBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <MaterialCommunityIcons name="account-tie" size={28} color={C.primary} />
+                <View>
+                  <Text style={{ color: C.text, fontWeight: '700' }}>
+                    {`${reasonTargetDriver.user_details?.first_name ?? ''} ${reasonTargetDriver.user_details?.last_name ?? ''}`.trim() || 'Chauffeur'}
+                  </Text>
+                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {reasonTargetDriver.license_number}</Text>
+                </View>
+              </View>
+            )}
+
+            <InputField
+              label={`Raison ${reasonModalMode === 'reject' ? 'du rejet' : 'de la suspension'} (optionnel)`}
+              placeholder={reasonModalMode === 'reject' ? 'Ex: Documents non conformes' : 'Ex: Comportement inapproprié'}
+              value={reason}
+              onChangeText={setReason}
+              leftIcon="alert-circle-outline"
+            />
+
+            <View style={{ gap: 10, marginTop: 20 }}>
+              <TouchableOpacity
+                onPress={confirmAction}
+                disabled={isSubmitting}
+                style={{
+                  height: 50, borderRadius: 14,
+                  backgroundColor: reasonModalMode === 'reject' ? 'rgba(239,68,68,0.12)' : 'rgba(100,116,139,0.15)',
+                  borderWidth: 1,
+                  borderColor: reasonModalMode === 'reject' ? 'rgba(239,68,68,0.35)' : 'rgba(100,116,139,0.30)',
+                  alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8,
+                }}
+              >
+                {isSubmitting
+                  ? <ActivityIndicator size="small" color={reasonModalMode === 'reject' ? C.danger : '#64748b'} />
+                  : (
+                    <>
+                      <MaterialCommunityIcons
+                        name={reasonModalMode === 'reject' ? 'close-circle-outline' : 'pause-circle-outline'}
+                        size={18}
+                        color={reasonModalMode === 'reject' ? C.danger : '#64748b'}
+                      />
+                      <Text style={{
+                        color: reasonModalMode === 'reject' ? C.danger : '#64748b',
+                        fontWeight: '700', fontSize: 15,
+                      }}>
+                        {reasonModalMode === 'reject' ? 'Confirmer le rejet' : 'Confirmer la suspension'}
+                      </Text>
+                    </>
+                  )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowReasonModal(false)}
+                style={{ height: 50, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(6,182,212,0.4)', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ color: C.primary, fontWeight: '700', fontSize: 15 }}>Annuler</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
