@@ -6,12 +6,38 @@ import { AppBar } from '../../src/components/ui/AppBar';
 import { StatCard } from '../../src/components/ui/StatCard';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 import { DriverService } from '../../src/services/driver.service';
 import type { DriverPerformance } from '../../src/types/driver.types';
 
 export default function DriverPerformanceScreen() {
   const [perf, setPerf] = useState<DriverPerformance | null>(null);
-  useEffect(() => { DriverService.getPerformance().then(setPerf).catch(() => {}); }, []);
+  useEffect(() => {
+    async function load() {
+      const [profileRes, perfRes, tripsRes] = await Promise.allSettled([
+        DriverService.getMyProfile(),
+        apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
+        apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`),
+      ]);
+      const driver = profileRes.status === 'fulfilled' ? profileRes.value : null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const perfRaw: any = perfRes.status === 'fulfilled'
+        ? (Array.isArray(perfRes.value.data) ? perfRes.value.data[0] : (perfRes.value.data?.results?.[0] ?? perfRes.value.data))
+        : null;
+      const totalTrips = tripsRes.status === 'fulfilled' ? (tripsRes.value.data?.count ?? 0) : 0;
+      setPerf({
+        total_trips: totalTrips,
+        total_distance: 0,
+        average_rating: driver ? parseFloat(String(driver.rating ?? 0)) : 0,
+        on_time_percentage: perfRaw?.on_time_percentage ?? 0,
+        total_passengers: 0,
+        this_month_trips: 0,
+        this_month_earnings: 0,
+      });
+    }
+    load();
+  }, []);
 
   return (
     <ScreenContainer scrollable>
@@ -19,11 +45,11 @@ export default function DriverPerformanceScreen() {
       <View className="px-4 pt-4 gap-4">
         <View className="flex-row gap-3">
           <StatCard icon="bus-clock" label="Trajets totaux" value={perf?.total_trips ?? 0} />
-          <StatCard icon="star" label="Note moyenne" value={perf ? perf.average_rating.toFixed(1) : '–'} iconColor="#f59e0b" />
+          <StatCard icon="star" label="Note moyenne" value={perf ? parseFloat(String(perf.average_rating ?? 0)).toFixed(1) : '–'} iconColor="#f59e0b" />
         </View>
         <View className="flex-row gap-3">
           <StatCard icon="account-group" label="Passagers totaux" value={perf?.total_passengers ?? 0} />
-          <StatCard icon="map-marker-distance" label="Km totaux" value={perf ? Math.round(perf.total_distance) : 0} />
+          <StatCard icon="map-marker-distance" label="Km totaux" value={perf ? Math.round(parseFloat(String(perf.total_distance ?? 0))) : 0} />
         </View>
         {perf && (
           <GlassCard className="p-4 gap-3">

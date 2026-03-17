@@ -5,13 +5,24 @@ import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { EmptyState } from '../../src/components/ui/EmptyState';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 import { ScheduleService } from '../../src/services/schedule.service';
 
 const DAYS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
 export default function DriverSchedulesScreen() {
   const [schedules, setSchedules] = useState<any[]>([]);
-  useEffect(() => { ScheduleService.list().then((r) => setSchedules(r.results)).catch(() => {}); }, []);
+  const [lineNames, setLineNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    ScheduleService.list().then((r) => setSchedules(r.results ?? [])).catch(() => {});
+    apiClient.get(`${ENDPOINTS.LINES.LIST}?page_size=200`).then(({ data }) => {
+      const map: Record<string, string> = {};
+      ((data.results ?? data) as any[]).forEach((l: any) => { map[l.id] = l.code || l.name; });
+      setLineNames(map);
+    }).catch(() => {});
+  }, []);
 
   return (
     <ScreenContainer>
@@ -26,10 +37,16 @@ export default function DriverSchedulesScreen() {
             renderItem={({ item }) => (
               <GlassCard className="p-4 flex-row items-center gap-3">
                 <View className="w-10 h-10 rounded-xl glass-primary items-center justify-center">
-                  <Text className="text-primary text-xs font-bold">{DAYS[item.day_of_week]}</Text>
+                  <Text className="text-primary text-xs font-bold">{DAYS[item.day_of_week] ?? '--'}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-text-primary font-semibold">{item.departure_time} → {item.arrival_time}</Text>
+                  <Text className="text-text-primary font-semibold">{item.start_time} → {item.end_time}</Text>
+                  {item.line && (
+                    <Text className="text-text-secondary text-xs mt-0.5">
+                      Ligne {lineNames[item.line] ?? item.line.substring(0, 8)}
+                      {item.frequency_minutes ? ` · ${item.frequency_minutes} min` : ''}
+                    </Text>
+                  )}
                 </View>
                 <View className={`w-2 h-2 rounded-full ${item.is_active ? 'bg-green-400' : 'bg-slate-400'}`} />
               </GlassCard>

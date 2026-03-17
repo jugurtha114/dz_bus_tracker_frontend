@@ -11,6 +11,8 @@ import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { StatusBadge } from '../../src/components/ui/StatusBadge';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { useTrackingStore } from '../../src/stores/tracking.store';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 import { DriverService } from '../../src/services/driver.service';
 import { TrackingService } from '../../src/services/tracking.service';
 import type { Driver } from '../../src/types/driver.types';
@@ -20,10 +22,12 @@ export default function DriverDashboardScreen() {
   const { user } = useAuthStore();
   const { activeTrip, setActiveTrip } = useTrackingStore();
   const [driver, setDriver] = useState<Driver | null>(null);
+  const [totalTrips, setTotalTrips] = useState<number>(0);
 
   useEffect(() => {
     DriverService.getMyProfile().then(setDriver).catch(() => {});
     TrackingService.getActiveTrip().then((t) => t && setActiveTrip(t)).catch(() => {});
+    apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`).then(({ data }) => setTotalTrips(data?.count ?? 0)).catch(() => {});
   }, []);
 
   const fullName = user ? `${user.first_name} ${user.last_name}` : '';
@@ -70,11 +74,11 @@ export default function DriverDashboardScreen() {
           <>
             <SectionHeader title="Performances" action={{ label: 'Détails', onPress: () => router.push('/(driver)/performance' as never) }} />
             <View className="flex-row gap-3">
-              <StatCard icon="bus-clock" label="Trajets" value={driver.total_trips} />
-              <StatCard icon="star" label="Note" value={driver.rating.toFixed(1)} iconColor="#f59e0b" />
+              <StatCard icon="bus-clock" label="Trajets" value={totalTrips} />
+              <StatCard icon="star" label="Note" value={parseFloat(String(driver.rating ?? 0)).toFixed(1)} iconColor="#f59e0b" />
             </View>
             <View className="flex-row gap-3">
-              <StatCard icon="map-marker-distance" label="Distance (km)" value={Math.round(driver.total_distance)} />
+              <StatCard icon="map-marker-distance" label="Distance (km)" value={Math.round(parseFloat(String(driver.total_distance ?? 0)))} />
             </View>
           </>
         )}
