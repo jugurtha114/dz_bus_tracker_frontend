@@ -1,31 +1,20 @@
-import React, { useRef, useMemo, useCallback, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
-import BottomSheet from '@gorhom/bottom-sheet';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import React, { useMemo, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { BusMarker } from '../../src/components/map/BusMarker';
-import { MapControls } from '../../src/components/map/MapControls';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BusCard } from '../../src/components/cards/BusCard';
-import { BottomSheetHandle } from '../../src/components/ui/BottomSheetHandle';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { DisruptionBanner } from '../../src/components/shared/DisruptionBanner';
-import { AppBar } from '../../src/components/ui/AppBar';
 import { useActiveBuses } from '../../src/hooks/useActiveBuses';
 import { useBusesStore } from '../../src/stores/buses.store';
 import { useNotificationsStore } from '../../src/stores/notifications.store';
-import { useLocation } from '../../src/hooks/useLocation';
+import { MapWrapper } from '../../src/components/map/MapWrapper';
 
-const ALGIERS = { latitude: 36.7538, longitude: 3.0588, latitudeDelta: 0.1, longitudeDelta: 0.1 };
+const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 export default function PassengerHomeScreen() {
   const router = useRouter();
-  const mapRef = useRef<MapView>(null);
-  const bottomSheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => ['15%', '45%', '80%'], []);
-  const { location } = useLocation();
-  // Stable selectors — never call store methods inside selectors as they return new refs each render
   const busesMap = useBusesStore((s) => s.buses);
   const activeBusIds = useBusesStore((s) => s.activeBuses);
   const activeBuses = useMemo(
@@ -35,95 +24,160 @@ export default function PassengerHomeScreen() {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   useActiveBuses();
 
-  const goToMyLocation = useCallback(() => {
-    if (location) {
-      mapRef.current?.animateToRegion({
-        latitude: location.latitude,
-        longitude: location.longitude,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      }, 500);
-    }
-  }, [location]);
+  const handleBusPress = useCallback(
+    (id: string) => {
+      router.push(`/(passenger)/bus/${id}` as never);
+    },
+    [router]
+  );
 
   return (
-    <View className="flex-1 bg-background-ultra">
-      {/* Map */}
-      <MapView
-        ref={mapRef}
-        provider={PROVIDER_GOOGLE}
-        style={{ flex: 1 }}
-        initialRegion={ALGIERS}
-        customMapStyle={darkMapStyle}
-        showsUserLocation
-        showsMyLocationButton={false}
-      >
-        {activeBuses.map((bus) => (
-          <BusMarker key={bus.id} bus={bus} onPress={() => router.push(`/(passenger)/bus/${bus.id}` as never)} />
-        ))}
-      </MapView>
+    <View style={{ flex: 1, backgroundColor: '#030d1a' }}>
+      {/* Map fills entire screen */}
+      <MapWrapper
+        buses={activeBuses as any}
+        onBusPress={handleBusPress}
+        style={{ flex: 1, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      />
 
       {/* AppBar overlay */}
-      <View className="absolute top-0 left-0 right-0">
-        <AppBar
-          variant="transparent"
-          left={
-            <View className="w-10 h-10 rounded-xl glass items-center justify-center">
-              <MaterialCommunityIcons name="bus" size={20} color="#21c45d" />
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <SafeAreaView edges={['top']}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: 16,
+              paddingVertical: 10,
+              gap: 10,
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                backgroundColor: 'rgba(0,212,170,0.15)',
+                borderWidth: 1,
+                borderColor: 'rgba(0,212,170,0.3)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <MaterialCommunityIcons name="bus" size={20} color="#00D4AA" />
             </View>
-          }
-          center={
-            <TouchableOpacity onPress={() => router.push('/(passenger)/search' as never)} className="flex-row items-center gap-2 glass rounded-xl px-4 py-2 min-w-[200px]">
+            <TouchableOpacity
+              onPress={() => router.push('/(passenger)/search' as never)}
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: 'rgba(10,22,30,0.85)',
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.12)',
+                borderRadius: 12,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+              }}
+            >
               <MaterialCommunityIcons name="magnify" size={16} color="#64748b" />
-              <Text className="text-text-muted text-sm">Rechercher une ligne...</Text>
+              <Text style={{ color: '#64748b', fontSize: 14 }}>Rechercher une ligne...</Text>
             </TouchableOpacity>
-          }
-          actions={[{
-            icon: 'bell-outline',
-            onPress: () => router.push('/(passenger)/notifications' as never),
-            badge: unreadCount,
-            accessibilityLabel: 'Notifications',
-          }]}
-        />
+            <TouchableOpacity
+              onPress={() => router.push('/(passenger)/notifications' as never)}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                backgroundColor: 'rgba(10,22,30,0.85)',
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.12)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <MaterialCommunityIcons name="bell-outline" size={20} color="#f1f5f3" />
+              {unreadCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 6,
+                    backgroundColor: '#ef4444',
+                    borderRadius: 8,
+                    minWidth: 14,
+                    height: 14,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>
+                    {unreadCount}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
       </View>
 
-      {/* Map Controls */}
-      <MapControls onMyLocation={goToMyLocation} />
-
-      {/* Bottom Sheet */}
-      <BottomSheet
-        ref={bottomSheetRef}
-        index={0}
-        snapPoints={snapPoints}
-        backgroundStyle={{ backgroundColor: '#0A161E', borderTopWidth: 1, borderTopColor: 'rgba(33,196,93,0.15)' }}
-        handleComponent={() => <BottomSheetHandle />}
+      {/* Bottom panel */}
+      <View
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: 'rgba(10,22,30,0.95)',
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(0,212,170,0.2)',
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          paddingBottom: 20,
+          maxHeight: SCREEN_HEIGHT * 0.45,
+        }}
       >
-        <View className="flex-1 px-4">
+        {/* Handle */}
+        <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
+          <View
+            style={{
+              width: 40,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: 'rgba(255,255,255,0.15)',
+            }}
+          />
+        </View>
+        <View style={{ paddingHorizontal: 16 }}>
           <DisruptionBanner count={0} route="/(passenger)/disruptions" />
           <SectionHeader
             title={`${activeBuses.length} bus actifs`}
-            action={{ label: 'Voir tout', onPress: () => router.push('/(passenger)/search' as never) }}
+            action={{
+              label: 'Voir tout',
+              onPress: () => router.push('/(passenger)/search' as never),
+            }}
           />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="pb-2" contentContainerStyle={{ gap: 12 }}>
-            {activeBuses.map((bus) => (
-              <View key={bus.id} style={{ width: 220 }}>
-                <BusCard bus={bus} onPress={() => router.push(`/(passenger)/bus/${bus.id}` as never)} />
-              </View>
-            ))}
-          </ScrollView>
         </View>
-      </BottomSheet>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}
+        >
+          {activeBuses.map((bus) => (
+            <View key={bus.id} style={{ width: 220 }}>
+              <BusCard bus={bus} onPress={() => handleBusPress(bus.id)} />
+            </View>
+          ))}
+          {activeBuses.length === 0 && (
+            <View style={{ padding: 20 }}>
+              <Text style={{ color: '#64748b', fontSize: 14 }}>
+                Aucun bus actif pour le moment
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
     </View>
   );
 }
-
-const darkMapStyle = [
-  { elementType: 'geometry', stylers: [{ color: '#0a1628' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#94a3b8' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#0a1628' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1a2f24' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#1e3a2a' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#050d12' }] },
-  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-];
