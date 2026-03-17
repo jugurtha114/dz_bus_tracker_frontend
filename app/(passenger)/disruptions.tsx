@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { DisruptionCard } from '../../src/components/cards/DisruptionCard';
