@@ -98,7 +98,7 @@ export default function AdminDashboardScreen() {
         <SectionHeader title="Actions rapides" />
         <View className="flex-row flex-wrap gap-3">
           {[
-            { icon: 'map-clock', label: 'Suivi temps réel', route: '/(admin)/realtime-tracking', color: '#00D4AA' },
+            { icon: 'map-clock', label: 'Suivi temps réel', route: '/(admin)/realtime-tracking', color: '#06B6D4' },
             { icon: 'chart-bar', label: 'Analytiques', route: '/(admin)/analytics', color: '#3b82f6' },
             { icon: 'alert-circle', label: 'Anomalies', route: '/(admin)/anomaly-management', color: '#ef4444' },
             { icon: 'trophy', label: 'Gamification', route: '/(admin)/gamification-management', color: '#f59e0b' },

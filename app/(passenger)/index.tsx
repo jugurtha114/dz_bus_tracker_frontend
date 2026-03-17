@@ -10,6 +10,7 @@ import { useActiveBuses } from '../../src/hooks/useActiveBuses';
 import { useBusesStore } from '../../src/stores/buses.store';
 import { useNotificationsStore } from '../../src/stores/notifications.store';
 import { MapWrapper } from '../../src/components/map/MapWrapper';
+import { useLocation } from '../../src/hooks/useLocation';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -23,6 +24,9 @@ export default function PassengerHomeScreen() {
   );
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   useActiveBuses();
+
+  // Get user location for map centering and blue dot display
+  const { location: userLocation } = useLocation({ watch: false });
 
   const handleBusPress = useCallback(
     (id: string) => {
@@ -38,6 +42,8 @@ export default function PassengerHomeScreen() {
         buses={activeBuses as any}
         onBusPress={handleBusPress}
         style={{ flex: 1, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        userLocation={userLocation}
+        showUserLocation={true}
       />
 
       {/* AppBar overlay */}
@@ -57,14 +63,14 @@ export default function PassengerHomeScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 12,
-                backgroundColor: 'rgba(0,212,170,0.15)',
+                backgroundColor: 'rgba(6,182,212,0.15)',
                 borderWidth: 1,
-                borderColor: 'rgba(0,212,170,0.3)',
+                borderColor: 'rgba(6,182,212,0.3)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <MaterialCommunityIcons name="bus" size={20} color="#00D4AA" />
+              <MaterialCommunityIcons name="bus" size={20} color="#06B6D4" />
             </View>
             <TouchableOpacity
               onPress={() => router.push('/(passenger)/search' as never)}
@@ -132,7 +138,7 @@ export default function PassengerHomeScreen() {
           zIndex: 1000,
           backgroundColor: 'rgba(10,22,30,0.95)',
           borderTopWidth: 1,
-          borderTopColor: 'rgba(0,212,170,0.2)',
+          borderTopColor: 'rgba(6,182,212,0.2)',
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           paddingBottom: 20,

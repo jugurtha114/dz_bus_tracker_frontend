@@ -15,11 +15,11 @@ export function MapControls({ onMyLocation, onZoomIn, onZoomOut }: Props) {
         <TouchableOpacity
           onPress={onMyLocation}
           className="w-12 h-12 glass rounded-xl items-center justify-center"
-          style={{ shadowColor: '#00D4AA', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 }}
+          style={{ shadowColor: '#06B6D4', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 6 }}
           accessibilityLabel="Ma position"
           accessibilityRole="button"
         >
-          <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#00D4AA" />
+          <MaterialCommunityIcons name="crosshairs-gps" size={22} color="#06B6D4" />
         </TouchableOpacity>
       )}
       {onZoomIn && (

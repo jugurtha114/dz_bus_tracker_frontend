@@ -19,7 +19,7 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
   const fontSizes = { sm: 13, md: 15, lg: 17 };
 
   const filledStyle = {
-    backgroundColor: disabled ? 'rgba(0,212,170,0.3)' : '#00D4AA',
+    backgroundColor: disabled ? 'rgba(6,182,212,0.3)' : '#06B6D4',
     borderRadius: 14,
     height: heights[size],
     flexDirection: 'row' as const,
@@ -27,7 +27,7 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
     justifyContent: 'center' as const,
     gap: 8,
     paddingHorizontal: 20,
-    shadowColor: '#00D4AA',
+    shadowColor: '#06B6D4',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: disabled ? 0 : 0.3,
     shadowRadius: 12,
@@ -35,10 +35,10 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
   };
 
   const outlineStyle = {
-    backgroundColor: 'rgba(0,212,170,0.08)',
+    backgroundColor: 'rgba(6,182,212,0.08)',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(0,212,170,0.4)',
+    borderColor: 'rgba(6,182,212,0.4)',
     height: heights[size],
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -56,11 +56,11 @@ export function PrimaryButton({ label, onPress, loading = false, disabled = fals
       className={className}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={variant === 'filled' ? '#030D1A' : '#00D4AA'} />
+        <ActivityIndicator size="small" color={variant === 'filled' ? '#030D1A' : '#06B6D4'} />
       ) : (
         <>
-          {icon && <MaterialCommunityIcons name={icon as never} size={fontSizes[size] + 2} color={variant === 'filled' ? '#030D1A' : '#00D4AA'} />}
-          <Text style={{ color: variant === 'filled' ? '#030D1A' : '#00D4AA', fontSize: fontSizes[size], fontWeight: '700', letterSpacing: 0.3 }}>
+          {icon && <MaterialCommunityIcons name={icon as never} size={fontSizes[size] + 2} color={variant === 'filled' ? '#030D1A' : '#06B6D4'} />}
+          <Text style={{ color: variant === 'filled' ? '#030D1A' : '#06B6D4', fontSize: fontSizes[size], fontWeight: '700', letterSpacing: 0.3 }}>
             {label}
           </Text>
         </>

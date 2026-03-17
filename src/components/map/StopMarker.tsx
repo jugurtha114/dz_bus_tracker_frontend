@@ -16,7 +16,7 @@ export function StopMarker({ stop, onPress }: Props) {
       anchor={{ x: 0.5, y: 1 }}
     >
       <View style={{ alignItems: 'center' }}>
-        <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#00D4AA', borderWidth: 2, borderColor: '#fff' }} />
+        <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#06B6D4', borderWidth: 2, borderColor: '#fff' }} />
       </View>
       <Callout tooltip>
         <View style={{ backgroundColor: '#0A161E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(33,196,93,0.2)', minWidth: 100 }}>

@@ -19,19 +19,19 @@ export function BusCard({ bus, onPress, eta }: Props) {
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={{ minHeight: 44 }}>
       <GlassCard variant="card" style={{ overflow: 'hidden' }}>
         {/* Teal accent border-top */}
-        <View style={{ height: 2, backgroundColor: '#00D4AA', opacity: 0.6 }} />
+        <View style={{ height: 2, backgroundColor: '#06B6D4', opacity: 0.6 }} />
         <View style={{ padding: 14, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             {/* Bus icon badge */}
-            <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(0,212,170,0.10)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.22)', alignItems: 'center', justifyContent: 'center' }}>
-              <MaterialCommunityIcons name="bus" size={22} color="#00D4AA" />
+            <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.22)', alignItems: 'center', justifyContent: 'center' }}>
+              <MaterialCommunityIcons name="bus" size={22} color="#06B6D4" />
             </View>
 
             {/* Info */}
             <View style={{ flex: 1, gap: 3 }}>
               {/* License plate row */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ color: '#00D4AA', fontSize: 15, fontWeight: '800', letterSpacing: 1.5, fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+                <Text style={{ color: '#06B6D4', fontSize: 15, fontWeight: '800', letterSpacing: 1.5, fontVariant: ['tabular-nums'] }} numberOfLines={1}>
                   {bus.license_plate}
                 </Text>
                 <OccupancyBadge level={bus.occupancy_level} count={bus.passenger_count} capacity={bus.capacity} />
@@ -43,7 +43,7 @@ export function BusCard({ bus, onPress, eta }: Props) {
                 {eta != null && (
                   <>
                     <Text style={{ color: '#475569', fontSize: 12 }}>·</Text>
-                    <Text style={{ color: '#00D4AA', fontSize: 12, fontWeight: '600' }}>{eta} min</Text>
+                    <Text style={{ color: '#06B6D4', fontSize: 12, fontWeight: '600' }}>{eta} min</Text>
                   </>
                 )}
               </View>
@@ -53,7 +53,7 @@ export function BusCard({ bus, onPress, eta }: Props) {
           </View>
 
           {/* Occupancy progress bar */}
-          <ProgressBar progress={occupancyRatio} height={4} color="#00D4AA" />
+          <ProgressBar progress={occupancyRatio} height={4} color="#06B6D4" />
         </View>
       </GlassCard>
     </TouchableOpacity>

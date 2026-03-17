@@ -8,7 +8,7 @@ interface Props {
   className?: string;
 }
 
-export function ProgressBar({ progress, height = 6, color = '#00D4AA', className }: Props) {
+export function ProgressBar({ progress, height = 6, color = '#06B6D4', className }: Props) {
   const pct = Math.max(0, Math.min(1, progress));
   const fillColor = pct > 0.75 ? '#EF4444' : pct > 0.5 ? '#F59E0B' : color;
   return (

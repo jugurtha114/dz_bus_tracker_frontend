@@ -5,8 +5,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 type Status = 'approved' | 'pending' | 'rejected' | 'suspended' | 'active' | 'inactive' | 'maintenance';
 
 const configs: Record<Status, { label: string; bg: string; color: string; icon: string }> = {
-  approved:    { label: 'Approuvé',    bg: 'rgba(0,212,170,0.12)',    color: '#00D4AA', icon: 'check-circle' },
-  active:      { label: 'Actif',       bg: 'rgba(0,212,170,0.12)',    color: '#00D4AA', icon: 'circle' },
+  approved:    { label: 'Approuvé',    bg: 'rgba(6,182,212,0.12)',    color: '#06B6D4', icon: 'check-circle' },
+  active:      { label: 'Actif',       bg: 'rgba(6,182,212,0.12)',    color: '#06B6D4', icon: 'circle' },
   pending:     { label: 'En attente',  bg: 'rgba(245,158,11,0.12)',   color: '#F59E0B', icon: 'clock-outline' },
   rejected:    { label: 'Rejeté',      bg: 'rgba(239,68,68,0.12)',    color: '#EF4444', icon: 'close-circle' },
   suspended:   { label: 'Suspendu',    bg: 'rgba(100,116,139,0.12)',  color: '#64748b', icon: 'pause-circle' },

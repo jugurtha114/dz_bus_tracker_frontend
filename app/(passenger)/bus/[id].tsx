@@ -45,7 +45,7 @@ export default function BusDetailScreen() {
         <GlassCard variant="primary" className="p-5">
           <View className="flex-row items-center gap-4">
             <View className="w-14 h-14 rounded-xl glass-primary items-center justify-center">
-              <MaterialCommunityIcons name="bus" size={28} color="#00D4AA" />
+              <MaterialCommunityIcons name="bus" size={28} color="#06B6D4" />
             </View>
             <View className="flex-1 gap-2">
               <Text className="text-text-primary font-black text-xl">{bus.license_plate}</Text>

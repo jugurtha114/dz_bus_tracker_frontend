@@ -65,7 +65,7 @@ export default function ProfileScreen() {
               className="flex-row items-center gap-3 py-4 min-h-[52px]"
             >
               <View className="w-8 h-8 rounded-lg glass-primary items-center justify-center">
-                <MaterialCommunityIcons name={item.icon as never} size={16} color="#00D4AA" />
+                <MaterialCommunityIcons name={item.icon as never} size={16} color="#06B6D4" />
               </View>
               <Text className="text-text-primary font-medium flex-1">{item.label}</Text>
               <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" />

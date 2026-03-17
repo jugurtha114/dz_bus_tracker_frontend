@@ -7,7 +7,7 @@ interface Props {
   width?: number;
 }
 
-export function RoutePolyline({ coordinates, color = '#00D4AA', width = 3 }: Props) {
+export function RoutePolyline({ coordinates, color = '#06B6D4', width = 3 }: Props) {
   if (coordinates.length < 2) return null;
   return (
     <Polyline

@@ -11,7 +11,7 @@ export default function AboutScreen() {
       <AppBar title="À propos" showBack variant="glass" />
       <View className="px-4 pt-6 gap-4 items-center">
         <View className="w-20 h-20 rounded-3xl glass-primary items-center justify-center">
-          <MaterialCommunityIcons name="bus" size={40} color="#00D4AA" />
+          <MaterialCommunityIcons name="bus" size={40} color="#06B6D4" />
         </View>
         <View className="items-center gap-1">
           <Text className="text-text-primary font-black text-2xl">DZ Bus Tracker</Text>

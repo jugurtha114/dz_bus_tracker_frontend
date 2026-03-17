@@ -10,10 +10,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#00D4AA',
-        'primary-dark': '#00B894',
-        'primary-light': '#06EFC5',
-        'primary-glow': 'rgba(0,212,170,0.25)',
+        primary: '#06B6D4',
+        'primary-dark': '#0891B2',
+        'primary-light': '#22D3EE',
+        'primary-glow': 'rgba(6,182,212,0.25)',
         'background-ultra': '#030D1A',
         'background-dark': '#060F1E',
         'background-mid': '#0A1628',
@@ -24,13 +24,13 @@ module.exports = {
         'text-secondary': '#94A3B8',
         'text-muted': '#475569',
         'border-default': 'rgba(255,255,255,0.08)',
-        'border-primary': 'rgba(0,212,170,0.25)',
-        'border-glow': 'rgba(0,212,170,0.5)',
-        success: '#00D4AA',
+        'border-primary': 'rgba(6,182,212,0.25)',
+        'border-glow': 'rgba(6,182,212,0.5)',
+        success: '#10B981',
         warning: '#F59E0B',
         error: '#EF4444',
         info: '#3B82F6',
-        'green-glow': 'rgba(0,212,170,0.15)',
+        'cyan-glow': 'rgba(6,182,212,0.15)',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
@@ -56,7 +56,7 @@ module.exports = {
         '.glass': {
           backgroundColor: 'rgba(13, 31, 53, 0.80)',
           borderWidth: '1px',
-          borderColor: 'rgba(0, 212, 170, 0.18)',
+          borderColor: 'rgba(6, 182, 212, 0.18)',
           borderRadius: '14px',
           overflow: 'hidden',
         },
@@ -67,9 +67,9 @@ module.exports = {
           borderRadius: '14px',
         },
         '.glass-primary': {
-          backgroundColor: 'rgba(0, 212, 170, 0.08)',
+          backgroundColor: 'rgba(6, 182, 212, 0.08)',
           borderWidth: '1px',
-          borderColor: 'rgba(0, 212, 170, 0.22)',
+          borderColor: 'rgba(6, 182, 212, 0.22)',
           borderRadius: '12px',
         },
         '.glass-dark': {
@@ -81,9 +81,9 @@ module.exports = {
         '.glass-glow': {
           backgroundColor: 'rgba(13, 31, 53, 0.85)',
           borderWidth: '1px',
-          borderColor: 'rgba(0, 212, 170, 0.35)',
+          borderColor: 'rgba(6, 182, 212, 0.35)',
           borderRadius: '14px',
-          shadowColor: '#00D4AA',
+          shadowColor: '#06B6D4',
           shadowOffset: '0 0',
           shadowOpacity: '0.15',
           shadowRadius: '12px',
@@ -95,7 +95,7 @@ module.exports = {
           fontWeight: '700',
         },
         '.gradient-primary': {
-          background: 'linear-gradient(135deg, #00D4AA 0%, #06B6D4 100%)',
+          background: 'linear-gradient(135deg, #06B6D4 0%, #0891B2 100%)',
         },
       })
     ),

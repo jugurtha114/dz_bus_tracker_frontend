@@ -88,7 +88,7 @@ export default function DriverTrackingScreen() {
           onPress={() => router.push('/(driver)/passenger-counter' as never)}
           className="glass rounded-xl p-4 flex-row items-center gap-3"
         >
-          <MaterialCommunityIcons name="account-group" size={20} color="#00D4AA" />
+          <MaterialCommunityIcons name="account-group" size={20} color="#06B6D4" />
           <View className="flex-1">
             <Text className="text-text-primary font-semibold">Passagers</Text>
             <Text className="text-primary font-black text-xl">

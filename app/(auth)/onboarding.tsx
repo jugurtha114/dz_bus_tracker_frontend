@@ -14,9 +14,9 @@ const slides = [
     icon: 'map-marker-radius',
     title: 'Suivi en temps réel',
     description: 'Localisez vos bus en temps réel sur la carte et planifiez vos trajets avec précision.',
-    color: '#00D4AA',
-    bg: 'rgba(0,212,170,0.08)',
-    border: 'rgba(0,212,170,0.18)',
+    color: '#06B6D4',
+    bg: 'rgba(6,182,212,0.08)',
+    border: 'rgba(6,182,212,0.18)',
   },
   {
     id: '2',

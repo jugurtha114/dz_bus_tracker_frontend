@@ -25,10 +25,10 @@ export function SecondaryButton({ label, onPress, loading = false, disabled = fa
       className={`border border-primary/40 items-center justify-center flex-row gap-2 min-h-[44px] ${sizeClasses[size]} ${disabled ? 'opacity-50' : ''} ${className ?? ''}`}
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#00D4AA" />
+        <ActivityIndicator size="small" color="#06B6D4" />
       ) : (
         <>
-          {icon && <MaterialCommunityIcons name={icon as never} size={iconSizes[size]} color="#00D4AA" />}
+          {icon && <MaterialCommunityIcons name={icon as never} size={iconSizes[size]} color="#06B6D4" />}
           <Text className={`text-primary font-semibold ${textSizes[size]}`}>{label}</Text>
         </>
       )}

@@ -23,7 +23,7 @@ export function TripCard({ trip, onPress }: Props) {
       <GlassCard className="p-4 gap-3">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <MaterialCommunityIcons name="bus-clock" size={16} color="#00D4AA" />
+            <MaterialCommunityIcons name="bus-clock" size={16} color="#06B6D4" />
             <Text className="text-text-secondary text-xs">
               {new Date(trip.started_at).toLocaleDateString('fr-DZ', { day: '2-digit', month: 'short' })}
             </Text>

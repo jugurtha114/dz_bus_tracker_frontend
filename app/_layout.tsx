@@ -2,6 +2,7 @@ import '../global.css';
 import '../src/i18n';
 
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -106,6 +107,19 @@ function OfflineCacheSetup() {
   return null;
 }
 
+function LocationPermissionSetup() {
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (!user || Platform.OS === 'web') return;
+    import('expo-location').then((Location) => {
+      Location.requestForegroundPermissionsAsync();
+    });
+  }, [user?.id]);
+
+  return null;
+}
+
 export default function RootLayout() {
   const initialize = useAuthStore((s) => s.initialize);
   const isInitialized = useAuthStore((s) => s.isInitialized);
@@ -139,6 +153,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AuthGuard />
         <PushNotificationSetup />
+        <LocationPermissionSetup />
         <OfflineCacheSetup />
         <Slot />
         <ConfirmDialogProvider />

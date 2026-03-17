@@ -10,7 +10,7 @@ export function SectionHeader({ title, action, className }: Props) {
       <Text style={{ color: '#F0F8FF', fontSize: 16, fontWeight: '700', letterSpacing: -0.3 }}>{title}</Text>
       {action && (
         <TouchableOpacity onPress={action.onPress} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: '#00D4AA', fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
+          <Text style={{ color: '#06B6D4', fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
         </TouchableOpacity>
       )}
     </View>

@@ -27,7 +27,7 @@ export default function PassengerLayout() {
           paddingBottom: insets.bottom,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: '#00D4AA',
+        tabBarActiveTintColor: '#06B6D4',
         tabBarInactiveTintColor: '#64748b',
         tabBarShowLabel: false,
       }}

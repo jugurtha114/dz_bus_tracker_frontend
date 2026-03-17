@@ -20,7 +20,7 @@ export default function HelpScreen() {
         {faqs.map((faq, i) => (
           <GlassCard key={i} className="p-4 gap-2">
             <View className="flex-row items-start gap-2">
-              <MaterialCommunityIcons name="help-circle" size={18} color="#00D4AA" style={{ marginTop: 1 }} />
+              <MaterialCommunityIcons name="help-circle" size={18} color="#06B6D4" style={{ marginTop: 1 }} />
               <Text className="text-text-primary font-semibold flex-1 text-sm">{faq.q}</Text>
             </View>
             <Text className="text-text-secondary text-sm leading-5 pl-6">{faq.a}</Text>

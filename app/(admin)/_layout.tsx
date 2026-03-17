@@ -64,7 +64,7 @@ function DrawerContent(props: DrawerContentComponentProps) {
                 <MaterialCommunityIcons
                   name={item.icon as never}
                   size={20}
-                  color={isActive ? '#00D4AA' : '#64748b'}
+                  color={isActive ? '#06B6D4' : '#64748b'}
                 />
                 <Text className={`text-sm font-medium flex-1 ${isActive ? 'text-primary' : 'text-text-secondary'}`}>
                   {item.label}

@@ -58,15 +58,15 @@ export default function LoginScreen() {
           >
             {/* Logo / header area */}
             <View style={{ alignItems: 'center', marginBottom: 36 }}>
-              <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(0,212,170,0.12)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
-                <MaterialCommunityIcons name="bus" size={36} color="#00D4AA" />
+              <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(6,182,212,0.12)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+                <MaterialCommunityIcons name="bus" size={36} color="#06B6D4" />
               </View>
               <Text style={{ color: '#F0F8FF', fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }}>Bon retour !</Text>
               <Text style={{ color: '#64748b', fontSize: 15, marginTop: 6 }}>Connectez-vous à votre compte</Text>
             </View>
 
             {/* Form card */}
-            <View style={{ backgroundColor: 'rgba(13,31,53,0.75)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.15)', borderRadius: 20, padding: 24, gap: 16 }}>
+            <View style={{ backgroundColor: 'rgba(13,31,53,0.75)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.15)', borderRadius: 20, padding: 24, gap: 16 }}>
               {error && (
                 <View style={{ backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', borderRadius: 10, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <MaterialCommunityIcons name="alert-circle-outline" size={16} color="#EF4444" />
@@ -98,7 +98,7 @@ export default function LoginScreen() {
               />
 
               <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} style={{ alignSelf: 'flex-end' }}>
-                <Text style={{ color: '#00D4AA', fontSize: 13, fontWeight: '600' }}>Mot de passe oublié ?</Text>
+                <Text style={{ color: '#06B6D4', fontSize: 13, fontWeight: '600' }}>Mot de passe oublié ?</Text>
               </TouchableOpacity>
 
               <PrimaryButton label="Se connecter" onPress={handleLogin} loading={isLoading} size="lg" />
@@ -110,15 +110,15 @@ export default function LoginScreen() {
                 <Text style={{ color: '#64748b', fontSize: 14 }}>Pas encore de compte ?</Text>
                 <Link href="/(auth)/register" asChild>
                   <TouchableOpacity>
-                    <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '700' }}>Créer un compte</Text>
+                    <Text style={{ color: '#06B6D4', fontSize: 14, fontWeight: '700' }}>Créer un compte</Text>
                   </TouchableOpacity>
                 </Link>
               </View>
 
               <Link href="/(auth)/driver-register" asChild>
-                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,212,170,0.08)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
-                  <MaterialCommunityIcons name="steering" size={18} color="#00D4AA" />
-                  <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '600' }}>Je suis chauffeur</Text>
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.20)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
+                  <MaterialCommunityIcons name="steering" size={18} color="#06B6D4" />
+                  <Text style={{ color: '#06B6D4', fontSize: 14, fontWeight: '600' }}>Je suis chauffeur</Text>
                 </TouchableOpacity>
               </Link>
             </View>

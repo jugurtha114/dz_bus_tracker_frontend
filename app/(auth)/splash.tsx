@@ -28,15 +28,15 @@ export default function SplashScreen() {
         <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View style={{
             position: 'absolute', width: 120, height: 120, borderRadius: 60,
-            borderWidth: 1.5, borderColor: 'rgba(0,212,170,0.3)',
+            borderWidth: 1.5, borderColor: 'rgba(6,182,212,0.3)',
             transform: [{ scale: pulse }], opacity: pulse,
           }} />
           <Animated.View style={{
             position: 'absolute', width: 90, height: 90, borderRadius: 45,
-            borderWidth: 1, borderColor: 'rgba(0,212,170,0.4)',
+            borderWidth: 1, borderColor: 'rgba(6,182,212,0.4)',
             transform: [{ scale: Animated.add(0.7, Animated.multiply(pulse, 0.2)) }],
           }} />
-          <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(0,212,170,0.12)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.35)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(6,182,212,0.12)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
             <Image source={require('../../assets/images/logo.png')} style={{ width: 50, height: 50 }} resizeMode="contain" />
           </View>
         </View>
@@ -44,7 +44,7 @@ export default function SplashScreen() {
         {/* Text */}
         <View style={{ alignItems: 'center', gap: 8 }}>
           <Text style={{ color: '#F0F8FF', fontSize: 32, fontWeight: '800', letterSpacing: -1 }}>DZ Bus Tracker</Text>
-          <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '500', letterSpacing: 1.5, textTransform: 'uppercase' }}>Suivi en temps réel</Text>
+          <Text style={{ color: '#06B6D4', fontSize: 14, fontWeight: '500', letterSpacing: 1.5, textTransform: 'uppercase' }}>Suivi en temps réel</Text>
         </View>
       </Animated.View>
     </View>

@@ -14,7 +14,7 @@ export function InfoRow({ icon, label, value, valueClassName }: Props) {
     <View className="flex-row items-center gap-3 py-3 border-b border-white/5">
       {icon && (
         <View className="w-8 h-8 rounded-lg glass-primary items-center justify-center">
-          <MaterialCommunityIcons name={icon as never} size={16} color="#00D4AA" />
+          <MaterialCommunityIcons name={icon as never} size={16} color="#06B6D4" />
         </View>
       )}
       <View className="flex-1">

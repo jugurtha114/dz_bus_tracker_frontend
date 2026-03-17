@@ -62,7 +62,7 @@ export default function RewardsScreen() {
         {/* Balance */}
         <GlassCard className="p-4 flex-row items-center gap-3">
           <View className="w-12 h-12 rounded-xl glass-primary items-center justify-center">
-            <MaterialCommunityIcons name="cash" size={24} color="#00D4AA" />
+            <MaterialCommunityIcons name="cash" size={24} color="#06B6D4" />
           </View>
           <View className="flex-1">
             <Text className="text-text-secondary text-xs">Solde DZ Coins</Text>
@@ -81,7 +81,7 @@ export default function RewardsScreen() {
         />
         <View className="flex-row gap-3">
           <GlassCard className="flex-1 p-4 items-center gap-1">
-            <MaterialCommunityIcons name="check-decagram" size={24} color="#00D4AA" />
+            <MaterialCommunityIcons name="check-decagram" size={24} color="#06B6D4" />
             <Text className="text-text-primary font-black text-xl">{reputation?.verified_reports ?? 0}</Text>
             <Text className="text-text-secondary text-xs text-center">Signalements vérifiés</Text>
           </GlassCard>
@@ -104,7 +104,7 @@ export default function RewardsScreen() {
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/(passenger)/premium-store' as never)} activeOpacity={0.8}>
             <GlassCard className="p-4 flex-row items-center gap-3">
-              <MaterialCommunityIcons name="gift-outline" size={20} color="#00D4AA" />
+              <MaterialCommunityIcons name="gift-outline" size={20} color="#06B6D4" />
               <Text className="text-text-primary font-medium flex-1">Boutique premium</Text>
               <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" />
             </GlassCard>

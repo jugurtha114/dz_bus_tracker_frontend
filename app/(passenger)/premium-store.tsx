@@ -25,7 +25,7 @@ export default function PremiumStoreScreen() {
       <AppBar title="Boutique Premium" showBack variant="glass" />
       <View className="px-4 pt-3 pb-2">
         <GlassCard className="p-3 flex-row items-center gap-2">
-          <MaterialCommunityIcons name="cash" size={20} color="#00D4AA" />
+          <MaterialCommunityIcons name="cash" size={20} color="#06B6D4" />
           <Text className="text-text-primary font-bold">Solde: {currency?.balance ?? 0} DZ Coins</Text>
         </GlassCard>
       </View>
@@ -35,7 +35,7 @@ export default function PremiumStoreScreen() {
           <View className="px-4">
             <GlassCard className="p-4 flex-row items-center gap-3">
               <View className="w-12 h-12 rounded-xl glass-primary items-center justify-center">
-                <MaterialCommunityIcons name="gift" size={24} color="#00D4AA" />
+                <MaterialCommunityIcons name="gift" size={24} color="#06B6D4" />
               </View>
               <View className="flex-1 gap-1">
                 <Text className="text-text-primary font-semibold">{item.name}</Text>

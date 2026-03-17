@@ -1,5 +1,5 @@
 export const Colors = {
-  primary: '#00D4AA',
+  primary: '#06B6D4',
   primaryDark: '#16a34a',
   primaryLight: '#4ade80',
   backgroundDark: '#122017',
@@ -12,7 +12,7 @@ export const Colors = {
   textMuted: '#64748b',
   borderDefault: 'rgba(255,255,255,0.1)',
   borderPrimary: 'rgba(33,196,93,0.2)',
-  success: '#00D4AA',
+  success: '#06B6D4',
   warning: '#f59e0b',
   error: '#ef4444',
   info: '#3b82f6',
@@ -32,13 +32,13 @@ export const Colors = {
   glassDarkBorder: 'rgba(255, 255, 255, 0.08)',
 
   // Status colors
-  statusApproved: '#00D4AA',
+  statusApproved: '#06B6D4',
   statusPending: '#f59e0b',
   statusRejected: '#ef4444',
   statusSuspended: '#6b7280',
 
   // Occupancy
-  occupancyLow: '#00D4AA',
+  occupancyLow: '#06B6D4',
   occupancyMedium: '#f59e0b',
   occupancyHigh: '#ef4444',
 } as const;

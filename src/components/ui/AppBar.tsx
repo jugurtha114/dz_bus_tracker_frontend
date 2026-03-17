@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useSegments } from 'expo-router';
 
 type Variant = 'transparent' | 'glass' | 'solid';
 
@@ -26,16 +26,26 @@ interface Props {
 
 export function AppBar({ title, subtitle, variant = 'glass', showBack = false, onBack, actions, left, center }: Props) {
   const router = useRouter();
+  const segments = useSegments();
+
   const handleBack = onBack ?? (() => {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/');
+      // Detect which group the user is in and navigate to the correct home
+      const group = segments[0];
+      if (group === '(admin)') {
+        router.replace('/(admin)/' as never);
+      } else if (group === '(driver)') {
+        router.replace('/(driver)/' as never);
+      } else {
+        router.replace('/(passenger)/' as never);
+      }
     }
   });
 
   const bgStyle = variant === 'glass'
-    ? { backgroundColor: 'rgba(6,15,30,0.90)', borderBottomWidth: 1, borderBottomColor: 'rgba(0,212,170,0.12)' }
+    ? { backgroundColor: 'rgba(6,15,30,0.90)', borderBottomWidth: 1, borderBottomColor: 'rgba(6,182,212,0.12)' }
     : variant === 'solid'
     ? { backgroundColor: '#060F1E', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }
     : {};
@@ -48,11 +58,11 @@ export function AppBar({ title, subtitle, variant = 'glass', showBack = false, o
           {showBack ? (
             <TouchableOpacity
               onPress={handleBack}
-              style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(0,212,170,0.10)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.20)', alignItems: 'center', justifyContent: 'center' }}
               accessibilityLabel="Retour"
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name="arrow-left" size={20} color="#00D4AA" />
+              <MaterialCommunityIcons name="arrow-left" size={20} color="#06B6D4" />
             </TouchableOpacity>
           ) : left}
         </View>

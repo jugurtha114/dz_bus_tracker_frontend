@@ -21,7 +21,7 @@ export function ScreenContainer({ children, scrollable = false, className, onRef
           <ScrollView
             style={{ flex: 1 }}
             showsVerticalScrollIndicator={false}
-            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#00D4AA" colors={['#00D4AA']} /> : undefined}
+            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#06B6D4" colors={['#06B6D4']} /> : undefined}
           >
             {children}
             <View style={{ height: 32 }} />

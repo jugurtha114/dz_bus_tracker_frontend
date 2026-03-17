@@ -44,7 +44,7 @@ export default function WaitingReportScreen() {
         {submitted ? (
           <View className="items-center py-16 gap-4">
             <View className="w-20 h-20 rounded-full glass-primary items-center justify-center">
-              <MaterialCommunityIcons name="check-circle" size={36} color="#00D4AA" />
+              <MaterialCommunityIcons name="check-circle" size={36} color="#06B6D4" />
             </View>
             <View className="items-center gap-2">
               <Text className="text-text-primary font-bold text-xl">Signalement envoyé !</Text>
@@ -55,7 +55,7 @@ export default function WaitingReportScreen() {
           <>
             <GlassCard className="p-5 gap-4">
               <View className="flex-row items-center gap-2">
-                <MaterialCommunityIcons name="map-marker" size={18} color="#00D4AA" />
+                <MaterialCommunityIcons name="map-marker" size={18} color="#06B6D4" />
                 <Text className="text-text-primary font-semibold">Arrêt</Text>
               </View>
               <SelectField
@@ -68,7 +68,7 @@ export default function WaitingReportScreen() {
 
             <GlassCard className="p-5 gap-5 items-center">
               <View className="flex-row items-center gap-2">
-                <MaterialCommunityIcons name="account-group" size={18} color="#00D4AA" />
+                <MaterialCommunityIcons name="account-group" size={18} color="#06B6D4" />
                 <Text className="text-text-primary font-semibold">Nombre de personnes en attente</Text>
               </View>
               <CounterWidget value={count} min={1} max={200} onChange={setCount} />

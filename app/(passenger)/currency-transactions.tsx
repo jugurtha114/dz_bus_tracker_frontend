@@ -27,7 +27,7 @@ export default function CurrencyTransactionsScreen() {
                 <MaterialCommunityIcons
                   name={item.type === 'earned' ? 'plus-circle' : 'minus-circle'}
                   size={20}
-                  color={item.type === 'earned' ? '#00D4AA' : '#ef4444'}
+                  color={item.type === 'earned' ? '#06B6D4' : '#ef4444'}
                 />
               </View>
               <View className="flex-1">

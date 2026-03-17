@@ -13,14 +13,27 @@ interface Bus {
   current_latitude?: number | null;
   current_longitude?: number | null;
   occupancy_percentage?: number;
+  current_speed?: number;
+  heading?: number;
   // Other fields forwarded to native BusMarker
   [key: string]: unknown;
+}
+
+interface Stop {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
 }
 
 interface Props {
   buses: Bus[];
   onBusPress: (id: string) => void;
   style?: any;
+  userLocation?: { latitude: number; longitude: number } | null;
+  routeCoords?: [number, number][];
+  stops?: Stop[];
+  showUserLocation?: boolean;
 }
 
 export function MapWrapper(props: Props) {
@@ -35,7 +48,17 @@ export function MapWrapper(props: Props) {
     // Dynamic require to avoid bundling Leaflet on native
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { WebMapView } = require('./WebMapView') as typeof import('./WebMapView');
-    return <WebMapView buses={webBuses} onBusPress={props.onBusPress} style={props.style} />;
+    return (
+      <WebMapView
+        buses={webBuses}
+        onBusPress={props.onBusPress}
+        style={props.style}
+        userLocation={props.userLocation}
+        routeCoords={props.routeCoords}
+        stops={props.stops}
+        showUserLocation={props.showUserLocation}
+      />
+    );
   }
 
   // Native: use react-native-maps

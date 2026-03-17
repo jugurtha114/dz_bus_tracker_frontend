@@ -1,18 +1,39 @@
-import React from 'react';
-import { View, Text, Platform } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AppBar } from '../../../../src/components/ui/AppBar';
 import { GlassCard } from '../../../../src/components/ui/GlassCard';
 import { OccupancyBadge } from '../../../../src/components/ui/OccupancyBadge';
 import { MapWrapper } from '../../../../src/components/map/MapWrapper';
 import { useBusesStore } from '../../../../src/stores/buses.store';
-
-const ALGIERS = { latitude: 36.7538, longitude: 3.0588, latitudeDelta: 0.05, longitudeDelta: 0.05 };
+import { useLinesStore } from '../../../../src/stores/lines.store';
 
 export default function BusTrackingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bus = useBusesStore((s) => s.getBus(id));
   const buses = bus ? [bus] : [];
+
+  const getLine = useLinesStore((s) => s.getLine);
+  const allStops = useLinesStore((s) => s.stops);
+
+  // Build route coords and stop list from the bus's current line
+  const { routeCoords, lineStops } = useMemo(() => {
+    if (!bus?.current_line) return { routeCoords: undefined, lineStops: undefined };
+
+    const line = getLine(bus.current_line);
+    if (!line) return { routeCoords: undefined, lineStops: undefined };
+
+    // Resolve stop IDs to full stop objects with coordinates
+    const resolved = line.stops
+      .map((stopId) => allStops.find((s) => s.id === stopId))
+      .filter((s): s is NonNullable<typeof s> => !!s && s.latitude != null && s.longitude != null);
+
+    if (resolved.length < 2) return { routeCoords: undefined, lineStops: undefined };
+
+    const coords: [number, number][] = resolved.map((s) => [s.latitude, s.longitude]);
+
+    return { routeCoords: coords, lineStops: resolved };
+  }, [bus?.current_line, getLine, allStops]);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#030D1A' }}>
@@ -20,6 +41,8 @@ export default function BusTrackingScreen() {
         buses={buses as any}
         onBusPress={() => {}}
         style={{ flex: 1, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+        routeCoords={routeCoords}
+        stops={lineStops}
       />
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
         <AppBar title="Suivi du bus" showBack variant="glass" subtitle={bus?.license_plate} />

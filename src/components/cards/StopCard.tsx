@@ -20,7 +20,7 @@ export function StopCard({ stop, onPress, distance }: Props) {
       <GlassCard className="p-4">
         <View className="flex-row items-center gap-3">
           <View className="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 items-center justify-center">
-            <MaterialCommunityIcons name="map-marker" size={18} color="#00D4AA" />
+            <MaterialCommunityIcons name="map-marker" size={18} color="#06B6D4" />
           </View>
           <View className="flex-1 gap-1">
             <Text className="text-text-primary font-semibold text-sm" numberOfLines={1}>{stop.name}</Text>
