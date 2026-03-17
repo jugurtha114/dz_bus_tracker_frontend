@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Line } from '@types/line.types';
-import type { Stop } from '@types/stop.types';
+import type { Line } from '@app-types/line.types';
+import type { Stop } from '@app-types/stop.types';
 
 interface LinesState {
   lines: Line[];

@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Notification, DeviceToken } from '@types/notification.types';
+import type { Notification, DeviceToken } from '@app-types/notification.types';
 
 export const NotificationService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<Notification>> {

@@ -35,11 +35,11 @@ function AuthGuard() {
       if (!user) {
         if (!inAuth) router.replace('/(auth)/splash');
       } else if (user.role === 'passenger') {
-        if (inAuth) router.replace('/(passenger)/');
+        if (inAuth) router.replace('/(passenger)/' as any);
       } else if (user.role === 'driver') {
-        if (inAuth) router.replace('/(driver)/');
+        if (inAuth) router.replace('/(driver)/' as any);
       } else if (user.role === 'admin') {
-        if (inAuth) router.replace('/(admin)/');
+        if (inAuth) router.replace('/(admin)/' as any);
       }
     }, 0);
   }, [user, isInitialized, segments]);

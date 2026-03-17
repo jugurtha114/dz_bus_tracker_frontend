@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Marker, Callout } from 'react-native-maps';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import type { Bus } from '@types/bus.types';
+import type { Bus } from '@app-types/bus.types';
 
 interface Props {
   bus: Bus;

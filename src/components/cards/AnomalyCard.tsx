@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
-import type { Anomaly, AnomalySeverity } from '@types/tracking.types';
+import type { Anomaly, AnomalySeverity } from '@app-types/tracking.types';
 
 interface Props {
   anomaly: Anomaly;

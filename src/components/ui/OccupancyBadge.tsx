@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import type { OccupancyLevel } from '@types/bus.types';
+import type { OccupancyLevel } from '@app-types/bus.types';
 
 interface Props {
   level: OccupancyLevel;

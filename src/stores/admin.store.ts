@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Driver } from '@types/driver.types';
-import type { Bus } from '@types/bus.types';
+import type { Driver } from '@app-types/driver.types';
+import type { Bus } from '@app-types/bus.types';
 
 interface AdminStats {
   total_buses: number;

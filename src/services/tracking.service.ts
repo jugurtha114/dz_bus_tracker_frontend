@@ -1,8 +1,8 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Trip, StartTripPayload } from '@types/trip.types';
-import type { WaitingReport, WaitingReportPayload, Anomaly } from '@types/tracking.types';
+import type { Trip, StartTripPayload } from '@app-types/trip.types';
+import type { WaitingReport, WaitingReportPayload, Anomaly } from '@app-types/tracking.types';
 
 export const TrackingService = {
   async getTrips(params?: Record<string, unknown>): Promise<PaginatedResponse<Trip>> {

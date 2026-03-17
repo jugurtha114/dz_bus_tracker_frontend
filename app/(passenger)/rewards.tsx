@@ -62,7 +62,7 @@ export default function RewardsScreen() {
         {/* Balance */}
         <GlassCard className="p-4 flex-row items-center gap-3">
           <View className="w-12 h-12 rounded-xl glass-primary items-center justify-center">
-            <MaterialCommunityIcons name="currency-usd-circle" size={24} color="#21c45d" />
+            <MaterialCommunityIcons name="cash" size={24} color="#21c45d" />
           </View>
           <View className="flex-1">
             <Text className="text-text-secondary text-xs">Solde DZ Coins</Text>

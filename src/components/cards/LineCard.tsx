@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
-import type { Line } from '@types/line.types';
+import type { Line } from '@app-types/line.types';
 
 interface Props {
   line: Line;

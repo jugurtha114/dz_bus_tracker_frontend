@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Bus, BusLocation } from '@types/bus.types';
+import type { Bus, BusLocation } from '@app-types/bus.types';
 
 interface BusesState {
   buses: Map<string, Bus>;

@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Driver, DriverPerformance } from '@types/driver.types';
+import type { Driver, DriverPerformance } from '@app-types/driver.types';
 
 export const DriverService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<Driver>> {

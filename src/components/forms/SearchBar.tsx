@@ -11,7 +11,7 @@ interface Props {
 
 export function SearchBar({ placeholder = 'Rechercher...', onSearch, debounceMs = 300, className }: Props) {
   const [value, setValue] = useState('');
-  const timerRef = React.useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const handleChange = useCallback((text: string) => {
     setValue(text);

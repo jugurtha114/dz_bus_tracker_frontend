@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { Trip } from '@types/trip.types';
-import type { WaitingReport } from '@types/tracking.types';
+import type { Trip } from '@app-types/trip.types';
+import type { WaitingReport } from '@app-types/tracking.types';
 
 interface TrackingState {
   activeTrip: Trip | null;

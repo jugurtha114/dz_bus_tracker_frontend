@@ -64,22 +64,20 @@ export function PaginatedList<T>({
     return <EmptyState title={emptyTitle} message={emptyMessage} icon={emptyIcon} action={emptyAction} />;
   }
 
-  return (
-    <FlashList
-      data={data}
-      renderItem={renderItem}
-      keyExtractor={keyExtractor}
-      estimatedItemSize={estimatedItemSize}
-      onEndReached={handleEndReached}
-      onEndReachedThreshold={0.3}
-      ListHeaderComponent={ListHeaderComponent}
-      contentContainerStyle={{ paddingBottom: 24, ...contentContainerStyle }}
-      refreshControl={
-        onRefresh
-          ? <RefreshControl refreshing={isRefreshing ?? false} onRefresh={onRefresh} tintColor="#21c45d" />
-          : undefined
-      }
-      ItemSeparatorComponent={() => <View className="h-2" />}
-    />
-  );
+  const flashProps: any = {
+    data,
+    renderItem,
+    keyExtractor,
+    estimatedItemSize,
+    onEndReached: handleEndReached,
+    onEndReachedThreshold: 0.3,
+    ListHeaderComponent,
+    contentContainerStyle: { paddingBottom: 24, ...contentContainerStyle },
+    refreshControl: onRefresh
+      ? <RefreshControl refreshing={isRefreshing ?? false} onRefresh={onRefresh} tintColor="#21c45d" />
+      : undefined,
+    ItemSeparatorComponent: () => <View className="h-2" />,
+  };
+
+  return <FlashList {...flashProps} />;
 }

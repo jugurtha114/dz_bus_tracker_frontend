@@ -25,7 +25,7 @@ export default function PremiumStoreScreen() {
       <AppBar title="Boutique Premium" showBack variant="glass" />
       <View className="px-4 pt-3 pb-2">
         <GlassCard className="p-3 flex-row items-center gap-2">
-          <MaterialCommunityIcons name="currency-usd-circle" size={20} color="#21c45d" />
+          <MaterialCommunityIcons name="cash" size={20} color="#21c45d" />
           <Text className="text-text-primary font-bold">Solde: {currency?.balance ?? 0} DZ Coins</Text>
         </GlassCard>
       </View>

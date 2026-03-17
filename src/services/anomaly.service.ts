@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Anomaly } from '@types/tracking.types';
+import type { Anomaly } from '@app-types/tracking.types';
 
 export const AnomalyService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<Anomaly>> {

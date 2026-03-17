@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { User } from '@types/user.types';
+import type { User } from '@app-types/user.types';
 
 export const UserService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<User>> {

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
-import type { Stop } from '@types/stop.types';
+import type { Stop } from '@app-types/stop.types';
 
 interface Props {
   stop: Stop;

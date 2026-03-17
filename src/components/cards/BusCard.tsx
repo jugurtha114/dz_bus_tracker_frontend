@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
 import { OccupancyBadge } from '@ui/OccupancyBadge';
-import type { Bus } from '@types/bus.types';
+import type { Bus } from '@app-types/bus.types';
 
 interface Props {
   bus: Bus;

@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { ServiceDisruption, CreateDisruptionPayload } from '@types/disruption.types';
+import type { ServiceDisruption, CreateDisruptionPayload } from '@app-types/disruption.types';
 
 export const DisruptionService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<ServiceDisruption>> {

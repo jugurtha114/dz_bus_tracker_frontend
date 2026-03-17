@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
 import { StatusBadge } from '@ui/StatusBadge';
-import type { Trip } from '@types/trip.types';
+import type { Trip } from '@app-types/trip.types';
 
 interface Props {
   trip: Trip;

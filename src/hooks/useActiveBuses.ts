@@ -8,7 +8,7 @@ const POLL_INTERVAL = 30000;
 export function useActiveBuses(lineId?: string) {
   const setBuses = useBusesStore((s) => s.setBuses);
   const setLoading = useBusesStore((s) => s.setLoading);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   const fetchBuses = async () => {
     try {

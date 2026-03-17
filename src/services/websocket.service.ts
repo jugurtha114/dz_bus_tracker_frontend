@@ -5,6 +5,9 @@ import { useBusesStore } from '@stores/buses.store';
 import { useNotificationsStore } from '@stores/notifications.store';
 import { useGamificationStore } from '@stores/gamification.store';
 import { useTrackingStore } from '@stores/tracking.store';
+import type { BusLocation } from '@app-types/bus.types';
+import type { Notification } from '@app-types/notification.types';
+import type { Trip } from '@app-types/trip.types';
 
 type MessageType =
   | 'bus_location_update'
@@ -108,11 +111,11 @@ class WebSocketService {
   private handleMessage(msg: WSMessage): void {
     switch (msg.type) {
       case 'bus_location_update':
-        useBusesStore.getState().updateBusLocation(msg.data as Parameters<typeof useBusesStore.getState().updateBusLocation>[0]);
+        useBusesStore.getState().updateBusLocation(msg.data as unknown as BusLocation);
         break;
 
       case 'notification':
-        useNotificationsStore.getState().addNotification(msg.data as Parameters<typeof useNotificationsStore.getState().addNotification>[0]);
+        useNotificationsStore.getState().addNotification(msg.data as unknown as Notification);
         break;
 
       case 'gamification_update': {
@@ -124,7 +127,7 @@ class WebSocketService {
       }
 
       case 'trip_update':
-        useTrackingStore.getState().setActiveTrip(msg.data as Parameters<typeof useTrackingStore.getState().setActiveTrip>[0]);
+        useTrackingStore.getState().setActiveTrip(msg.data as unknown as Trip);
         break;
 
       default:

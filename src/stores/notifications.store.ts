@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Notification } from '@types/notification.types';
+import type { Notification } from '@app-types/notification.types';
 
 interface NotificationsState {
   notifications: Notification[];

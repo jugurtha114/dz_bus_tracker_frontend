@@ -1,7 +1,7 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { ReputationScore, VirtualCurrency, CurrencyTransaction, LeaderboardEntry, Reward } from '@types/gamification.types';
+import type { ReputationScore, VirtualCurrency, CurrencyTransaction, LeaderboardEntry, Reward } from '@app-types/gamification.types';
 
 export const GamificationService = {
   async getMyReputation(): Promise<ReputationScore> {

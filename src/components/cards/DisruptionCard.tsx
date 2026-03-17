@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
-import type { ServiceDisruption } from '@types/disruption.types';
+import type { ServiceDisruption } from '@app-types/disruption.types';
 
 interface Props {
   disruption: ServiceDisruption;

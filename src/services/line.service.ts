@@ -1,8 +1,8 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Line, LineDetail } from '@types/line.types';
-import type { Bus } from '@types/bus.types';
+import type { Line, LineDetail } from '@app-types/line.types';
+import type { Bus } from '@app-types/bus.types';
 
 export const LineService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<Line>> {

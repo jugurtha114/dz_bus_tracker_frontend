@@ -4,7 +4,7 @@ import { GlassCard } from '@ui/GlassCard';
 import { Avatar } from '@ui/Avatar';
 import { StatusBadge } from '@ui/StatusBadge';
 import { RatingStars } from '@ui/RatingStars';
-import type { Driver } from '@types/driver.types';
+import type { Driver } from '@app-types/driver.types';
 
 interface Props {
   driver: Driver;

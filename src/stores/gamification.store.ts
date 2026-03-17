@@ -1,18 +1,18 @@
 import { create } from 'zustand';
-import type { ReputationScore, VirtualCurrency, CurrencyTransaction, LeaderboardEntry } from '@types/gamification.types';
+import type { ReputationScore, VirtualCurrency, CurrencyTransaction, LeaderboardEntry } from '@app-types/gamification.types';
 
 interface GamificationState {
   reputation: ReputationScore | null;
   currency: VirtualCurrency | null;
   transactions: CurrencyTransaction[];
   leaderboard: LeaderboardEntry[];
-  rewards: import('@types/gamification.types').Reward[];
+  rewards: import('@app-types/gamification.types').Reward[];
 
   setReputation: (reputation: ReputationScore) => void;
   setCurrency: (currency: VirtualCurrency) => void;
   setTransactions: (transactions: CurrencyTransaction[]) => void;
   setLeaderboard: (leaderboard: LeaderboardEntry[]) => void;
-  setRewards: (rewards: import('@types/gamification.types').Reward[]) => void;
+  setRewards: (rewards: import('@app-types/gamification.types').Reward[]) => void;
   updateBalance: (delta: number) => void;
 }
 

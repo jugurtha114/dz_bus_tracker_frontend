@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { NotificationService } from '@services/notification.service';
 import { logger } from '@utils/logger';
-import type { NotificationType } from '@types/notification.types';
+import type { NotificationType } from '@app-types/notification.types';
 
 // Configure how notifications are handled when app is foregrounded
 Notifications.setNotificationHandler({

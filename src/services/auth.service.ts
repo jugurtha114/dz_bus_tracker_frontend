@@ -1,6 +1,6 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
-import type { LoginPayload, RegisterPayload, DriverRegisterPayload, AuthTokens, User } from '@types/user.types';
+import type { LoginPayload, RegisterPayload, DriverRegisterPayload, AuthTokens, User } from '@app-types/user.types';
 
 interface AuthResponse {
   tokens: AuthTokens;

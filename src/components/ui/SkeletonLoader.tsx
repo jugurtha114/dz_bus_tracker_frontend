@@ -22,7 +22,7 @@ export function SkeletonLoader({ width = '100%', height = 16, borderRadius = 8, 
 
   return (
     <Animated.View
-      style={{ width, height, borderRadius, opacity, backgroundColor: 'rgba(255,255,255,0.1)' }}
+      style={[{ width: width as any, height, borderRadius, backgroundColor: 'rgba(255,255,255,0.1)' }, { opacity }]}
       className={className}
     />
   );

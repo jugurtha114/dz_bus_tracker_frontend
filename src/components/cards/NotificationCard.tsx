@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GlassCard } from '@ui/GlassCard';
-import type { Notification } from '@types/notification.types';
+import type { Notification } from '@app-types/notification.types';
 
 interface Props {
   notification: Notification;

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Storage, StorageKeys } from '@utils/storage';
 import { onAuthFailure } from '@api/client';
-import type { User, AuthTokens, LoginPayload, RegisterPayload } from '@types/user.types';
+import type { User, AuthTokens, LoginPayload, RegisterPayload } from '@app-types/user.types';
 
 interface AuthState {
   user: User | null;

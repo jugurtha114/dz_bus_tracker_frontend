@@ -1,8 +1,8 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
 import type { PaginatedResponse } from '@api/types';
-import type { Stop } from '@types/stop.types';
-import type { Bus } from '@types/bus.types';
+import type { Stop } from '@app-types/stop.types';
+import type { Bus } from '@app-types/bus.types';
 
 export const StopService = {
   async list(params?: Record<string, unknown>): Promise<PaginatedResponse<Stop>> {

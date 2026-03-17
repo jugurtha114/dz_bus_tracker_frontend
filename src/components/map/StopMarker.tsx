@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Marker, Callout } from 'react-native-maps';
-import type { Stop } from '@types/stop.types';
+import type { Stop } from '@app-types/stop.types';
 
 interface Props {
   stop: Stop;

@@ -1,8 +1,8 @@
 import * as FileSystem from 'expo-file-system';
 import { logger } from '@utils/logger';
-import type { Bus } from '@types/bus.types';
-import type { Line } from '@types/line.types';
-import type { Stop } from '@types/stop.types';
+import type { Bus } from '@app-types/bus.types';
+import type { Line } from '@app-types/line.types';
+import type { Stop } from '@app-types/stop.types';
 
 const CACHE_DIR = FileSystem.cacheDirectory + 'dz_bus_cache/';
 
