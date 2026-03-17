@@ -41,7 +41,7 @@ export default function PassengerHomeScreen() {
       />
 
       {/* AppBar overlay */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
         <SafeAreaView edges={['top']}>
           <View
             style={{
@@ -129,6 +129,7 @@ export default function PassengerHomeScreen() {
           bottom: 0,
           left: 0,
           right: 0,
+          zIndex: 1000,
           backgroundColor: 'rgba(10,22,30,0.95)',
           borderTopWidth: 1,
           borderTopColor: 'rgba(0,212,170,0.2)',

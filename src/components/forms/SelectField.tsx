@@ -52,7 +52,7 @@ export function SelectField<T = string>({ label, placeholder = 'Sélectionner...
                   className={`px-6 py-4 flex-row items-center justify-between min-h-[52px] ${item.value === value ? 'bg-primary/10' : ''}`}
                 >
                   <Text className={`text-base ${item.value === value ? 'text-primary font-semibold' : 'text-text-primary'}`}>{item.label}</Text>
-                  {item.value === value && <MaterialCommunityIcons name="check" size={18} color="#21c45d" />}
+                  {item.value === value && <MaterialCommunityIcons name="check" size={18} color="#00D4AA" />}
                 </TouchableOpacity>
               )}
             />

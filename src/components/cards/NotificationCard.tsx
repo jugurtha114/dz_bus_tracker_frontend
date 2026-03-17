@@ -30,7 +30,7 @@ export function NotificationCard({ notification, onPress }: Props) {
       <GlassCard className={`p-4 ${!notification.is_read ? 'border-primary/30' : ''}`}>
         <View className="flex-row gap-3">
           <View className={`w-10 h-10 rounded-xl items-center justify-center ${notification.is_read ? 'bg-white/5' : 'glass-primary'}`}>
-            <MaterialCommunityIcons name={icon as never} size={18} color={notification.is_read ? '#94a3b8' : '#21c45d'} />
+            <MaterialCommunityIcons name={icon as never} size={18} color={notification.is_read ? '#94a3b8' : '#00D4AA'} />
           </View>
           <View className="flex-1 gap-1">
             <View className="flex-row items-start justify-between gap-2">

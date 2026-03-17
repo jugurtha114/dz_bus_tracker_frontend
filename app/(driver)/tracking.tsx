@@ -70,10 +70,10 @@ export default function DriverTrackingScreen() {
         onBusPress={() => {}}
         style={{ flex: 1 }}
       />
-      <SafeAreaView className="absolute top-0 left-0 right-0" edges={['top']}>
+      <SafeAreaView style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }} edges={['top']}>
         <View className="px-4 py-3 flex-row items-center gap-3">
           <GlassCard className="flex-row items-center gap-2 px-4 py-2">
-            <View className="w-2 h-2 rounded-full bg-green-400" />
+            <View className="w-2 h-2 rounded-full bg-primary" />
             <Text className="text-primary font-semibold text-sm">GPS Actif</Text>
             {location && (
               <Text className="text-text-secondary text-xs">
@@ -83,12 +83,12 @@ export default function DriverTrackingScreen() {
           </GlassCard>
         </View>
       </SafeAreaView>
-      <View className="absolute bottom-8 left-4 right-4 gap-3">
+      <View style={{ position: 'absolute', bottom: 32, left: 16, right: 16, zIndex: 1000, gap: 12 }}>
         <TouchableOpacity
           onPress={() => router.push('/(driver)/passenger-counter' as never)}
           className="glass rounded-xl p-4 flex-row items-center gap-3"
         >
-          <MaterialCommunityIcons name="account-group" size={20} color="#21c45d" />
+          <MaterialCommunityIcons name="account-group" size={20} color="#00D4AA" />
           <View className="flex-1">
             <Text className="text-text-primary font-semibold">Passagers</Text>
             <Text className="text-primary font-black text-xl">

@@ -85,7 +85,7 @@ export const PushNotificationsService = {
         name: 'DZ Bus Tracker',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#21c45d',
+        lightColor: '#00D4AA',
         sound: 'default',
       });
     }

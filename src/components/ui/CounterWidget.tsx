@@ -31,7 +31,7 @@ export function CounterWidget({ value, min = 0, max = 100, onChange }: Props) {
         className="w-14 h-14 rounded-full bg-primary items-center justify-center min-w-[44px] min-h-[44px]"
         accessibilityLabel="Augmenter"
         accessibilityRole="button"
-        style={{ shadowColor: '#21c45d', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8 }}
+        style={{ shadowColor: '#00D4AA', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8 }}
       >
         <MaterialCommunityIcons name="plus" size={28} color="#122017" />
       </TouchableOpacity>

@@ -49,7 +49,7 @@ export default function DriverDashboardScreen() {
         className="flex-1"
         contentContainerStyle={{ padding: 16, gap: 16 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor="#21c45d" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor="#00D4AA" />}
       >
         {/* Header */}
         <View className="flex-row items-center gap-3">
@@ -69,7 +69,7 @@ export default function DriverDashboardScreen() {
           <GlassCard variant="primary" className="p-4 gap-3">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <View className="w-2 h-2 rounded-full bg-green-400" />
+                <View className="w-2 h-2 rounded-full bg-primary" />
                 <Text className="text-primary font-semibold">Trajet en cours</Text>
               </View>
               <StatusBadge status="active" />
@@ -110,7 +110,7 @@ export default function DriverDashboardScreen() {
           ].map((item) => (
             <TouchableOpacity key={item.route} onPress={() => router.push(item.route as never)} className="flex-1 min-w-[28%]">
               <GlassCard className="p-4 items-center gap-2">
-                <MaterialCommunityIcons name={item.icon as never} size={24} color="#21c45d" />
+                <MaterialCommunityIcons name={item.icon as never} size={24} color="#00D4AA" />
                 <Text className="text-text-secondary text-xs text-center">{item.label}</Text>
               </GlassCard>
             </TouchableOpacity>

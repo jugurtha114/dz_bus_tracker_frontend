@@ -38,7 +38,7 @@ export default function PassengerCounterScreen() {
       <View className="flex-1 items-center justify-center px-6 gap-8">
         <GlassCard variant="primary" className="w-full p-6 items-center gap-4">
           <View className="flex-row items-center gap-2">
-            <MaterialCommunityIcons name="account-group" size={20} color="#21c45d" />
+            <MaterialCommunityIcons name="account-group" size={20} color="#00D4AA" />
             <Text className="text-text-primary font-semibold">Passagers à bord</Text>
           </View>
           <CounterWidget value={count} min={0} max={100} onChange={setCount} />

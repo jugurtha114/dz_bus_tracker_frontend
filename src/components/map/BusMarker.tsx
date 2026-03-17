@@ -9,7 +9,7 @@ interface Props {
   onPress?: () => void;
 }
 
-const occupancyColors = { low: '#21c45d', medium: '#f59e0b', high: '#ef4444' };
+const occupancyColors = { low: '#00D4AA', medium: '#f59e0b', high: '#ef4444' };
 
 export function BusMarker({ bus, onPress }: Props) {
   if (bus.latitude == null || bus.longitude == null) return null;

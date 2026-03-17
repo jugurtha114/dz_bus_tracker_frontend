@@ -13,7 +13,7 @@ export function LoadingOverlay({ visible, message }: Props) {
     <BlurView intensity={30} tint="dark" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 999 }}>
       <View className="flex-1 items-center justify-center gap-4">
         <View className="glass-primary rounded-2xl p-8 items-center gap-4">
-          <ActivityIndicator size="large" color="#21c45d" />
+          <ActivityIndicator size="large" color="#00D4AA" />
           {message && <Text className="text-text-primary text-sm font-medium">{message}</Text>}
         </View>
       </View>

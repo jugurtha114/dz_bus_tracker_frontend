@@ -22,12 +22,12 @@ export default function RealtimeTrackingScreen() {
         onBusPress={() => {}}
         style={{ flex: 1 }}
       />
-      <View className="absolute top-0 left-0 right-0">
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
         <AppBar title="Suivi temps réel" showBack variant="glass" />
       </View>
-      <View className="absolute bottom-8 left-4">
+      <View style={{ position: 'absolute', bottom: 32, left: 16, zIndex: 1000 }}>
         <GlassCard className="px-4 py-2 flex-row items-center gap-2">
-          <View className="w-2 h-2 rounded-full bg-green-400" />
+          <View className="w-2 h-2 rounded-full bg-primary" />
           <Text className="text-text-primary text-sm font-semibold">
             {activeBuses.length} bus actifs
           </Text>

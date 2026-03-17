@@ -62,7 +62,7 @@ export default function BusApprovalScreen() {
             <GlassCard className="p-4 gap-3">
               <View className="flex-row items-center gap-3">
                 <View className="w-10 h-10 rounded-xl glass-primary items-center justify-center">
-                  <MaterialCommunityIcons name="bus" size={20} color="#21c45d" />
+                  <MaterialCommunityIcons name="bus" size={20} color="#00D4AA" />
                 </View>
                 <View className="flex-1 gap-1">
                   <Text className="text-text-primary font-semibold">{item.license_plate}</Text>
@@ -77,7 +77,7 @@ export default function BusApprovalScreen() {
                   className="flex-1 bg-primary/15 border border-primary/30 py-2 rounded-lg items-center min-h-[44px] justify-center"
                 >
                   {loadingIds[item.id] === 'approve' ? (
-                    <ActivityIndicator size="small" color="#21c45d" />
+                    <ActivityIndicator size="small" color="#00D4AA" />
                   ) : (
                     <Text className="text-primary text-sm font-semibold">Approuver</Text>
                   )}

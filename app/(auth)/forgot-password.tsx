@@ -29,7 +29,7 @@ export default function ForgotPasswordScreen() {
         {sent ? (
           <View className="items-center gap-4 pt-16">
             <View className="w-20 h-20 rounded-full glass-primary items-center justify-center">
-              <MaterialCommunityIcons name="email-check-outline" size={36} color="#21c45d" />
+              <MaterialCommunityIcons name="email-check-outline" size={36} color="#00D4AA" />
             </View>
             <View className="items-center gap-2">
               <Text className="text-white font-bold text-xl">Email envoyé !</Text>

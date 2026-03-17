@@ -64,7 +64,7 @@ function DrawerContent(props: DrawerContentComponentProps) {
                 <MaterialCommunityIcons
                   name={item.icon as never}
                   size={20}
-                  color={isActive ? '#21c45d' : '#64748b'}
+                  color={isActive ? '#00D4AA' : '#64748b'}
                 />
                 <Text className={`text-sm font-medium flex-1 ${isActive ? 'text-primary' : 'text-text-secondary'}`}>
                   {item.label}
@@ -91,7 +91,7 @@ export default function AdminLayout() {
       screenOptions={{
         headerShown: false,
         drawerType: isTablet ? 'permanent' : 'front',
-        drawerStyle: { backgroundColor: '#0A161E', width: 280, borderRightColor: 'rgba(255,255,255,0.08)', borderRightWidth: 1 },
+        drawerStyle: { backgroundColor: '#060F1E', width: 280, borderRightColor: 'rgba(255,255,255,0.08)', borderRightWidth: 1 },
         overlayColor: 'rgba(0,0,0,0.6)',
       }}
     />

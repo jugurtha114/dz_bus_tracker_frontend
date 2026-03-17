@@ -18,8 +18,8 @@ export default function DriverLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: '#0A161E', borderTopColor: 'rgba(255,255,255,0.08)', borderTopWidth: 1, height: 60 + insets.bottom, paddingBottom: insets.bottom, paddingTop: 8 },
-        tabBarActiveTintColor: '#21c45d',
+        tabBarStyle: { backgroundColor: '#060F1E', borderTopColor: 'rgba(255,255,255,0.08)', borderTopWidth: 1, height: 60 + insets.bottom, paddingBottom: insets.bottom, paddingTop: 8 },
+        tabBarActiveTintColor: '#00D4AA',
         tabBarInactiveTintColor: '#64748b',
         tabBarShowLabel: false,
       }}

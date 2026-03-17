@@ -14,7 +14,7 @@ const slides = [
     icon: 'map-marker-radius',
     title: 'Suivi en temps réel',
     description: 'Localisez vos bus en temps réel sur la carte et planifiez vos trajets avec précision.',
-    color: '#21c45d',
+    color: '#00D4AA',
   },
   {
     id: '2',
@@ -78,7 +78,7 @@ export default function OnboardingScreen() {
         {slides.map((_, i) => (
           <View
             key={i}
-            style={{ width: i === current ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === current ? '#21c45d' : 'rgba(255,255,255,0.2)' }}
+            style={{ width: i === current ? 24 : 8, height: 8, borderRadius: 4, backgroundColor: i === current ? '#00D4AA' : 'rgba(255,255,255,0.2)' }}
           />
         ))}
       </View>

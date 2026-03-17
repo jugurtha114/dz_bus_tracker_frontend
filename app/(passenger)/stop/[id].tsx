@@ -32,7 +32,7 @@ export default function StopDetailScreen() {
         <GlassCard variant="primary" className="p-5">
           <View className="flex-row items-center gap-3">
             <View className="w-12 h-12 rounded-full bg-primary/15 border-2 border-primary/30 items-center justify-center">
-              <MaterialCommunityIcons name="map-marker" size={24} color="#21c45d" />
+              <MaterialCommunityIcons name="map-marker" size={24} color="#00D4AA" />
             </View>
             <View className="flex-1">
               <Text className="text-text-primary font-black text-xl">{stop.name}</Text>

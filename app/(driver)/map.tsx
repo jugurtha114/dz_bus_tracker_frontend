@@ -22,10 +22,12 @@ export default function DriverMapScreen() {
         onBusPress={() => {}}
         style={{ flex: 1 }}
       />
-      <View className="absolute top-0 left-0 right-0">
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
         <AppBar title="Carte" variant="glass" />
       </View>
-      <MapControls />
+      <View style={{ position: 'absolute', bottom: 100, right: 16, zIndex: 1000 }}>
+        <MapControls />
+      </View>
     </View>
   );
 }

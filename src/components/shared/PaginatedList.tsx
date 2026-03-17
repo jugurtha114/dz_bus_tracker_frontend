@@ -74,7 +74,7 @@ export function PaginatedList<T>({
     ListHeaderComponent,
     contentContainerStyle: { paddingBottom: 24, ...contentContainerStyle },
     refreshControl: onRefresh
-      ? <RefreshControl refreshing={isRefreshing ?? false} onRefresh={onRefresh} tintColor="#21c45d" />
+      ? <RefreshControl refreshing={isRefreshing ?? false} onRefresh={onRefresh} tintColor="#00D4AA" />
       : undefined,
     ItemSeparatorComponent: () => <View className="h-2" />,
   };

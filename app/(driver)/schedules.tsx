@@ -48,7 +48,7 @@ export default function DriverSchedulesScreen() {
                     </Text>
                   )}
                 </View>
-                <View className={`w-2 h-2 rounded-full ${item.is_active ? 'bg-green-400' : 'bg-slate-400'}`} />
+                <View className={`w-2 h-2 rounded-full ${item.is_active ? 'bg-primary' : 'bg-slate-400'}`} />
               </GlassCard>
             )}
           />
