@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BusCard } from '../../src/components/cards/BusCard';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { DisruptionBanner } from '../../src/components/shared/DisruptionBanner';
+import { DrawerMenu, type DrawerItem } from '../../src/components/shared/DrawerMenu';
 import { useActiveBuses } from '../../src/hooks/useActiveBuses';
 import { useBusesStore } from '../../src/stores/buses.store';
 import { useNotificationsStore } from '../../src/stores/notifications.store';
+import { useAuthStore } from '../../src/stores/auth.store';
 import { MapWrapper } from '../../src/components/map/MapWrapper';
 import { useLocation } from '../../src/hooks/useLocation';
 
@@ -23,7 +25,11 @@ export default function PassengerHomeScreen() {
     [activeBusIds, busesMap]
   );
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
+  const { user, logout } = useAuthStore();
   useActiveBuses();
+
+  // Drawer state
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
 
   // Get user location for map centering and blue dot display
   const { location: userLocation } = useLocation({ watch: false });
@@ -34,6 +40,41 @@ export default function PassengerHomeScreen() {
     },
     [router]
   );
+
+  const drawerItems: DrawerItem[] = [
+    {
+      icon: 'bell-outline',
+      label: 'Notifications',
+      onPress: () => router.push('/(passenger)/notifications' as never),
+      badge: unreadCount > 0 ? unreadCount : undefined,
+    },
+    {
+      icon: 'cog-outline',
+      label: 'Paramètres',
+      onPress: () => router.push('/(passenger)/settings' as never),
+    },
+    {
+      icon: 'trophy-outline',
+      label: 'Classement',
+      onPress: () => router.push('/(passenger)/leaderboard' as never),
+    },
+    {
+      icon: 'information-outline',
+      label: 'À propos',
+      onPress: () => router.push('/(passenger)/about' as never),
+    },
+    {
+      icon: 'help-circle-outline',
+      label: 'Aide',
+      onPress: () => router.push('/(passenger)/help' as never),
+    },
+    {
+      icon: 'logout',
+      label: 'Déconnexion',
+      onPress: () => logout(),
+      danger: true,
+    },
+  ];
 
   return (
     <View style={{ flex: 1, backgroundColor: '#030d1a' }}>
@@ -58,7 +99,11 @@ export default function PassengerHomeScreen() {
               gap: 10,
             }}
           >
-            <View
+            {/* Hamburger menu button */}
+            <TouchableOpacity
+              onPress={() => setIsDrawerVisible(true)}
+              accessibilityLabel="Ouvrir le menu"
+              accessibilityRole="button"
               style={{
                 width: 40,
                 height: 40,
@@ -70,8 +115,10 @@ export default function PassengerHomeScreen() {
                 justifyContent: 'center',
               }}
             >
-              <MaterialCommunityIcons name="bus" size={20} color="#06B6D4" />
-            </View>
+              <MaterialCommunityIcons name="menu" size={20} color="#06B6D4" />
+            </TouchableOpacity>
+
+            {/* Search bar */}
             <TouchableOpacity
               onPress={() => router.push('/(passenger)/search' as never)}
               style={{
@@ -90,6 +137,8 @@ export default function PassengerHomeScreen() {
               <MaterialCommunityIcons name="magnify" size={16} color="#64748b" />
               <Text style={{ color: '#64748b', fontSize: 14 }}>Rechercher une ligne...</Text>
             </TouchableOpacity>
+
+            {/* Notifications bell */}
             <TouchableOpacity
               onPress={() => router.push('/(passenger)/notifications' as never)}
               style={{
@@ -102,6 +151,7 @@ export default function PassengerHomeScreen() {
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
+              accessibilityLabel="Notifications"
             >
               <MaterialCommunityIcons name="bell-outline" size={20} color="#f1f5f3" />
               {unreadCount > 0 && (
@@ -184,6 +234,16 @@ export default function PassengerHomeScreen() {
             </View>
           )}
         </ScrollView>
+      </View>
+
+      {/* Drawer — rendered at zIndex above everything */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 2000 }} pointerEvents="box-none">
+        <DrawerMenu
+          visible={isDrawerVisible}
+          onClose={() => setIsDrawerVisible(false)}
+          items={drawerItems}
+          user={user ? { first_name: user.first_name, last_name: user.last_name, email: user.email, avatar: user.avatar } : null}
+        />
       </View>
     </View>
   );

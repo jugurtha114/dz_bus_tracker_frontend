@@ -112,9 +112,27 @@ function LocationPermissionSetup() {
 
   useEffect(() => {
     if (!user || Platform.OS === 'web') return;
-    import('expo-location').then((Location) => {
-      Location.requestForegroundPermissionsAsync();
-    });
+
+    async function requestPermissions() {
+      const Location = await import('expo-location');
+      const { Alert } = await import('react-native');
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Localisation requise',
+          "Cette application a besoin d'accéder à votre position pour afficher les bus à proximité et suivre votre trajet.",
+          [
+            { text: 'Refuser', style: 'cancel' },
+            {
+              text: 'Activer',
+              onPress: () => Location.requestForegroundPermissionsAsync(),
+            },
+          ]
+        );
+      }
+    }
+
+    requestPermissions();
   }, [user?.id]);
 
   return null;

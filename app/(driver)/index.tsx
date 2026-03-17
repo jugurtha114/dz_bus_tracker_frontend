@@ -9,6 +9,7 @@ import { StatCard } from '../../src/components/ui/StatCard';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { StatusBadge } from '../../src/components/ui/StatusBadge';
+import { DrawerMenu, type DrawerItem } from '../../src/components/shared/DrawerMenu';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { useTrackingStore } from '../../src/stores/tracking.store';
 import apiClient from '../../src/api/client';
@@ -19,11 +20,12 @@ import type { Driver } from '../../src/types/driver.types';
 
 export default function DriverDashboardScreen() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const { activeTrip, setActiveTrip } = useTrackingStore();
   const [driver, setDriver] = useState<Driver | null>(null);
   const [totalTrips, setTotalTrips] = useState<number>(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false);
 
   const loadData = useCallback(async () => {
     await Promise.allSettled([
@@ -43,6 +45,35 @@ export default function DriverDashboardScreen() {
 
   const fullName = user ? `${user.first_name} ${user.last_name}` : '';
 
+  const drawerItems: DrawerItem[] = [
+    {
+      icon: 'bell-outline',
+      label: 'Notifications',
+      onPress: () => router.push('/(driver)/notifications' as never),
+    },
+    {
+      icon: 'cog-outline',
+      label: 'Paramètres',
+      onPress: () => router.push('/(driver)/settings' as never),
+    },
+    {
+      icon: 'star-outline',
+      label: 'Évaluations',
+      onPress: () => router.push('/(driver)/ratings' as never),
+    },
+    {
+      icon: 'bus-side',
+      label: 'Enregistrer un bus',
+      onPress: () => router.push('/(driver)/bus-registration' as never),
+    },
+    {
+      icon: 'logout',
+      label: 'Déconnexion',
+      onPress: () => logout(),
+      danger: true,
+    },
+  ];
+
   return (
     <SafeAreaView className="flex-1 bg-background-dark">
       <ScrollView
@@ -53,6 +84,25 @@ export default function DriverDashboardScreen() {
       >
         {/* Header */}
         <View className="flex-row items-center gap-3">
+          {/* Hamburger menu button */}
+          <TouchableOpacity
+            onPress={() => setIsDrawerVisible(true)}
+            accessibilityLabel="Ouvrir le menu"
+            accessibilityRole="button"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              backgroundColor: 'rgba(6,182,212,0.15)',
+              borderWidth: 1,
+              borderColor: 'rgba(6,182,212,0.3)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <MaterialCommunityIcons name="menu" size={20} color="#06B6D4" />
+          </TouchableOpacity>
+
           <Avatar uri={user?.avatar} name={fullName} size="lg" />
           <View className="flex-1">
             <Text className="text-text-secondary text-sm">Bonjour,</Text>
@@ -117,6 +167,16 @@ export default function DriverDashboardScreen() {
           ))}
         </View>
       </ScrollView>
+
+      {/* Drawer — absolute overlay above the scroll view */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 2000 }} pointerEvents="box-none">
+        <DrawerMenu
+          visible={isDrawerVisible}
+          onClose={() => setIsDrawerVisible(false)}
+          items={drawerItems}
+          user={user ? { first_name: user.first_name, last_name: user.last_name, email: user.email, avatar: user.avatar } : null}
+        />
+      </View>
     </SafeAreaView>
   );
 }
