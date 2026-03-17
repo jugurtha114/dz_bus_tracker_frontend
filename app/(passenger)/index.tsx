@@ -25,7 +25,13 @@ export default function PassengerHomeScreen() {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['15%', '45%', '80%'], []);
   const { location } = useLocation();
-  const activeBuses = useBusesStore((s) => s.getActiveBuses());
+  // Stable selectors — never call store methods inside selectors as they return new refs each render
+  const busesMap = useBusesStore((s) => s.buses);
+  const activeBusIds = useBusesStore((s) => s.activeBuses);
+  const activeBuses = useMemo(
+    () => activeBusIds.map((id) => busesMap.get(id)!).filter(Boolean),
+    [activeBusIds, busesMap]
+  );
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   useActiveBuses();
 

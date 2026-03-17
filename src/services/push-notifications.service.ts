@@ -61,6 +61,7 @@ function navigateFromNotification(data: NotificationData): void {
 
 export const PushNotificationsService = {
   async requestPermissionsAndRegister(): Promise<void> {
+    if (Platform.OS === 'web') return; // Push not supported on web
     if (!Device.isDevice) {
       logger.warn('[Push] Skipping push registration — not a physical device');
       return;
@@ -105,6 +106,7 @@ export const PushNotificationsService = {
   },
 
   setupNotificationListeners(): () => void {
+    if (Platform.OS === 'web') return () => {}; // No-op on web
     // Foreground notification received
     const foregroundSub = Notifications.addNotificationReceivedListener((notification) => {
       logger.info('[Push] Notification received in foreground:', notification.request.identifier);
@@ -124,6 +126,7 @@ export const PushNotificationsService = {
   },
 
   async getLastTappedNotification(): Promise<void> {
+    if (Platform.OS === 'web') return; // Not available on web
     // Handle cold-start: if user opened app from a tapped notification
     const lastResponse = await Notifications.getLastNotificationResponseAsync();
     if (lastResponse) {

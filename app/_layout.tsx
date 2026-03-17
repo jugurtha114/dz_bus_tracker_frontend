@@ -29,17 +29,25 @@ function AuthGuard() {
   useEffect(() => {
     if (!isInitialized) return;
 
-    const inAuth = segments[0] === '(auth)';
+    const group = segments[0] as string | undefined;
+    const inAuth = group === '(auth)';
+    const inPassenger = group === '(passenger)';
+    const inDriver = group === '(driver)';
+    const inAdmin = group === '(admin)';
+    const inCorrectGroup = user?.role === 'passenger' ? inPassenger
+      : user?.role === 'driver' ? inDriver
+      : user?.role === 'admin' ? inAdmin
+      : false;
 
     setTimeout(() => {
       if (!user) {
         if (!inAuth) router.replace('/(auth)/splash');
       } else if (user.role === 'passenger') {
-        if (inAuth) router.replace('/(passenger)/' as any);
+        if (!inPassenger) router.replace('/(passenger)/' as any);
       } else if (user.role === 'driver') {
-        if (inAuth) router.replace('/(driver)/' as any);
+        if (!inDriver) router.replace('/(driver)/' as any);
       } else if (user.role === 'admin') {
-        if (inAuth) router.replace('/(admin)/' as any);
+        if (!inAdmin) router.replace('/(admin)/' as any);
       }
     }, 0);
   }, [user, isInitialized, segments]);

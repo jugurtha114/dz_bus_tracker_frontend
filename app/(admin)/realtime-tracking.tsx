@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -12,7 +12,12 @@ const ALGIERS = { latitude: 36.7538, longitude: 3.0588, latitudeDelta: 0.15, lon
 
 export default function RealtimeTrackingScreen() {
   const mapRef = useRef<MapView>(null);
-  const activeBuses = useBusesStore((s) => s.getActiveBuses());
+  const busesMap = useBusesStore((s) => s.buses);
+  const activeBusIds = useBusesStore((s) => s.activeBuses);
+  const activeBuses = useMemo(
+    () => activeBusIds.map((id) => busesMap.get(id)!).filter(Boolean),
+    [activeBusIds, busesMap]
+  );
   useActiveBuses();
 
   return (

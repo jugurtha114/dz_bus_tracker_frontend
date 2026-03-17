@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { Avatar } from '../../src/components/ui/Avatar';
+import { EmptyState } from '../../src/components/ui/EmptyState';
 import { useGamificationStore } from '../../src/stores/gamification.store';
 import { GamificationService } from '../../src/services/gamification.service';
 
@@ -12,7 +13,10 @@ const rankColors = ['#ffd700', '#c0c0c0', '#cd7f32'];
 
 export default function LeaderboardScreen() {
   const { leaderboard, setLeaderboard } = useGamificationStore();
-  useEffect(() => { GamificationService.getLeaderboard().then(setLeaderboard).catch(() => {}); }, []);
+  const [isLoading, setIsLoading] = useState(true);
+  useEffect(() => {
+    GamificationService.getLeaderboard().then(setLeaderboard).catch(() => {}).finally(() => setIsLoading(false));
+  }, []);
 
   return (
     <ScreenContainer>
@@ -20,7 +24,8 @@ export default function LeaderboardScreen() {
       <FlatList
         data={leaderboard}
         keyExtractor={(item) => String(item.rank)}
-        contentContainerStyle={{ padding: 16, gap: 8 }}
+        contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1 }}
+        ListEmptyComponent={!isLoading ? <EmptyState icon="trophy-outline" message="Aucun classement disponible" /> : null}
         renderItem={({ item }) => (
           <GlassCard className={`p-4 flex-row items-center gap-3 ${item.rank <= 3 ? 'border border-primary/20' : ''}`}>
             <View className="w-8 items-center">

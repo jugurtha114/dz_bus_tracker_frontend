@@ -1,7 +1,27 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+
+// On web, expo-secure-store has no native implementation — use localStorage as fallback
+const isWeb = Platform.OS === 'web';
+
+const webStorage = {
+  get: (key: string): string | null => {
+    try { return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null; }
+    catch { return null; }
+  },
+  set: (key: string, value: string): void => {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(key, value); }
+    catch { /* ignore */ }
+  },
+  delete: (key: string): void => {
+    try { if (typeof localStorage !== 'undefined') localStorage.removeItem(key); }
+    catch { /* ignore */ }
+  },
+};
 
 export const Storage = {
   async get(key: string): Promise<string | null> {
+    if (isWeb) return webStorage.get(key);
     try {
       return await SecureStore.getItemAsync(key);
     } catch {
@@ -10,10 +30,12 @@ export const Storage = {
   },
 
   async set(key: string, value: string): Promise<void> {
+    if (isWeb) { webStorage.set(key, value); return; }
     await SecureStore.setItemAsync(key, value);
   },
 
   async delete(key: string): Promise<void> {
+    if (isWeb) { webStorage.delete(key); return; }
     await SecureStore.deleteItemAsync(key);
   },
 

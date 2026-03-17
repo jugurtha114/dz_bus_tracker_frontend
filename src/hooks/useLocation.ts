@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import * as Location from 'expo-location';
+import { Platform } from 'react-native';
 import { logger } from '@utils/logger';
 
 interface LocationCoords {
@@ -23,6 +24,29 @@ export function useLocation(options: Options = {}) {
   const watchRef = useRef<Location.LocationSubscription | null>(null);
 
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      // Use browser Geolocation API on web
+      if (!navigator.geolocation) {
+        setError('Géolocalisation non supportée');
+        return;
+      }
+      setHasPermission(true);
+      if (watch) {
+        const watchId = navigator.geolocation.watchPosition(
+          (pos) => setLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, heading: pos.coords.heading ?? undefined, speed: pos.coords.speed ?? undefined }),
+          () => setError('Erreur de localisation'),
+          { enableHighAccuracy: true }
+        );
+        return () => navigator.geolocation.clearWatch(watchId);
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => { setHasPermission(true); setLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }); },
+          () => setError('Erreur de localisation')
+        );
+      }
+      return;
+    }
+
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
