@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "DZ Bus Tracker",
+    "slug": "dz_bus_tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "dzbustracker",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dzbustracker.app",
+      "config": {
+        "googleMapsApiKey": "AIzaSyDoboAXIgmShgfxNfu-JnFxiPmbRy8dpsw"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We use your location to show nearby buses and provide real-time tracking.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "We use your location to track your bus route while driving.",
+        "NSCameraUsageDescription": "We use the camera for profile photos and document uploads."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#122017",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.dzbustracker.app",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDoboAXIgmShgfxNfu-JnFxiPmbRy8dpsw"
+        }
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#122017"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow DZ Bus Tracker to use your location.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#21c45d"
+        }
+      ],
+      "expo-secure-store",
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

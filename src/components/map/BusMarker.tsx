@@ -1,0 +1,51 @@
+import React from 'react';
+import { View, Text } from 'react-native';
+import { Marker, Callout } from 'react-native-maps';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { Bus } from '@types/bus.types';
+
+interface Props {
+  bus: Bus;
+  onPress?: () => void;
+}
+
+const occupancyColors = { low: '#21c45d', medium: '#f59e0b', high: '#ef4444' };
+
+export function BusMarker({ bus, onPress }: Props) {
+  if (bus.latitude == null || bus.longitude == null) return null;
+  const color = occupancyColors[bus.occupancy_level];
+
+  return (
+    <Marker
+      coordinate={{ latitude: bus.latitude, longitude: bus.longitude }}
+      onPress={onPress}
+      anchor={{ x: 0.5, y: 0.5 }}
+    >
+      <View
+        style={{
+          backgroundColor: `${color}20`,
+          borderWidth: 2,
+          borderColor: color,
+          borderRadius: 20,
+          width: 40,
+          height: 40,
+          alignItems: 'center',
+          justifyContent: 'center',
+          shadowColor: color,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.5,
+          shadowRadius: 6,
+          elevation: 6,
+        }}
+      >
+        <MaterialCommunityIcons name="bus" size={20} color={color} />
+      </View>
+      <Callout tooltip>
+        <View style={{ backgroundColor: '#0A161E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(33,196,93,0.2)', minWidth: 120 }}>
+          <Text style={{ color: '#f1f5f3', fontWeight: '700', fontSize: 13 }}>{bus.license_plate}</Text>
+          <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>{bus.passenger_count ?? 0}/{bus.capacity} passagers</Text>
+        </View>
+      </Callout>
+    </Marker>
+  );
+}

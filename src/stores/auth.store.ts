@@ -1,0 +1,115 @@
+import { create } from 'zustand';
+import { Storage, StorageKeys } from '@utils/storage';
+import { onAuthFailure } from '@api/client';
+import type { User, AuthTokens, LoginPayload, RegisterPayload } from '@types/user.types';
+
+interface AuthState {
+  user: User | null;
+  tokens: AuthTokens | null;
+  isInitialized: boolean;
+  isLoading: boolean;
+  error: string | null;
+
+  initialize: () => Promise<void>;
+  login: (payload: LoginPayload) => Promise<void>;
+  register: (payload: RegisterPayload) => Promise<void>;
+  logout: () => Promise<void>;
+  setUser: (user: User) => void;
+  clearError: () => void;
+}
+
+export const useAuthStore = create<AuthState>((set, get) => {
+  // Register auth failure handler
+  onAuthFailure(() => {
+    set({ user: null, tokens: null });
+  });
+
+  return {
+    user: null,
+    tokens: null,
+    isInitialized: false,
+    isLoading: false,
+    error: null,
+
+    initialize: async () => {
+      try {
+        const [accessToken, refreshToken, user] = await Promise.all([
+          Storage.get(StorageKeys.ACCESS_TOKEN),
+          Storage.get(StorageKeys.REFRESH_TOKEN),
+          Storage.getJSON<User>(StorageKeys.USER),
+        ]);
+
+        if (accessToken && refreshToken && user) {
+          set({
+            tokens: { access: accessToken, refresh: refreshToken },
+            user,
+          });
+        }
+      } catch {
+        // Corrupted storage — start fresh
+      } finally {
+        set({ isInitialized: true });
+      }
+    },
+
+    login: async (payload: LoginPayload) => {
+      set({ isLoading: true, error: null });
+      try {
+        // Lazy import to avoid circular deps
+        const { AuthService } = await import('@services/auth.service');
+        const { tokens, user } = await AuthService.login(payload);
+        await Promise.all([
+          Storage.set(StorageKeys.ACCESS_TOKEN, tokens.access),
+          Storage.set(StorageKeys.REFRESH_TOKEN, tokens.refresh),
+          Storage.setJSON(StorageKeys.USER, user),
+        ]);
+        set({ tokens, user, isLoading: false });
+      } catch (err: unknown) {
+        const message = (err as { message?: string })?.message ?? 'Login failed';
+        set({ error: message, isLoading: false });
+        throw err;
+      }
+    },
+
+    register: async (payload: RegisterPayload) => {
+      set({ isLoading: true, error: null });
+      try {
+        const { AuthService } = await import('@services/auth.service');
+        const { tokens, user } = await AuthService.register(payload);
+        await Promise.all([
+          Storage.set(StorageKeys.ACCESS_TOKEN, tokens.access),
+          Storage.set(StorageKeys.REFRESH_TOKEN, tokens.refresh),
+          Storage.setJSON(StorageKeys.USER, user),
+        ]);
+        set({ tokens, user, isLoading: false });
+      } catch (err: unknown) {
+        const message = (err as { message?: string })?.message ?? 'Registration failed';
+        set({ error: message, isLoading: false });
+        throw err;
+      }
+    },
+
+    logout: async () => {
+      try {
+        const { AuthService } = await import('@services/auth.service');
+        await AuthService.logout();
+      } catch {
+        // Ignore logout errors
+      } finally {
+        await Promise.all([
+          Storage.delete(StorageKeys.ACCESS_TOKEN),
+          Storage.delete(StorageKeys.REFRESH_TOKEN),
+          Storage.delete(StorageKeys.USER),
+        ]);
+        set({ user: null, tokens: null });
+      }
+    },
+
+    setUser: (user: User) => {
+      Storage.setJSON(StorageKeys.USER, user);
+      set({ user });
+    },
+
+    clearError: () => set({ error: null }),
+  };
+});

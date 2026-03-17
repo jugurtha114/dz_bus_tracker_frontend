@@ -1,0 +1,141 @@
+import '../global.css';
+import '../src/i18n';
+
+import React, { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { useRouter, useSegments, Slot } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { useAuthStore } from '../src/stores/auth.store';
+import { useNetworkStatus } from '../src/hooks/useNetworkStatus';
+import { useUIStore } from '../src/stores/ui.store';
+import { useBusesStore } from '../src/stores/buses.store';
+import { useLinesStore } from '../src/stores/lines.store';
+import { ConfirmDialog } from '../src/components/shared/ConfirmDialog';
+import { PushNotificationsService } from '../src/services/push-notifications.service';
+import { OfflineCacheService } from '../src/services/offline-cache.service';
+
+SplashScreen.preventAutoHideAsync();
+
+function AuthGuard() {
+  const router = useRouter();
+  const segments = useSegments();
+  const user = useAuthStore((s) => s.user);
+  const isInitialized = useAuthStore((s) => s.isInitialized);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    const inAuth = segments[0] === '(auth)';
+
+    setTimeout(() => {
+      if (!user) {
+        if (!inAuth) router.replace('/(auth)/splash');
+      } else if (user.role === 'passenger') {
+        if (inAuth) router.replace('/(passenger)/');
+      } else if (user.role === 'driver') {
+        if (inAuth) router.replace('/(driver)/');
+      } else if (user.role === 'admin') {
+        if (inAuth) router.replace('/(admin)/');
+      }
+    }, 0);
+  }, [user, isInitialized, segments]);
+
+  return null;
+}
+
+function ConfirmDialogProvider() {
+  const dialog = useUIStore((s) => s.confirmDialog);
+  const hideConfirm = useUIStore((s) => s.hideConfirm);
+  if (!dialog) return null;
+  return (
+    <ConfirmDialog
+      visible={dialog.visible}
+      title={dialog.title}
+      message={dialog.message}
+      onConfirm={dialog.onConfirm}
+      onCancel={hideConfirm}
+    />
+  );
+}
+
+function PushNotificationSetup() {
+  const user = useAuthStore((s) => s.user);
+
+  useEffect(() => {
+    if (!user) return;
+    // Register device token after user logs in
+    PushNotificationsService.requestPermissionsAndRegister();
+    // Handle cold-start notification tap
+    PushNotificationsService.getLastTappedNotification();
+    // Set up foreground / tap listeners
+    const cleanup = PushNotificationsService.setupNotificationListeners();
+    return cleanup;
+  }, [user?.id]);
+
+  return null;
+}
+
+function OfflineCacheSetup() {
+  const isNetworkAvailable = useUIStore((s) => s.isNetworkAvailable);
+  const setBuses = useBusesStore((s) => s.setBuses);
+  const setLines = useLinesStore((s) => s.setLines);
+  const setStops = useLinesStore((s) => s.setStops);
+
+  useEffect(() => {
+    if (isNetworkAvailable) return;
+
+    OfflineCacheService.hydrateStores(false).then(({ buses, lines, stops }) => {
+      if (buses) setBuses(buses);
+      if (lines) setLines(lines);
+      if (stops) setStops(stops);
+    });
+  }, [isNetworkAvailable]);
+
+  return null;
+}
+
+export default function RootLayout() {
+  const initialize = useAuthStore((s) => s.initialize);
+  const isInitialized = useAuthStore((s) => s.isInitialized);
+  useNetworkStatus();
+
+  const [fontsLoaded] = useFonts({
+    'Inter-Thin': require('../assets/fonts/Inter-Thin.ttf'),
+    'Inter-Light': require('../assets/fonts/Inter-Light.ttf'),
+    'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
+    'Inter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
+    'Inter-SemiBold': require('../assets/fonts/Inter-SemiBold.ttf'),
+    'Inter-Bold': require('../assets/fonts/Inter-Bold.ttf'),
+    'Inter-ExtraBold': require('../assets/fonts/Inter-ExtraBold.ttf'),
+    'Inter-Black': require('../assets/fonts/Inter-Black.ttf'),
+  });
+
+  useEffect(() => {
+    initialize();
+  }, []);
+
+  useEffect(() => {
+    if (fontsLoaded && isInitialized) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, isInitialized]);
+
+  if (!fontsLoaded || !isInitialized) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AuthGuard />
+        <PushNotificationSetup />
+        <OfflineCacheSetup />
+        <Slot />
+        <ConfirmDialogProvider />
+        <StatusBar style="light" />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
