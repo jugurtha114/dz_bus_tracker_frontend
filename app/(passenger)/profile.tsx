@@ -14,6 +14,9 @@ import { useAuthStore } from '../../src/stores/auth.store';
 interface MenuItem { icon: string; label: string; route: string; badge?: number }
 
 const menuItems: MenuItem[] = [
+  { icon: 'gift-outline', label: 'Récompenses', route: '/(passenger)/rewards' },
+  { icon: 'podium', label: 'Classement', route: '/(passenger)/leaderboard' },
+  { icon: 'shield-star-outline', label: 'Réputation', route: '/(passenger)/reputation' },
   { icon: 'bell-outline', label: 'Notifications', route: '/(passenger)/notifications' },
   { icon: 'tune', label: 'Préférences notifications', route: '/(passenger)/notification-preferences' },
   { icon: 'cog-outline', label: 'Paramètres', route: '/(passenger)/settings' },
@@ -50,7 +53,7 @@ export default function ProfileScreen() {
         <GlassCard className="px-4 py-2">
           <InfoRow icon="email-outline" label="Email" value={user.email} />
           <InfoRow icon="phone-outline" label="Téléphone" value={user.phone || 'Non renseigné'} />
-          <InfoRow icon="calendar-outline" label="Membre depuis" value={new Date(user.date_joined).toLocaleDateString('fr-DZ')} />
+          <InfoRow icon="calendar-outline" label="Membre depuis" value={user.date_joined ? new Date(user.date_joined).toLocaleDateString('fr-DZ') : 'N/A'} />
         </GlassCard>
 
         {/* Menu */}

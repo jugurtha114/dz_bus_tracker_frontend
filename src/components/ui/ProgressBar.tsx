@@ -1,28 +1,19 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Animated } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 
 interface Props {
   progress: number; // 0-1
-  className?: string;
+  height?: number;
   color?: string;
+  className?: string;
 }
 
-export function ProgressBar({ progress, className, color = '#21c45d' }: Props) {
-  const width = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(width, {
-      toValue: progress,
-      duration: 600,
-      useNativeDriver: false,
-    }).start();
-  }, [progress, width]);
-
+export function ProgressBar({ progress, height = 6, color = '#00D4AA', className }: Props) {
+  const pct = Math.max(0, Math.min(1, progress));
+  const fillColor = pct > 0.75 ? '#EF4444' : pct > 0.5 ? '#F59E0B' : color;
   return (
-    <View className={`h-1.5 bg-white/10 rounded-full overflow-hidden ${className ?? ''}`}>
-      <Animated.View
-        style={{ flex: 1, backgroundColor: color, borderRadius: 9999, transform: [{ scaleX: width }], transformOrigin: 'left' }}
-      />
+    <View style={{ height, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: height, overflow: 'hidden' }} className={className}>
+      <View style={{ width: `${pct * 100}%` as any, height: '100%', backgroundColor: fillColor, borderRadius: height }} />
     </View>
   );
 }

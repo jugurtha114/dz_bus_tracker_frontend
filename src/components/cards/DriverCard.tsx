@@ -15,20 +15,28 @@ interface Props {
 }
 
 export function DriverCard({ driver, onApprove, onReject, onPress, showActions = false }: Props) {
-  const name = `${driver.user_details.first_name} ${driver.user_details.last_name}`;
+  // Backend may return full_name directly with user_details: null
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const raw = driver as unknown as any;
+  const name = driver.user_details
+    ? `${driver.user_details.first_name} ${driver.user_details.last_name}`.trim()
+    : (raw.full_name ?? 'Chauffeur');
+  const avatarUri = driver.user_details?.avatar ?? raw.avatar ?? undefined;
+  const licenseNum = driver.license_number ?? raw.driver_license_number ?? '';
+  const rating = typeof driver.rating === 'string' ? parseFloat(driver.rating) : (driver.rating ?? 0);
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="min-h-[44px]">
       <GlassCard className="p-4 gap-3">
         <View className="flex-row items-center gap-3">
-          <Avatar uri={driver.user_details.avatar} name={name} size="md" />
+          <Avatar uri={avatarUri} name={name} size="md" />
           <View className="flex-1 gap-1">
             <Text className="text-text-primary font-semibold text-sm">{name}</Text>
-            <Text className="text-text-secondary text-xs">{driver.license_number}</Text>
-            <RatingStars value={driver.rating} size={14} readonly />
+            <Text className="text-text-secondary text-xs">{licenseNum}</Text>
+            <RatingStars value={rating} size={14} readonly />
           </View>
           <StatusBadge status={driver.status as 'approved' | 'pending' | 'rejected' | 'suspended'} />
         </View>
-        {showActions && driver.status === 'pending_approval' && (
+        {showActions && (driver.status === 'pending_approval' || (raw.status === 'pending')) && (
           <View className="flex-row gap-2 pt-1">
             <TouchableOpacity
               onPress={onApprove}

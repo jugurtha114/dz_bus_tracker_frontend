@@ -25,7 +25,7 @@ export default function LeaderboardScreen() {
         data={leaderboard}
         keyExtractor={(item) => String(item.rank)}
         contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1 }}
-        ListEmptyComponent={!isLoading ? <EmptyState icon="trophy-outline" message="Aucun classement disponible" /> : null}
+        ListEmptyComponent={!isLoading ? <EmptyState icon="trophy-outline" title="Aucun classement" message="Aucun classement disponible" /> : null}
         renderItem={({ item }) => (
           <GlassCard className={`p-4 flex-row items-center gap-3 ${item.rank <= 3 ? 'border border-primary/20' : ''}`}>
             <View className="w-8 items-center">

@@ -1,10 +1,28 @@
 import apiClient from '@api/client';
 import { ENDPOINTS } from '@api/endpoints';
-import type { LoginPayload, RegisterPayload, DriverRegisterPayload, AuthTokens, User } from '@app-types/user.types';
+import type { LoginPayload, RegisterPayload, DriverRegisterPayload, AuthTokens, User, UserRole } from '@app-types/user.types';
 
 interface AuthResponse {
   tokens: AuthTokens;
   user: User;
+}
+
+// Backend returns user_type / phone_number — map to frontend User shape
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapUser(raw: any): User {
+  return {
+    id: raw.id,
+    email: raw.email,
+    phone: raw.phone_number ?? raw.phone ?? '',
+    first_name: raw.first_name ?? '',
+    last_name: raw.last_name ?? '',
+    role: (raw.user_type ?? raw.role ?? 'passenger') as UserRole,
+    status: raw.is_active ? 'active' : 'inactive',
+    avatar: raw.profile?.avatar ?? raw.avatar ?? undefined,
+    date_joined: raw.date_joined ?? '',
+    last_login: raw.last_login,
+    is_verified: raw.is_active ?? true,
+  };
 }
 
 export const AuthService = {
@@ -12,7 +30,7 @@ export const AuthService = {
     const { data } = await apiClient.post(ENDPOINTS.AUTH.LOGIN, payload);
     return {
       tokens: { access: data.access, refresh: data.refresh },
-      user: data.user,
+      user: mapUser(data.user),
     };
   },
 
@@ -20,7 +38,7 @@ export const AuthService = {
     const { data } = await apiClient.post(ENDPOINTS.AUTH.REGISTER, payload);
     return {
       tokens: { access: data.access, refresh: data.refresh },
-      user: data.user,
+      user: mapUser(data.user),
     };
   },
 
@@ -28,7 +46,7 @@ export const AuthService = {
     const { data } = await apiClient.post(ENDPOINTS.AUTH.DRIVER_REGISTER, payload);
     return {
       tokens: { access: data.access, refresh: data.refresh },
-      user: data.user,
+      user: mapUser(data.user),
     };
   },
 
@@ -44,12 +62,12 @@ export const AuthService = {
     await apiClient.post(ENDPOINTS.AUTH.RESET_PASSWORD, { token, password });
   },
 
-  async changePassword(old_password: string, new_password: string): Promise<void> {
-    await apiClient.post(ENDPOINTS.AUTH.CHANGE_PASSWORD, { old_password, new_password });
+  async changePassword(userId: string, old_password: string, new_password: string): Promise<void> {
+    await apiClient.post(ENDPOINTS.AUTH.CHANGE_PASSWORD(userId), { old_password, new_password });
   },
 
   async getMe(): Promise<User> {
     const { data } = await apiClient.get(ENDPOINTS.AUTH.ME);
-    return data;
+    return mapUser(data);
   },
 };

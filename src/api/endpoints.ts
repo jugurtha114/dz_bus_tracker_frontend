@@ -1,26 +1,26 @@
 const BASE = '/api/v1';
 
 export const ENDPOINTS = {
-  // Auth
+  // Auth — actual backend paths
   AUTH: {
-    LOGIN: `${BASE}/accounts/auth/login/`,
-    LOGOUT: `${BASE}/accounts/auth/logout/`,
-    REFRESH: `${BASE}/accounts/auth/token/refresh/`,
-    REGISTER: `${BASE}/accounts/auth/register/`,
-    DRIVER_REGISTER: `${BASE}/accounts/auth/driver-register/`,
-    FORGOT_PASSWORD: `${BASE}/accounts/auth/forgot-password/`,
-    RESET_PASSWORD: `${BASE}/accounts/auth/reset-password/`,
-    CHANGE_PASSWORD: `${BASE}/accounts/auth/change-password/`,
-    ME: `${BASE}/accounts/auth/me/`,
+    LOGIN: `${BASE}/accounts/login/`,
+    LOGOUT: `${BASE}/accounts/users/logout/`,
+    REFRESH: `/api/token/refresh/`,
+    REGISTER: `${BASE}/accounts/register/`,
+    DRIVER_REGISTER: `${BASE}/accounts/register-driver/`,
+    FORGOT_PASSWORD: `${BASE}/accounts/users/reset_password_request/`,
+    RESET_PASSWORD: `${BASE}/accounts/users/reset_password_confirm/`,
+    CHANGE_PASSWORD: (id: string) => `${BASE}/accounts/users/${id}/change_password/`,
+    ME: `${BASE}/accounts/users/me/`,
   },
 
   // Users
   USERS: {
     LIST: `${BASE}/accounts/users/`,
     DETAIL: (id: string) => `${BASE}/accounts/users/${id}/`,
-    UPDATE_PROFILE: `${BASE}/accounts/users/me/`,
-    UPLOAD_AVATAR: `${BASE}/accounts/users/me/avatar/`,
-    DEVICE_TOKENS: `${BASE}/accounts/device-tokens/`,
+    UPDATE_PROFILE: `${BASE}/accounts/profiles/update_me/`,
+    UPLOAD_AVATAR: `${BASE}/accounts/profiles/update_me/`,
+    DEVICE_TOKENS: `${BASE}/notifications/device-tokens/`,
   },
 
   // Buses
@@ -32,9 +32,9 @@ export const ENDPOINTS = {
     APPROVE: (id: string) => `${BASE}/buses/buses/${id}/approve/`,
     REJECT: (id: string) => `${BASE}/buses/buses/${id}/reject/`,
     UPDATE_LOCATION: (id: string) => `${BASE}/buses/buses/${id}/update_location/`,
-    PENDING: `${BASE}/buses/buses/pending/`,
-    ACTIVE: `${BASE}/buses/buses/active/`,
-    MY_BUSES: `${BASE}/buses/buses/my_buses/`,
+    PENDING: `${BASE}/buses/buses/?is_approved=false`,
+    ACTIVE: `${BASE}/tracking/active-buses/`,
+    MY_BUSES: `${BASE}/buses/buses/`,  // filtered by driver param in service
   },
 
   // Drivers
@@ -44,10 +44,10 @@ export const ENDPOINTS = {
     APPROVE: (id: string) => `${BASE}/drivers/drivers/${id}/approve/`,
     REJECT: (id: string) => `${BASE}/drivers/drivers/${id}/reject/`,
     SUSPEND: (id: string) => `${BASE}/drivers/drivers/${id}/suspend/`,
-    PENDING: `${BASE}/drivers/drivers/pending/`,
-    MY_PROFILE: `${BASE}/drivers/drivers/my_profile/`,
-    PERFORMANCE: `${BASE}/drivers/drivers/performance/`,
-    RATINGS: `${BASE}/drivers/ratings/`,
+    PENDING: `${BASE}/drivers/drivers/?status=pending`,
+    MY_PROFILE: `${BASE}/drivers/drivers/profile/`,
+    PERFORMANCE: `${BASE}/tracking/driver-performance/`,
+    RATINGS: (id: string) => `${BASE}/drivers/drivers/${id}/ratings/`,
   },
 
   // Lines
@@ -76,7 +76,7 @@ export const ENDPOINTS = {
     TRIP_DETAIL: (id: string) => `${BASE}/tracking/trips/${id}/`,
     START_TRIP: `${BASE}/tracking/trips/start/`,
     END_TRIP: (id: string) => `${BASE}/tracking/trips/${id}/end/`,
-    ACTIVE_TRIP: `${BASE}/tracking/trips/active/`,
+    ACTIVE_TRIP: `${BASE}/tracking/trips/?is_completed=false&page_size=1`,
     WAITING_REPORTS: `${BASE}/tracking/waiting-reports/`,
     WAITING_REPORT_DETAIL: (id: string) => `${BASE}/tracking/waiting-reports/${id}/`,
     VERIFY_REPORT: (id: string) => `${BASE}/tracking/waiting-reports/${id}/verify/`,
@@ -85,35 +85,36 @@ export const ENDPOINTS = {
     RESOLVE_ANOMALY: (id: string) => `${BASE}/tracking/anomalies/${id}/resolve/`,
   },
 
-  // Gamification
+  // Gamification — all live in the tracking app
+  // NOTE: no /me/ actions — list endpoints return user-scoped data
   GAMIFICATION: {
-    REPUTATION: `${BASE}/gamification/reputation/`,
-    MY_REPUTATION: `${BASE}/gamification/reputation/me/`,
-    CURRENCY: `${BASE}/gamification/currency/`,
-    MY_CURRENCY: `${BASE}/gamification/currency/me/`,
-    TRANSACTIONS: `${BASE}/gamification/transactions/`,
-    LEADERBOARD: `${BASE}/gamification/leaderboard/`,
-    REWARDS: `${BASE}/gamification/rewards/`,
-    REDEEM_REWARD: (id: string) => `${BASE}/gamification/rewards/${id}/redeem/`,
+    REPUTATION: `${BASE}/tracking/reputation/`,
+    MY_REPUTATION: `${BASE}/tracking/reputation/`,        // list filtered to current user
+    CURRENCY: `${BASE}/tracking/virtual-currency/`,
+    MY_CURRENCY: `${BASE}/tracking/my-currency/`,         // list filtered to current user
+    TRANSACTIONS: `${BASE}/tracking/my-currency/`,
+    LEADERBOARD: `${BASE}/tracking/virtual-currency/leaderboard/`,
+    REWARDS: `${BASE}/tracking/premium-features/`,
+    REDEEM_REWARD: (id: string) => `${BASE}/tracking/user-premium-features/${id}/activate/`,
   },
 
   // Notifications
   NOTIFICATIONS: {
-    LIST: `${BASE}/notifications/`,
-    DETAIL: (id: string) => `${BASE}/notifications/${id}/`,
-    MARK_READ: (id: string) => `${BASE}/notifications/${id}/read/`,
-    MARK_ALL_READ: `${BASE}/notifications/read-all/`,
+    LIST: `${BASE}/notifications/notifications/`,
+    DETAIL: (id: string) => `${BASE}/notifications/notifications/${id}/`,
+    MARK_READ: (id: string) => `${BASE}/notifications/notifications/${id}/read/`,
+    MARK_ALL_READ: `${BASE}/notifications/notifications/read-all/`,
     DEVICE_TOKENS: `${BASE}/notifications/device-tokens/`,
     PREFERENCES: `${BASE}/notifications/preferences/`,
   },
 
-  // Disruptions
+  // Disruptions — in the lines app
   DISRUPTIONS: {
-    LIST: `${BASE}/tracking/disruptions/`,
-    DETAIL: (id: string) => `${BASE}/tracking/disruptions/${id}/`,
-    CREATE: `${BASE}/tracking/disruptions/`,
-    UPDATE: (id: string) => `${BASE}/tracking/disruptions/${id}/`,
-    ACTIVE: `${BASE}/tracking/disruptions/active/`,
+    LIST: `${BASE}/lines/disruptions/`,
+    DETAIL: (id: string) => `${BASE}/lines/disruptions/${id}/`,
+    CREATE: `${BASE}/lines/disruptions/`,
+    UPDATE: (id: string) => `${BASE}/lines/disruptions/${id}/`,
+    ACTIVE: `${BASE}/lines/disruptions/active/`,
   },
 
   // Schedules
@@ -126,11 +127,11 @@ export const ENDPOINTS = {
 
   // Analytics (Admin)
   ANALYTICS: {
-    DASHBOARD: `${BASE}/analytics/dashboard/`,
-    TRIPS: `${BASE}/analytics/trips/`,
-    PASSENGERS: `${BASE}/analytics/passengers/`,
-    BUSES: `${BASE}/analytics/buses/`,
-    REVENUE: `${BASE}/analytics/revenue/`,
+    DASHBOARD: `${BASE}/admin/stats/ridership/`,
+    TRIPS: `${BASE}/admin/stats/ridership/`,
+    PASSENGERS: `${BASE}/admin/stats/ridership/`,
+    BUSES: `${BASE}/admin/stats/lines/`,
+    REVENUE: `${BASE}/admin/stats/stops/busiest/`,
   },
 } as const;
 

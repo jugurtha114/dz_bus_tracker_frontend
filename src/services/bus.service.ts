@@ -16,12 +16,47 @@ export const BusService = {
 
   async getActive(): Promise<Bus[]> {
     const { data } = await apiClient.get(ENDPOINTS.BUSES.ACTIVE);
-    return data;
+    // Backend returns {count, buses:[...]} — unwrap and normalise
+    const raw: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.buses ?? []);
+    return raw.map((b) => {
+      const loc = b.current_location as Record<string, unknown> | null | undefined;
+      const passengerCount = (b.passenger_count ?? b.current_passengers ?? 0) as number;
+      const capacity = (b.capacity ?? 40) as number;
+      const ratio = capacity > 0 ? passengerCount / capacity : 0;
+      const occupancyLevel = ratio >= 0.8 ? 'high' : ratio >= 0.5 ? 'medium' : 'low';
+      const lineRaw = b.current_line as Record<string, unknown> | string | null | undefined;
+      return {
+        id: b.id as string,
+        license_plate: b.license_plate as string,
+        model: (b.model ?? '') as string,
+        capacity,
+        status: (b.status ?? 'active') as Bus['status'],
+        current_line: typeof lineRaw === 'object' && lineRaw !== null ? (lineRaw.id as string) : (lineRaw as string | undefined),
+        driver: b.driver as string | undefined,
+        latitude: loc ? (loc.latitude as number) : undefined,
+        longitude: loc ? (loc.longitude as number) : undefined,
+        heading: loc ? (loc.heading as number | undefined) : undefined,
+        speed: loc ? (loc.speed as number | undefined) : undefined,
+        passenger_count: passengerCount,
+        occupancy_level: occupancyLevel,
+        last_location_update: loc ? (loc.updated_at as string | undefined) : undefined,
+        created_at: b.created_at as string,
+        updated_at: b.updated_at as string,
+      } satisfies Bus;
+    });
   },
 
   async getMyBuses(): Promise<Bus[]> {
-    const { data } = await apiClient.get(ENDPOINTS.BUSES.MY_BUSES);
-    return data;
+    try {
+      // Get driver profile to find driver ID, then filter buses
+      const { data: profile } = await apiClient.get(ENDPOINTS.DRIVERS.MY_PROFILE);
+      const driverId = profile?.id;
+      if (!driverId) return [];
+      const { data } = await apiClient.get(ENDPOINTS.BUSES.MY_BUSES, { params: { driver: driverId } });
+      return Array.isArray(data) ? data : (data?.results ?? []);
+    } catch {
+      return [];
+    }
   },
 
   async getPending(): Promise<PaginatedResponse<Bus>> {
@@ -42,12 +77,12 @@ export const BusService = {
   },
 
   async approve(id: string): Promise<Bus> {
-    const { data } = await apiClient.post(ENDPOINTS.BUSES.APPROVE(id));
+    const { data } = await apiClient.post(ENDPOINTS.BUSES.APPROVE(id), { approve: true });
     return data;
   },
 
   async reject(id: string, reason: string): Promise<Bus> {
-    const { data } = await apiClient.post(ENDPOINTS.BUSES.REJECT(id), { reason });
+    const { data } = await apiClient.post(ENDPOINTS.BUSES.REJECT(id), { approve: false, reason });
     return data;
   },
 

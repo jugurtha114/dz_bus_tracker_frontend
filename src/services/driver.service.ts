@@ -25,22 +25,34 @@ export const DriverService = {
   },
 
   async approve(id: string): Promise<Driver> {
-    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.APPROVE(id));
+    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.APPROVE(id), { approve: true });
     return data;
   },
 
   async reject(id: string, reason: string): Promise<Driver> {
-    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.REJECT(id), { reason });
+    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.REJECT(id), { approve: false, reason });
     return data;
   },
 
   async suspend(id: string, reason: string): Promise<Driver> {
-    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.SUSPEND(id), { reason });
+    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.SUSPEND(id), { approve: false, reason });
     return data;
   },
 
   async getPerformance(): Promise<DriverPerformance> {
     const { data } = await apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE);
-    return data;
+    // Backend may return a list (all drivers) or a single object — handle both
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const raw: any = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
+    if (!raw) return { total_trips: 0, total_distance: 0, average_rating: 0, on_time_percentage: 0, total_passengers: 0, this_month_trips: 0, this_month_earnings: 0 };
+    return {
+      total_trips: raw.total_trips ?? 0,
+      total_distance: raw.total_distance ?? 0,
+      average_rating: parseFloat(raw.passenger_rating ?? raw.average_rating ?? '0'),
+      on_time_percentage: raw.on_time_percentage ?? 0,
+      total_passengers: raw.total_passengers ?? 0,
+      this_month_trips: raw.this_month_trips ?? 0,
+      this_month_earnings: raw.this_month_earnings ?? 0,
+    };
   },
 };

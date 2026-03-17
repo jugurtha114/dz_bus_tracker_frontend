@@ -7,32 +7,27 @@ interface Props {
   icon: string;
   label: string;
   value: string | number;
-  trend?: { value: number; label: string };
   iconColor?: string;
+  trend?: { value: number; positive: boolean };
+  className?: string;
 }
 
-export function StatCard({ icon, label, value, trend, iconColor = '#21c45d' }: Props) {
+export function StatCard({ icon, label, value, iconColor = '#00D4AA', trend, className }: Props) {
   return (
-    <GlassCard className="p-4 gap-3 flex-1">
-      <View className="w-10 h-10 rounded-xl glass-primary items-center justify-center">
-        <MaterialCommunityIcons name={icon as never} size={20} color={iconColor} />
-      </View>
-      <View className="gap-1">
-        <Text className="text-text-secondary text-xs uppercase tracking-wider font-bold">{label}</Text>
-        <Text className="text-text-primary font-black text-2xl">{value}</Text>
+    <GlassCard variant="card" className={`p-4 flex-1 ${className ?? ''}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(0,212,170,0.10)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', alignItems: 'center', justifyContent: 'center' }}>
+          <MaterialCommunityIcons name={icon as never} size={20} color={iconColor} />
+        </View>
         {trend && (
-          <View className="flex-row items-center gap-1">
-            <MaterialCommunityIcons
-              name={trend.value >= 0 ? 'trending-up' : 'trending-down'}
-              size={14}
-              color={trend.value >= 0 ? '#21c45d' : '#ef4444'}
-            />
-            <Text className={`text-xs font-medium ${trend.value >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-              {trend.value >= 0 ? '+' : ''}{trend.value}% {trend.label}
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: trend.positive ? 'rgba(0,212,170,0.12)' : 'rgba(239,68,68,0.12)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
+            <MaterialCommunityIcons name={trend.positive ? 'trending-up' : 'trending-down'} size={12} color={trend.positive ? '#00D4AA' : '#EF4444'} />
+            <Text style={{ fontSize: 10, fontWeight: '700', color: trend.positive ? '#00D4AA' : '#EF4444' }}>{trend.value}%</Text>
           </View>
         )}
       </View>
+      <Text style={{ color: '#F0F8FF', fontSize: 24, fontWeight: '800', marginTop: 12, letterSpacing: -0.5 }}>{value}</Text>
+      <Text style={{ color: '#64748b', fontSize: 11, fontWeight: '600', marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.8 }}>{label}</Text>
     </GlassCard>
   );
 }

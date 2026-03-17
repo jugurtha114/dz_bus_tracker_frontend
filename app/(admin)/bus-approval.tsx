@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
@@ -13,13 +13,41 @@ import type { Bus } from '../../src/types/bus.types';
 
 export default function BusApprovalScreen() {
   const removeBus = useAdminStore((s) => s.removeBus);
+  const [loadingIds, setLoadingIds] = useState<Record<string, 'approve' | 'reject' | null>>({});
+  const [errorId, setErrorId] = useState<string | null>(null);
+
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Bus>(
     () => BusService.getPending()
   );
   useEffect(() => { initialLoad(); }, []);
 
-  const handleApprove = async (id: string) => { await BusService.approve(id); removeBus(id); refresh(); };
-  const handleReject = async (id: string) => { await BusService.reject(id, 'Non conforme'); removeBus(id); refresh(); };
+  const handleApprove = async (id: string) => {
+    setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
+    setErrorId(null);
+    try {
+      await BusService.approve(id);
+      removeBus(id);
+      refresh();
+    } catch {
+      setErrorId(id);
+    } finally {
+      setLoadingIds((prev) => ({ ...prev, [id]: null }));
+    }
+  };
+
+  const handleReject = async (id: string) => {
+    setLoadingIds((prev) => ({ ...prev, [id]: 'reject' }));
+    setErrorId(null);
+    try {
+      await BusService.reject(id, 'Non conforme');
+      removeBus(id);
+      refresh();
+    } catch {
+      setErrorId(id);
+    } finally {
+      setLoadingIds((prev) => ({ ...prev, [id]: null }));
+    }
+  };
 
   return (
     <ScreenContainer>
@@ -28,6 +56,9 @@ export default function BusApprovalScreen() {
         data={data}
         renderItem={({ item }) => (
           <View className="px-4">
+            {errorId === item.id && (
+              <Text className="text-red-400 text-xs text-center mb-1">Une erreur est survenue. Réessayez.</Text>
+            )}
             <GlassCard className="p-4 gap-3">
               <View className="flex-row items-center gap-3">
                 <View className="w-10 h-10 rounded-xl glass-primary items-center justify-center">
@@ -40,11 +71,27 @@ export default function BusApprovalScreen() {
                 <StatusBadge status="pending" />
               </View>
               <View className="flex-row gap-2">
-                <TouchableOpacity onPress={() => handleApprove(item.id)} className="flex-1 bg-primary/15 border border-primary/30 py-2 rounded-lg items-center min-h-[44px] justify-center">
-                  <Text className="text-primary text-sm font-semibold">Approuver</Text>
+                <TouchableOpacity
+                  onPress={() => handleApprove(item.id)}
+                  disabled={loadingIds[item.id] != null}
+                  className="flex-1 bg-primary/15 border border-primary/30 py-2 rounded-lg items-center min-h-[44px] justify-center"
+                >
+                  {loadingIds[item.id] === 'approve' ? (
+                    <ActivityIndicator size="small" color="#21c45d" />
+                  ) : (
+                    <Text className="text-primary text-sm font-semibold">Approuver</Text>
+                  )}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleReject(item.id)} className="flex-1 bg-red-500/10 border border-red-500/30 py-2 rounded-lg items-center min-h-[44px] justify-center">
-                  <Text className="text-red-400 text-sm font-semibold">Rejeter</Text>
+                <TouchableOpacity
+                  onPress={() => handleReject(item.id)}
+                  disabled={loadingIds[item.id] != null}
+                  className="flex-1 bg-red-500/10 border border-red-500/30 py-2 rounded-lg items-center min-h-[44px] justify-center"
+                >
+                  {loadingIds[item.id] === 'reject' ? (
+                    <ActivityIndicator size="small" color="#ef4444" />
+                  ) : (
+                    <Text className="text-red-400 text-sm font-semibold">Rejeter</Text>
+                  )}
                 </TouchableOpacity>
               </View>
             </GlassCard>

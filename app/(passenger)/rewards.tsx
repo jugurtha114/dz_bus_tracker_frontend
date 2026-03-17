@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
@@ -95,16 +95,20 @@ export default function RewardsScreen() {
         {/* Quick Actions */}
         <SectionHeader title="Actions rapides" />
         <View className="gap-2">
-          <GlassCard className="p-4 flex-row items-center gap-3">
-            <MaterialCommunityIcons name="podium" size={20} color="#f59e0b" />
-            <Text className="text-text-primary font-medium flex-1">Classement</Text>
-            <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" onPress={() => router.push('/(passenger)/leaderboard' as never)} />
-          </GlassCard>
-          <GlassCard className="p-4 flex-row items-center gap-3">
-            <MaterialCommunityIcons name="gift-outline" size={20} color="#21c45d" />
-            <Text className="text-text-primary font-medium flex-1">Boutique premium</Text>
-            <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" onPress={() => router.push('/(passenger)/premium-store' as never)} />
-          </GlassCard>
+          <TouchableOpacity onPress={() => router.push('/(passenger)/leaderboard' as never)} activeOpacity={0.8}>
+            <GlassCard className="p-4 flex-row items-center gap-3">
+              <MaterialCommunityIcons name="podium" size={20} color="#f59e0b" />
+              <Text className="text-text-primary font-medium flex-1">Classement</Text>
+              <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" />
+            </GlassCard>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/(passenger)/premium-store' as never)} activeOpacity={0.8}>
+            <GlassCard className="p-4 flex-row items-center gap-3">
+              <MaterialCommunityIcons name="gift-outline" size={20} color="#21c45d" />
+              <Text className="text-text-primary font-medium flex-1">Boutique premium</Text>
+              <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" />
+            </GlassCard>
+          </TouchableOpacity>
         </View>
       </View>
     </ScreenContainer>

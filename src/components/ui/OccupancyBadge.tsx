@@ -15,7 +15,7 @@ const configs: Record<OccupancyLevel, { bg: string; text: string; label: string 
 };
 
 export function OccupancyBadge({ level, count, capacity }: Props) {
-  const config = configs[level];
+  const config = configs[level] ?? configs.low;
   const label = count != null && capacity != null ? `${count}/${capacity}` : config.label;
   return (
     <View className={`px-2 py-0.5 rounded-full ${config.bg}`}>

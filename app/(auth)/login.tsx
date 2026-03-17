@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, Image, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useRouter, Link } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,85 +35,96 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-background-ultra"
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <SafeAreaView className="flex-1">
-        <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          {/* Header */}
-          <View className="items-center pt-12 pb-8 px-6 gap-3">
-            <View className="w-16 h-16 rounded-2xl items-center justify-center" style={{ backgroundColor: 'rgba(33,196,93,0.15)', borderWidth: 1, borderColor: 'rgba(33,196,93,0.3)' }}>
-              <MaterialCommunityIcons name="bus" size={32} color="#21c45d" />
-            </View>
-            <View className="items-center gap-1">
-              <Text className="text-white font-black text-2xl">Bon retour !</Text>
-              <Text className="text-text-secondary text-sm">Connectez-vous à votre compte</Text>
-            </View>
-          </View>
+    <View style={{ flex: 1, backgroundColor: '#030D1A' }}>
+      {/* Background image */}
+      <Image
+        source={require('../../assets/images/auth_bg.jpg')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
+      {/* Dark overlay */}
+      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(3,13,26,0.85)' }]} />
 
-          {/* Form */}
-          <View className="px-6 gap-4 flex-1">
-            <View
-              className="rounded-2xl p-5 gap-4"
-              style={{ backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}
-            >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+      >
+        <SafeAreaView style={{ flex: 1 }}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 32 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Logo / header area */}
+            <View style={{ alignItems: 'center', marginBottom: 36 }}>
+              <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(0,212,170,0.12)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.30)', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+                <MaterialCommunityIcons name="bus" size={36} color="#00D4AA" />
+              </View>
+              <Text style={{ color: '#F0F8FF', fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }}>Bon retour !</Text>
+              <Text style={{ color: '#64748b', fontSize: 15, marginTop: 6 }}>Connectez-vous à votre compte</Text>
+            </View>
+
+            {/* Form card */}
+            <View style={{ backgroundColor: 'rgba(13,31,53,0.75)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.15)', borderRadius: 20, padding: 24, gap: 16 }}>
+              {error && (
+                <View style={{ backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', borderRadius: 10, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <MaterialCommunityIcons name="alert-circle-outline" size={16} color="#EF4444" />
+                  <Text style={{ color: '#EF4444', fontSize: 13, flex: 1 }}>{error}</Text>
+                </View>
+              )}
+
               <InputField
                 label="Email"
-                placeholder="vous@exemple.com"
+                icon="email-outline"
                 value={email}
                 onChangeText={setEmail}
+                placeholder="vous@exemple.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                leftIcon="email-outline"
                 error={errors.email}
               />
+
               <InputField
                 label="Mot de passe"
-                placeholder="Votre mot de passe"
+                icon="lock-outline"
                 value={password}
                 onChangeText={setPassword}
+                placeholder="Votre mot de passe"
                 secureTextEntry={!showPassword}
-                leftIcon="lock-outline"
                 rightIcon={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 onRightIconPress={() => setShowPassword((v) => !v)}
                 error={errors.password}
               />
 
-              {error && (
-                <View className="bg-red-500/10 rounded-xl p-3 flex-row items-center gap-2">
-                  <MaterialCommunityIcons name="alert-circle-outline" size={16} color="#ef4444" />
-                  <Text className="text-red-400 text-sm flex-1">{error}</Text>
-                </View>
-              )}
-
-              <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} className="self-end">
-                <Text className="text-primary text-sm">Mot de passe oublié ?</Text>
+              <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} style={{ alignSelf: 'flex-end' }}>
+                <Text style={{ color: '#00D4AA', fontSize: 13, fontWeight: '600' }}>Mot de passe oublié ?</Text>
               </TouchableOpacity>
+
+              <PrimaryButton label="Se connecter" onPress={handleLogin} loading={isLoading} size="lg" />
             </View>
 
-            <PrimaryButton label="Se connecter" onPress={handleLogin} loading={isLoading} size="lg" />
+            {/* Register links */}
+            <View style={{ alignItems: 'center', marginTop: 28, gap: 16 }}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <Text style={{ color: '#64748b', fontSize: 14 }}>Pas encore de compte ?</Text>
+                <Link href="/(auth)/register" asChild>
+                  <TouchableOpacity>
+                    <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '700' }}>Créer un compte</Text>
+                  </TouchableOpacity>
+                </Link>
+              </View>
 
-            <View className="flex-row justify-center gap-1 mt-4">
-              <Text className="text-text-secondary text-sm">Pas encore de compte ?</Text>
-              <Link href="/(auth)/register" asChild>
-                <TouchableOpacity>
-                  <Text className="text-primary font-semibold text-sm">Créer un compte</Text>
-                </TouchableOpacity>
-              </Link>
-            </View>
-
-            <View className="flex-row justify-center mt-2">
               <Link href="/(auth)/driver-register" asChild>
-                <TouchableOpacity className="flex-row items-center gap-1">
-                  <MaterialCommunityIcons name="steering" size={14} color="#94a3b8" />
-                  <Text className="text-text-secondary text-sm">Je suis chauffeur</Text>
+                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,212,170,0.08)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
+                  <MaterialCommunityIcons name="steering" size={18} color="#00D4AA" />
+                  <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '600' }}>Je suis chauffeur</Text>
                 </TouchableOpacity>
               </Link>
             </View>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }

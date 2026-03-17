@@ -1,40 +1,50 @@
-import React, { useEffect } from 'react';
-import { View, Text, Animated } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, Image, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SplashScreen() {
   const router = useRouter();
-  const opacity = new Animated.Value(0);
-  const scale = new Animated.Value(0.8);
+  const pulse = useRef(new Animated.Value(0.6)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 800, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, tension: 60, friction: 8, useNativeDriver: true }),
-    ]).start();
+    Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }).start();
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1200, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.6, duration: 1200, useNativeDriver: true }),
+      ])
+    ).start();
 
-    const timer = setTimeout(() => router.replace('/(auth)/onboarding'), 2500);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => router.replace('/(auth)/onboarding'), 2500);
+    return () => clearTimeout(t);
   }, []);
 
   return (
-    <View className="flex-1 bg-background-ultra items-center justify-center">
-      <LinearGradient
-        colors={['rgba(33,196,93,0.15)', 'transparent']}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 300 }}
-      />
-      <Animated.View style={{ opacity, transform: [{ scale }] }} className="items-center gap-4">
-        <View
-          className="w-24 h-24 rounded-3xl items-center justify-center"
-          style={{ backgroundColor: 'rgba(33,196,93,0.15)', borderWidth: 1, borderColor: 'rgba(33,196,93,0.3)' }}
-        >
-          <MaterialCommunityIcons name="bus" size={48} color="#21c45d" />
+    <View style={{ flex: 1, backgroundColor: '#030D1A', alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ opacity, alignItems: 'center', gap: 24 }}>
+        {/* Pulse rings + logo */}
+        <View style={{ position: 'relative', alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={{
+            position: 'absolute', width: 120, height: 120, borderRadius: 60,
+            borderWidth: 1.5, borderColor: 'rgba(0,212,170,0.3)',
+            transform: [{ scale: pulse }], opacity: pulse,
+          }} />
+          <Animated.View style={{
+            position: 'absolute', width: 90, height: 90, borderRadius: 45,
+            borderWidth: 1, borderColor: 'rgba(0,212,170,0.4)',
+            transform: [{ scale: Animated.add(0.7, Animated.multiply(pulse, 0.2)) }],
+          }} />
+          <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: 'rgba(0,212,170,0.12)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.35)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <Image source={require('../../assets/images/logo.png')} style={{ width: 50, height: 50 }} resizeMode="contain" />
+          </View>
         </View>
-        <View className="items-center gap-1">
-          <Text className="text-white font-black text-3xl tracking-tight">DZ Bus Tracker</Text>
-          <Text className="text-text-secondary text-sm">Suivez vos bus en temps réel</Text>
+
+        {/* Text */}
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Text style={{ color: '#F0F8FF', fontSize: 32, fontWeight: '800', letterSpacing: -1 }}>DZ Bus Tracker</Text>
+          <Text style={{ color: '#00D4AA', fontSize: 14, fontWeight: '500', letterSpacing: 1.5, textTransform: 'uppercase' }}>Suivi en temps réel</Text>
         </View>
       </Animated.View>
     </View>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { PrimaryButton } from './PrimaryButton';
 
 interface Props {
   icon?: string;
@@ -12,15 +11,19 @@ interface Props {
 
 export function EmptyState({ icon = 'inbox-outline', title, message, action }: Props) {
   return (
-    <View className="flex-1 items-center justify-center py-16 gap-4 px-8">
-      <View className="w-20 h-20 rounded-full glass-primary items-center justify-center">
-        <MaterialCommunityIcons name={icon as never} size={36} color="#21c45d" />
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 40, gap: 16 }}>
+      <View style={{ width: 80, height: 80, borderRadius: 24, backgroundColor: 'rgba(0,212,170,0.08)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', alignItems: 'center', justifyContent: 'center' }}>
+        <MaterialCommunityIcons name={icon as never} size={36} color="rgba(0,212,170,0.5)" />
       </View>
-      <View className="items-center gap-2">
-        <Text className="text-text-primary font-bold text-lg text-center">{title}</Text>
-        {message && <Text className="text-text-secondary text-sm text-center">{message}</Text>}
+      <View style={{ alignItems: 'center', gap: 6 }}>
+        <Text style={{ color: '#F0F8FF', fontSize: 17, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
+        {message && <Text style={{ color: '#64748b', fontSize: 14, textAlign: 'center', lineHeight: 20 }}>{message}</Text>}
       </View>
-      {action && <PrimaryButton label={action.label} onPress={action.onPress} className="mt-2" />}
+      {action && (
+        <View style={{ marginTop: 8, backgroundColor: 'rgba(0,212,170,0.10)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.30)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
+          <Text onPress={action.onPress} style={{ color: '#00D4AA', fontSize: 14, fontWeight: '700' }}>{action.label}</Text>
+        </View>
+      )}
     </View>
   );
 }

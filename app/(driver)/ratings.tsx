@@ -12,7 +12,17 @@ interface Rating { id: string; rating: number; comment?: string; created_at: str
 
 export default function DriverRatingsScreen() {
   const [ratings, setRatings] = useState<Rating[]>([]);
-  useEffect(() => { apiClient.get(ENDPOINTS.DRIVERS.RATINGS).then((r) => setRatings(r.data?.results ?? r.data ?? [])).catch(() => {}); }, []);
+  useEffect(() => {
+    // First fetch the driver's own profile to get their ID, then fetch ratings
+    apiClient.get(ENDPOINTS.DRIVERS.MY_PROFILE)
+      .then((profile) => {
+        const driverId = profile.data?.id;
+        if (!driverId) return;
+        return apiClient.get(ENDPOINTS.DRIVERS.RATINGS(driverId));
+      })
+      .then((r) => { if (r) setRatings(r.data?.results ?? r.data ?? []); })
+      .catch(() => {});
+  }, []);
 
   return (
     <ScreenContainer>

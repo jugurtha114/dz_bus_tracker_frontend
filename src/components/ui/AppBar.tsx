@@ -24,57 +24,63 @@ interface Props {
   center?: React.ReactNode;
 }
 
-const variantClasses: Record<Variant, string> = {
-  transparent: 'bg-transparent',
-  glass: 'glass border-b border-white/10',
-  solid: 'bg-background-dark border-b border-white/10',
-};
-
 export function AppBar({ title, subtitle, variant = 'glass', showBack = false, onBack, actions, left, center }: Props) {
   const router = useRouter();
-  const handleBack = onBack ?? (() => router.back());
+  const handleBack = onBack ?? (() => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  });
+
+  const bgStyle = variant === 'glass'
+    ? { backgroundColor: 'rgba(6,15,30,0.90)', borderBottomWidth: 1, borderBottomColor: 'rgba(0,212,170,0.12)' }
+    : variant === 'solid'
+    ? { backgroundColor: '#060F1E', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }
+    : {};
 
   return (
-    <SafeAreaView edges={['top']} className={variantClasses[variant]}>
-      <View className="flex-row items-center px-4 py-3 min-h-[56px]">
+    <SafeAreaView edges={['top']} style={bgStyle}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, minHeight: 56 }}>
         {/* Left */}
-        <View className="w-10">
+        <View style={{ width: 44 }}>
           {showBack ? (
             <TouchableOpacity
               onPress={handleBack}
-              className="min-w-[44px] min-h-[44px] items-center justify-center -ml-2"
+              style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(0,212,170,0.10)', borderWidth: 1, borderColor: 'rgba(0,212,170,0.20)', alignItems: 'center', justifyContent: 'center' }}
               accessibilityLabel="Retour"
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name="arrow-left" size={24} color="#f1f5f3" />
+              <MaterialCommunityIcons name="arrow-left" size={20} color="#00D4AA" />
             </TouchableOpacity>
           ) : left}
         </View>
 
         {/* Center */}
-        <View className="flex-1 items-center">
+        <View style={{ flex: 1, alignItems: 'center' }}>
           {center ?? (
-            <View className="items-center">
-              {title && <Text className="text-text-primary font-bold text-base" numberOfLines={1}>{title}</Text>}
-              {subtitle && <Text className="text-text-secondary text-xs" numberOfLines={1}>{subtitle}</Text>}
+            <View style={{ alignItems: 'center' }}>
+              {title && <Text style={{ color: '#F0F8FF', fontWeight: '700', fontSize: 17, letterSpacing: -0.3 }} numberOfLines={1}>{title}</Text>}
+              {subtitle && <Text style={{ color: '#64748b', fontSize: 12 }} numberOfLines={1}>{subtitle}</Text>}
             </View>
           )}
         </View>
 
         {/* Right */}
-        <View className="flex-row gap-1">
+        <View style={{ flexDirection: 'row', gap: 4 }}>
           {actions?.map((action, i) => (
             <TouchableOpacity
               key={i}
               onPress={action.onPress}
-              className="min-w-[44px] min-h-[44px] items-center justify-center"
+              style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}
               accessibilityLabel={action.accessibilityLabel}
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name={action.icon as never} size={22} color="#f1f5f3" />
+              <MaterialCommunityIcons name={action.icon as never} size={20} color="#F0F8FF" />
               {action.badge != null && action.badge > 0 && (
-                <View className="absolute top-1 right-1 bg-red-500 rounded-full min-w-[16px] h-4 items-center justify-center px-1">
-                  <Text className="text-white text-[10px] font-bold">{action.badge > 99 ? '99+' : action.badge}</Text>
+                <View style={{ position: 'absolute', top: 4, right: 4, backgroundColor: '#EF4444', borderRadius: 6, minWidth: 14, height: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 }}>
+                  <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>{action.badge > 99 ? '99+' : action.badge}</Text>
                 </View>
               )}
             </TouchableOpacity>

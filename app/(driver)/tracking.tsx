@@ -46,7 +46,7 @@ export default function DriverTrackingScreen() {
     try {
       await TrackingService.endTrip(activeTrip.id);
       setActiveTrip(null);
-      router.back();
+      router.replace('/(driver)' as never);
     } catch {}
   };
 

@@ -51,7 +51,7 @@ export default function StopDetailScreen() {
 
         <PrimaryButton
           label="Signaler l'attente"
-          onPress={() => router.push('/(passenger)/waiting-report' as never)}
+          onPress={() => router.push({ pathname: '/(passenger)/waiting-report', params: { stopId: id } } as never)}
           icon="account-group"
         />
       </View>

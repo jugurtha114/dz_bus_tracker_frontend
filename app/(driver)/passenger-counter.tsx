@@ -8,15 +8,28 @@ import { CounterWidget } from '../../src/components/ui/CounterWidget';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { useTrackingStore } from '../../src/stores/tracking.store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 
 export default function PassengerCounterScreen() {
   const router = useRouter();
   const { activeTrip, setActiveTrip } = useTrackingStore();
   const [count, setCount] = useState(activeTrip?.passenger_count ?? 0);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSave = () => {
-    if (activeTrip) setActiveTrip({ ...activeTrip, passenger_count: count });
-    router.back();
+  const handleSave = async () => {
+    if (!activeTrip) { router.back(); return; }
+    setIsLoading(true);
+    try {
+      await apiClient.patch(ENDPOINTS.TRACKING.TRIP_DETAIL(activeTrip.id), { passenger_count: count });
+      setActiveTrip({ ...activeTrip, passenger_count: count });
+    } catch {
+      // Update locally even if API fails
+      setActiveTrip({ ...activeTrip, passenger_count: count });
+    } finally {
+      setIsLoading(false);
+      router.back();
+    }
   };
 
   return (
@@ -30,10 +43,10 @@ export default function PassengerCounterScreen() {
           </View>
           <CounterWidget value={count} min={0} max={100} onChange={setCount} />
           {activeTrip?.bus_details && (
-            <Text className="text-text-muted text-xs">Capacité: {activeTrip.bus_details.license_plate}</Text>
+            <Text className="text-text-muted text-xs">Bus: {activeTrip.bus_details.license_plate}</Text>
           )}
         </GlassCard>
-        <PrimaryButton label="Enregistrer" onPress={handleSave} className="w-full" icon="check" />
+        <PrimaryButton label="Enregistrer" onPress={handleSave} loading={isLoading} className="w-full" icon="check" />
       </View>
     </SafeAreaView>
   );

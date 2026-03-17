@@ -18,9 +18,29 @@ export default function AdminDashboardScreen() {
   const { stats, setStats, pendingDrivers, setPendingDrivers, pendingBuses, setPendingBuses } = useAdminStore();
 
   useEffect(() => {
-    apiClient.get(ENDPOINTS.ANALYTICS.DASHBOARD).then((r) => setStats(r.data)).catch(() => {});
+    // Load pending queues
     apiClient.get(ENDPOINTS.DRIVERS.PENDING).then((r) => setPendingDrivers(r.data?.results ?? r.data ?? [])).catch(() => {});
     apiClient.get(ENDPOINTS.BUSES.PENDING).then((r) => setPendingBuses(r.data?.results ?? r.data ?? [])).catch(() => {});
+
+    // Aggregate dashboard stats from multiple endpoints
+    Promise.allSettled([
+      apiClient.get(ENDPOINTS.BUSES.ACTIVE),
+      apiClient.get(`${ENDPOINTS.DRIVERS.LIST}?status=approved&page_size=1`),
+      apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=false&page_size=1`),
+      apiClient.get(`${ENDPOINTS.TRACKING.ANOMALIES}?page_size=1`),
+    ]).then(([activeBuses, drivers, activeTrips, anomalies]) => {
+      const busData = activeBuses.status === 'fulfilled' ? activeBuses.value.data : null;
+      setStats({
+        total_buses: 0,
+        active_buses: busData?.count ?? (Array.isArray(busData?.buses) ? busData.buses.length : 0),
+        total_drivers: drivers.status === 'fulfilled' ? (drivers.value.data?.count ?? 0) : 0,
+        pending_drivers: 0,
+        pending_buses: 0,
+        active_trips: activeTrips.status === 'fulfilled' ? (activeTrips.value.data?.count ?? 0) : 0,
+        total_passengers_today: 0,
+        open_anomalies: anomalies.status === 'fulfilled' ? (anomalies.value.data?.count ?? 0) : 0,
+      });
+    }).catch(() => {});
   }, []);
 
   const openDrawer = () => navigation.dispatch(DrawerActions.openDrawer());

@@ -1,18 +1,16 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
-interface Props {
-  title: string;
-  action?: { label: string; onPress: () => void };
-}
+interface Action { label: string; onPress: () => void; }
+interface Props { title: string; action?: Action; className?: string; }
 
-export function SectionHeader({ title, action }: Props) {
+export function SectionHeader({ title, action, className }: Props) {
   return (
-    <View className="flex-row justify-between items-center mb-3">
-      <Text className="text-text-primary font-bold text-base">{title}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 }} className={className}>
+      <Text style={{ color: '#F0F8FF', fontSize: 16, fontWeight: '700', letterSpacing: -0.3 }}>{title}</Text>
       {action && (
-        <TouchableOpacity onPress={action.onPress} className="min-h-[44px] justify-center">
-          <Text className="text-primary text-sm font-medium">{action.label}</Text>
+        <TouchableOpacity onPress={action.onPress} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={{ color: '#00D4AA', fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
         </TouchableOpacity>
       )}
     </View>

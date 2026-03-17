@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,18 +23,34 @@ export default function DriverDashboardScreen() {
   const { activeTrip, setActiveTrip } = useTrackingStore();
   const [driver, setDriver] = useState<Driver | null>(null);
   const [totalTrips, setTotalTrips] = useState<number>(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  useEffect(() => {
-    DriverService.getMyProfile().then(setDriver).catch(() => {});
-    TrackingService.getActiveTrip().then((t) => t && setActiveTrip(t)).catch(() => {});
-    apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`).then(({ data }) => setTotalTrips(data?.count ?? 0)).catch(() => {});
+  const loadData = useCallback(async () => {
+    await Promise.allSettled([
+      DriverService.getMyProfile().then(setDriver),
+      TrackingService.getActiveTrip().then((t) => t && setActiveTrip(t)),
+      apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`).then(({ data }) => setTotalTrips(data?.count ?? 0)),
+    ]);
   }, []);
+
+  useEffect(() => { loadData(); }, []);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await loadData();
+    setIsRefreshing(false);
+  }, [loadData]);
 
   const fullName = user ? `${user.first_name} ${user.last_name}` : '';
 
   return (
     <SafeAreaView className="flex-1 bg-background-dark">
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ padding: 16, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor="#21c45d" />}
+      >
         {/* Header */}
         <View className="flex-row items-center gap-3">
           <Avatar uri={user?.avatar} name={fullName} size="lg" />
@@ -90,6 +106,7 @@ export default function DriverDashboardScreen() {
             { icon: 'bus', label: 'Mes bus', route: '/(driver)/bus-management' },
             { icon: 'calendar-clock', label: 'Horaires', route: '/(driver)/schedules' },
             { icon: 'star-outline', label: 'Avis', route: '/(driver)/ratings' },
+            { icon: 'bus-clock', label: 'Mes trajets', route: '/(driver)/trips' },
           ].map((item) => (
             <TouchableOpacity key={item.route} onPress={() => router.push(item.route as never)} className="flex-1 min-w-[28%]">
               <GlassCard className="p-4 items-center gap-2">

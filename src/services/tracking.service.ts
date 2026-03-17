@@ -4,16 +4,42 @@ import type { PaginatedResponse } from '@api/types';
 import type { Trip, StartTripPayload } from '@app-types/trip.types';
 import type { WaitingReport, WaitingReportPayload, Anomaly } from '@app-types/tracking.types';
 
+// Backend returns snake_case fields with different names — normalise to frontend types
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapTrip(raw: any): Trip {
+  return {
+    id: raw.id,
+    bus: raw.bus,
+    bus_details: raw.bus_details ?? undefined,
+    line: raw.line,
+    line_details: raw.line_details ?? undefined,
+    driver: raw.driver,
+    start_stop: raw.start_stop,
+    end_stop: raw.end_stop ?? undefined,
+    status: raw.is_completed ? 'completed' : raw.status ?? 'active',
+    started_at: raw.start_time ?? raw.started_at ?? '',
+    ended_at: raw.end_time ?? raw.ended_at ?? undefined,
+    duration_seconds: raw.duration_seconds ?? undefined,
+    distance_km: raw.distance != null ? parseFloat(raw.distance) : raw.distance_km,
+    passenger_count: raw.max_passengers ?? raw.passenger_count ?? 0,
+    max_passenger_count: raw.max_passengers ?? raw.max_passenger_count ?? undefined,
+    earnings: raw.earnings ?? undefined,
+    created_at: raw.created_at,
+  };
+}
+
 export const TrackingService = {
   async getTrips(params?: Record<string, unknown>): Promise<PaginatedResponse<Trip>> {
     const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params });
-    return data;
+    return { ...data, results: (data.results ?? []).map(mapTrip) };
   },
 
   async getActiveTrip(): Promise<Trip | null> {
     try {
       const { data } = await apiClient.get(ENDPOINTS.TRACKING.ACTIVE_TRIP);
-      return data;
+      // Returns paginated list — take first result
+      const raw = data?.results?.[0] ?? (Array.isArray(data) ? data[0] : data);
+      return raw?.id ? mapTrip(raw) : null;
     } catch {
       return null;
     }
@@ -21,12 +47,12 @@ export const TrackingService = {
 
   async startTrip(payload: StartTripPayload): Promise<Trip> {
     const { data } = await apiClient.post(ENDPOINTS.TRACKING.START_TRIP, payload);
-    return data;
+    return mapTrip(data);
   },
 
   async endTrip(id: string): Promise<Trip> {
     const { data } = await apiClient.post(ENDPOINTS.TRACKING.END_TRIP(id));
-    return data;
+    return mapTrip(data);
   },
 
   async reportWaiting(payload: WaitingReportPayload): Promise<WaitingReport> {

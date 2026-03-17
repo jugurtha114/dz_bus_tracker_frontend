@@ -33,7 +33,9 @@ export const StopService = {
   },
 
   async getBusesAtStop(id: string): Promise<Bus[]> {
-    const { data } = await apiClient.get(ENDPOINTS.STOPS.BUSES_AT_STOP(id));
-    return data;
+    // Backend doesn't expose /stops/{id}/buses/ — use active-buses filtered by stop
+    const { data } = await apiClient.get(`${ENDPOINTS.BUSES.ACTIVE}?stop=${id}`);
+    const raw: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.buses ?? []);
+    return raw as unknown as Bus[];
   },
 };

@@ -40,6 +40,10 @@ export default function DriverProfileScreen() {
 
         <GlassCard className="px-4 py-2">
           {[
+            { icon: 'chart-line', label: 'Performance', route: '/(driver)/performance' },
+            { icon: 'bus-clock', label: 'Mes trajets', route: '/(driver)/trips' },
+            { icon: 'calendar-clock', label: 'Mes horaires', route: '/(driver)/schedules' },
+            { icon: 'star-outline', label: 'Mes avis', route: '/(driver)/ratings' },
             { icon: 'bus', label: 'Gestion des bus', route: '/(driver)/bus-management' },
             { icon: 'bell-outline', label: 'Notifications', route: '/(driver)/notifications' },
             { icon: 'cog-outline', label: 'Paramètres', route: '/(driver)/settings' },

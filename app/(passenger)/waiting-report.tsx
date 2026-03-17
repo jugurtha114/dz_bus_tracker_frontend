@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
@@ -14,8 +14,9 @@ import type { Stop } from '../../src/types/stop.types';
 
 export default function WaitingReportScreen() {
   const router = useRouter();
+  const { stopId: preselectedStopId } = useLocalSearchParams<{ stopId?: string }>();
   const [count, setCount] = useState(1);
-  const [stopId, setStopId] = useState('');
+  const [stopId, setStopId] = useState(preselectedStopId ?? '');
   const [stops, setStops] = useState<Stop[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);

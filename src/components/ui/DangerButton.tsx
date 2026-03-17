@@ -17,14 +17,15 @@ export function DangerButton({ label, onPress, loading = false, disabled = false
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.8}
-      className={`border border-red-500/40 py-3 px-6 rounded-xl items-center justify-center flex-row gap-2 min-h-[44px] ${disabled ? 'opacity-50' : ''} ${className ?? ''}`}
+      className={className}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(239,68,68,0.08)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', borderRadius: 14, paddingVertical: 14, opacity: disabled ? 0.5 : 1 }}
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#ef4444" />
+        <ActivityIndicator size="small" color="#EF4444" />
       ) : (
         <>
-          {icon && <MaterialCommunityIcons name={icon as never} size={18} color="#ef4444" />}
-          <Text className="text-red-400 font-semibold text-base">{label}</Text>
+          {icon && <MaterialCommunityIcons name={icon as never} size={18} color="#EF4444" />}
+          <Text style={{ color: '#EF4444', fontSize: 15, fontWeight: '700' }}>{label}</Text>
         </>
       )}
     </TouchableOpacity>

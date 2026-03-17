@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text } from 'react-native';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { DriverCard } from '../../src/components/cards/DriverCard';
@@ -11,21 +11,40 @@ import type { Driver } from '../../src/types/driver.types';
 
 export default function DriverApprovalScreen() {
   const removeDriver = useAdminStore((s) => s.removeDriver);
+  const [loadingIds, setLoadingIds] = useState<Record<string, 'approve' | 'reject' | null>>({});
+  const [errorId, setErrorId] = useState<string | null>(null);
+
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Driver>(
     (page, pageSize) => DriverService.getPending()
   );
   useEffect(() => { initialLoad(); }, []);
 
   const handleApprove = async (id: string) => {
-    await DriverService.approve(id);
-    removeDriver(id);
-    refresh();
+    setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
+    setErrorId(null);
+    try {
+      await DriverService.approve(id);
+      removeDriver(id);
+      refresh();
+    } catch {
+      setErrorId(id);
+    } finally {
+      setLoadingIds((prev) => ({ ...prev, [id]: null }));
+    }
   };
 
   const handleReject = async (id: string) => {
-    await DriverService.reject(id, 'Documents non conformes');
-    removeDriver(id);
-    refresh();
+    setLoadingIds((prev) => ({ ...prev, [id]: 'reject' }));
+    setErrorId(null);
+    try {
+      await DriverService.reject(id, 'Documents non conformes');
+      removeDriver(id);
+      refresh();
+    } catch {
+      setErrorId(id);
+    } finally {
+      setLoadingIds((prev) => ({ ...prev, [id]: null }));
+    }
   };
 
   return (
@@ -35,6 +54,9 @@ export default function DriverApprovalScreen() {
         data={data}
         renderItem={({ item }) => (
           <View className="px-4">
+            {errorId === item.id && (
+              <Text className="text-red-400 text-xs text-center mb-1">Une erreur est survenue. Réessayez.</Text>
+            )}
             <DriverCard
               driver={item}
               showActions

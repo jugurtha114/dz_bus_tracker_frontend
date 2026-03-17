@@ -1,41 +1,51 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TextInputProps, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, TextInputProps } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface Props extends TextInputProps {
   label?: string;
   error?: string;
+  icon?: string;
+  /** @deprecated use icon instead */
   leftIcon?: string;
   rightIcon?: string;
   onRightIconPress?: () => void;
   containerClassName?: string;
 }
 
-export function InputField({ label, error, leftIcon, rightIcon, onRightIconPress, containerClassName, style, ...props }: Props) {
-  const [isFocused, setIsFocused] = useState(false);
+export function InputField({ label, error, icon, leftIcon, rightIcon, onRightIconPress, containerClassName, style, ...props }: Props) {
+  const [focused, setFocused] = useState(false);
+  const resolvedIcon = icon ?? leftIcon;
 
   return (
-    <View className={`gap-1.5 ${containerClassName ?? ''}`}>
-      {label && <Text className="text-text-secondary text-sm font-medium">{label}</Text>}
-      <View
-        className={`flex-row items-center glass-card rounded-xl px-3 gap-2 min-h-[48px] ${isFocused ? 'border-primary/60' : 'border-white/10'} ${error ? 'border-red-500/60' : ''}`}
-        style={{ borderWidth: 1 }}
-      >
-        {leftIcon && <MaterialCommunityIcons name={leftIcon as never} size={18} color={isFocused ? '#21c45d' : '#94a3b8'} />}
+    <View style={{ gap: 6 }} className={containerClassName}>
+      {label && <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '600', letterSpacing: 0.3 }}>{label}</Text>}
+      <View style={{
+        flexDirection: 'row', alignItems: 'center', gap: 10,
+        backgroundColor: 'rgba(13,31,53,0.70)',
+        borderWidth: 1,
+        borderColor: error ? '#EF4444' : focused ? 'rgba(0,212,170,0.5)' : 'rgba(255,255,255,0.08)',
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 0,
+        minHeight: 50,
+      }}>
+        {resolvedIcon && <MaterialCommunityIcons name={resolvedIcon as never} size={18} color={focused ? '#00D4AA' : '#475569'} />}
         <TextInput
-          className="flex-1 text-text-primary text-base py-2"
-          placeholderTextColor="#64748b"
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
           {...props}
+          onFocus={(e) => { setFocused(true); props.onFocus?.(e); }}
+          onBlur={(e) => { setFocused(false); props.onBlur?.(e); }}
+          style={[{ flex: 1, color: '#F0F8FF', fontSize: 15, paddingVertical: 14 }, style]}
+          placeholderTextColor="#475569"
+          selectionColor="#00D4AA"
         />
         {rightIcon && (
-          <TouchableOpacity onPress={onRightIconPress} className="min-w-[44px] min-h-[44px] items-center justify-center">
-            <MaterialCommunityIcons name={rightIcon as never} size={18} color="#94a3b8" />
+          <TouchableOpacity onPress={onRightIconPress} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <MaterialCommunityIcons name={rightIcon as never} size={18} color="#475569" />
           </TouchableOpacity>
         )}
       </View>
-      {error && <Text className="text-red-400 text-xs">{error}</Text>}
+      {error && <Text style={{ color: '#EF4444', fontSize: 12 }}>{error}</Text>}
     </View>
   );
 }
