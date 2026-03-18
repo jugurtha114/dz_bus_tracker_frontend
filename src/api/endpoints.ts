@@ -114,7 +114,7 @@ export const ENDPOINTS = {
     DETAIL: (id: string) => `${BASE}/lines/disruptions/${id}/`,
     CREATE: `${BASE}/lines/disruptions/`,
     UPDATE: (id: string) => `${BASE}/lines/disruptions/${id}/`,
-    ACTIVE: `${BASE}/lines/disruptions/active/`,
+    ACTIVE: `${BASE}/lines/disruptions/?is_active=true`,
   },
 
   // Schedules
