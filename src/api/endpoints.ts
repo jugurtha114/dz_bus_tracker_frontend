@@ -92,7 +92,7 @@ export const ENDPOINTS = {
     MY_REPUTATION: `${BASE}/tracking/reputation/`,        // list filtered to current user
     CURRENCY: `${BASE}/tracking/virtual-currency/`,
     MY_CURRENCY: `${BASE}/tracking/my-currency/`,         // list filtered to current user
-    TRANSACTIONS: `${BASE}/tracking/my-currency/`,
+    TRANSACTIONS: `${BASE}/tracking/my-currency/transactions/`,
     LEADERBOARD: `${BASE}/tracking/virtual-currency/leaderboard/`,
     REWARDS: `${BASE}/tracking/premium-features/`,
     PURCHASE_REWARD: `${BASE}/tracking/premium-features/purchase/`,

@@ -57,7 +57,7 @@ export default function RewardsScreen() {
           <View className="gap-1.5">
             <View className="flex-row justify-between">
               <Text className="text-text-secondary text-xs">Prochain niveau</Text>
-              <Text className="text-text-secondary text-xs">{levelNextPoints[level]} pts</Text>
+              <Text className="text-text-secondary text-xs">{LEVEL_MAX_POINTS[level]} pts</Text>
             </View>
             <ProgressBar progress={Math.min(progress, 1)} />
           </View>
