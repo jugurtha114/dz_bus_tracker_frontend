@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback, useState } from 'react';
+import React, { useMemo, useCallback, useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { useNotificationsStore } from '../../src/stores/notifications.store';
 import { useAuthStore } from '../../src/stores/auth.store';
 import { MapWrapper } from '../../src/components/map/MapWrapper';
 import { useLocation } from '../../src/hooks/useLocation';
+import { DisruptionService } from '../../src/services/disruption.service';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -33,6 +34,12 @@ export default function PassengerHomeScreen() {
 
   // Get user location for map centering and blue dot display
   const { location: userLocation } = useLocation({ watch: false });
+
+  // Active disruption count for banner
+  const [disruptionCount, setDisruptionCount] = useState(0);
+  useEffect(() => {
+    DisruptionService.getActive().then((d) => setDisruptionCount(Array.isArray(d) ? d.length : 0)).catch(() => {});
+  }, []);
 
   const handleBusPress = useCallback(
     (id: string) => {
@@ -207,7 +214,7 @@ export default function PassengerHomeScreen() {
           />
         </View>
         <View style={{ paddingHorizontal: 16 }}>
-          <DisruptionBanner count={0} route="/(passenger)/disruptions" />
+          <DisruptionBanner count={disruptionCount} route="/(passenger)/disruptions" />
           <SectionHeader
             title={`${activeBuses.length} bus actifs`}
             action={{
