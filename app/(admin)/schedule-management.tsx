@@ -31,18 +31,19 @@ interface Schedule {
   id: string;
   line: string;
   day_of_week: number;
-  departure_time: string;
-  arrival_time: string;
+  start_time: string;
+  end_time: string;
+  frequency_minutes?: number;
   is_active: boolean;
 }
 
 interface ScheduleForm {
   line: string;
   day_of_week: number;
-  departure_time: string;
-  arrival_time: string;
+  start_time: string;
+  end_time: string;
 }
-const EMPTY_FORM: ScheduleForm = { line: '', day_of_week: 1, departure_time: '', arrival_time: '' };
+const EMPTY_FORM: ScheduleForm = { line: '', day_of_week: 1, start_time: '', end_time: '' };
 
 export default function ScheduleManagementScreen() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
@@ -110,14 +111,14 @@ export default function ScheduleManagementScreen() {
     setForm({
       line: schedule.line,
       day_of_week: schedule.day_of_week,
-      departure_time: schedule.departure_time,
-      arrival_time: schedule.arrival_time,
+      start_time: schedule.start_time,
+      end_time: schedule.end_time,
     });
     setShowModal(true);
   };
 
   const handleSave = async () => {
-    if (!form.line || !form.departure_time || !form.arrival_time) {
+    if (!form.line || !form.start_time || !form.end_time) {
       Alert.alert('Champs requis', 'Ligne, heure de départ et arrivée sont obligatoires.');
       return;
     }
@@ -141,7 +142,7 @@ export default function ScheduleManagementScreen() {
   const handleDelete = (schedule: Schedule) => {
     Alert.alert(
       "Supprimer l'horaire",
-      `Supprimer cet horaire (${DAYS[schedule.day_of_week]} ${schedule.departure_time}) ?`,
+      `Supprimer cet horaire (${DAYS[schedule.day_of_week]} ${schedule.start_time}) ?`,
       [
         { text: 'Annuler', style: 'cancel' },
         {
@@ -175,7 +176,7 @@ export default function ScheduleManagementScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>
-              {item.departure_time} → {item.arrival_time}
+              {item.start_time} → {item.end_time}
             </Text>
             <Text style={{ color: C.muted, fontSize: 12, marginTop: 2 }}>
               Ligne {lineNames[item.line] ?? item.line?.substring(0, 8) ?? '-'}
@@ -291,10 +292,10 @@ export default function ScheduleManagementScreen() {
 
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1 }}>
-                  <InputField label="Heure départ *" placeholder="Ex: 07:30" value={form.departure_time} onChangeText={setField('departure_time') as (v: string) => void} leftIcon="clock-start" />
+                  <InputField label="Heure départ *" placeholder="Ex: 07:30" value={form.start_time} onChangeText={setField('start_time') as (v: string) => void} leftIcon="clock-start" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <InputField label="Heure arrivée *" placeholder="Ex: 08:15" value={form.arrival_time} onChangeText={setField('arrival_time') as (v: string) => void} leftIcon="clock-end" />
+                  <InputField label="Heure arrivée *" placeholder="Ex: 08:15" value={form.end_time} onChangeText={setField('end_time') as (v: string) => void} leftIcon="clock-end" />
                 </View>
               </View>
 

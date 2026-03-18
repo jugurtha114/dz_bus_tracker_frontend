@@ -6,8 +6,9 @@ interface Schedule {
   id: string;
   line: string;
   day_of_week: number;
-  departure_time: string;
-  arrival_time: string;
+  start_time: string;
+  end_time: string;
+  frequency_minutes?: number;
   is_active: boolean;
 }
 
