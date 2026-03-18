@@ -65,7 +65,15 @@ export const useAuthStore = create<AuthState>((set, get) => {
         ]);
         set({ tokens, user, isLoading: false });
       } catch (err: unknown) {
-        const message = (err as { message?: string })?.message ?? 'Login failed';
+        // apiClient interceptor rejects with ApiError shape: { status, message, detail, errors }
+        const e = err as { status?: number; message?: string; detail?: string; errors?: Record<string, unknown> };
+        const fieldErrors = e.errors ?? {};
+        const message =
+          e.detail ??
+          (fieldErrors.non_field_errors as string[] | undefined)?.[0] ??
+          (e.status === 401 ? 'Email ou mot de passe incorrect' : undefined) ??
+          e.message ??
+          'Connexion impossible. Vérifiez vos identifiants.';
         set({ error: message, isLoading: false });
         throw err;
       }
@@ -83,7 +91,16 @@ export const useAuthStore = create<AuthState>((set, get) => {
         ]);
         set({ tokens, user, isLoading: false });
       } catch (err: unknown) {
-        const message = (err as { message?: string })?.message ?? 'Registration failed';
+        const e = err as { status?: number; message?: string; detail?: string; errors?: Record<string, unknown> };
+        const fieldErrors = e.errors ?? {};
+        const message =
+          e.detail ??
+          (fieldErrors.email as string[] | undefined)?.[0] ??
+          (fieldErrors.password as string[] | undefined)?.[0] ??
+          (fieldErrors.phone_number as string[] | undefined)?.[0] ??
+          (fieldErrors.non_field_errors as string[] | undefined)?.[0] ??
+          e.message ??
+          'Inscription impossible. Vérifiez les informations saisies.';
         set({ error: message, isLoading: false });
         throw err;
       }

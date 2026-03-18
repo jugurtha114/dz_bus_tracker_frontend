@@ -82,16 +82,17 @@ export default function DriverRegisterScreen() {
         Storage.setJSON(StorageKeys.USER, user),
       ]);
       useAuthStore.setState({ tokens, user });
-    } catch (err: any) {
-      const data = err?.response?.data;
+    } catch (err: unknown) {
+      const e = err as { detail?: string; errors?: Record<string, string[]>; message?: string };
+      const errors = e.errors ?? {};
       const msg =
-        data?.detail ??
-        data?.email?.[0] ??
-        data?.license_number?.[0] ??
-        data?.driver_license_number?.[0] ??
-        data?.phone_number?.[0] ??
-        data?.non_field_errors?.[0] ??
-        err?.message ??
+        e.detail ??
+        errors.email?.[0] ??
+        errors.license_number?.[0] ??
+        errors.driver_license_number?.[0] ??
+        errors.phone_number?.[0] ??
+        errors.non_field_errors?.[0] ??
+        e.message ??
         'Impossible de créer le compte.';
       setLocalError(msg);
     } finally {

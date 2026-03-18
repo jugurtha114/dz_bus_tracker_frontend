@@ -42,12 +42,13 @@ export default function BusRegistrationScreen() {
       Alert.alert('Bus enregistré', 'Votre bus a été soumis pour approbation.', [
         { text: 'OK', onPress: () => router.replace('/(driver)/bus-management' as never) },
       ]);
-    } catch (err: any) {
-      const data = err?.response?.data;
-      const msg = data?.detail
-        ?? data?.license_plate?.[0]
-        ?? data?.non_field_errors?.[0]
-        ?? err?.message
+    } catch (err: unknown) {
+      const e = err as { detail?: string; errors?: Record<string, string[]>; message?: string };
+      const errors = e.errors ?? {};
+      const msg = e.detail
+        ?? errors.license_plate?.[0]
+        ?? errors.non_field_errors?.[0]
+        ?? e.message
         ?? "Impossible d'enregistrer le bus.";
       Alert.alert('Erreur', msg);
     } finally {

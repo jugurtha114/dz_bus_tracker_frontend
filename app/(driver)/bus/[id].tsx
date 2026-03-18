@@ -72,8 +72,9 @@ export default function BusDetailScreen() {
       setBus(updated);
       setIsEditing(false);
       Alert.alert('Succès', 'Les informations du bus ont été mises à jour.');
-    } catch (err: any) {
-      const msg = err?.response?.data?.detail ?? err?.response?.data?.model?.[0] ?? 'Impossible de mettre à jour.';
+    } catch (err: unknown) {
+      const e = err as { detail?: string; errors?: Record<string, string[]>; message?: string };
+      const msg = e.detail ?? e.errors?.model?.[0] ?? e.message ?? 'Impossible de mettre à jour.';
       Alert.alert('Erreur', msg);
     } finally {
       setIsSaving(false);

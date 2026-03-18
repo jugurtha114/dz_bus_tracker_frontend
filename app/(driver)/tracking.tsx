@@ -120,7 +120,8 @@ export default function DriverTrackingScreen() {
           latitude: loc.latitude,
           longitude: loc.longitude,
           heading: loc.heading,
-          speed: loc.speed,
+          // expo-location returns speed in m/s — convert to km/h for backend storage
+          speed: loc.speed != null ? Math.round(loc.speed * 3.6) : undefined,
         }).catch(() => {});
       }
     }, 15000);

@@ -69,8 +69,9 @@ export default function TripStartScreen() {
       const trip = await TrackingService.startTrip({ bus: busId, line: lineId, start_stop: stopId });
       setActiveTrip(trip);
       router.replace('/(driver)/tracking' as never);
-    } catch (err: any) {
-      const message = err?.response?.data?.detail ?? err?.message ?? 'Impossible de démarrer le trajet.';
+    } catch (err: unknown) {
+      const e = err as { detail?: string; message?: string };
+      const message = e.detail ?? e.message ?? 'Impossible de démarrer le trajet.';
       Alert.alert('Erreur', message);
     } finally {
       setIsStarting(false);

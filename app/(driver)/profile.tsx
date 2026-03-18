@@ -65,8 +65,9 @@ export default function DriverProfileScreen() {
       });
 
       setUser({ ...user, avatar: data?.avatar ?? asset.uri });
-    } catch (err: any) {
-      Alert.alert('Erreur', err?.response?.data?.detail ?? "Impossible de mettre à jour la photo.");
+    } catch (err: unknown) {
+      const e = err as { detail?: string; message?: string };
+      Alert.alert('Erreur', e?.detail ?? e?.message ?? "Impossible de mettre à jour la photo.");
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -82,8 +83,9 @@ export default function DriverProfileScreen() {
       });
       setUser({ ...user, first_name: editForm.first_name.trim(), last_name: editForm.last_name.trim(), phone: editForm.phone.trim() });
       setShowEdit(false);
-    } catch (err: any) {
-      Alert.alert('Erreur', err?.response?.data?.detail ?? 'Impossible de mettre à jour le profil.');
+    } catch (err: unknown) {
+      const e = err as { detail?: string; message?: string };
+      Alert.alert('Erreur', e?.detail ?? e?.message ?? 'Impossible de mettre à jour le profil.');
     } finally {
       setIsSaving(false);
     }

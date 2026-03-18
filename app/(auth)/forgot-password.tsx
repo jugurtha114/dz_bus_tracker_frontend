@@ -17,8 +17,9 @@ export default function ForgotPasswordScreen() {
       const { AuthService } = await import('../../src/services/auth.service');
       await AuthService.forgotPassword(email.trim());
       setSent(true);
-    } catch (err: any) {
-      const msg = err?.response?.data?.detail ?? err?.response?.data?.email?.[0] ?? 'Impossible d\'envoyer l\'email. Vérifiez l\'adresse et réessayez.';
+    } catch (err: unknown) {
+      const e = err as { detail?: string; errors?: Record<string, string[]>; message?: string };
+      const msg = e.detail ?? e.errors?.email?.[0] ?? 'Impossible d\'envoyer l\'email. Vérifiez l\'adresse et réessayez.';
       Alert.alert('Erreur', msg);
     } finally {
       setLoading(false);

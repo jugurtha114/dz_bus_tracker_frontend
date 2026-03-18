@@ -32,8 +32,9 @@ export default function PremiumStoreScreen() {
       await GamificationService.redeemReward(reward.id);
       useGamificationStore.getState().updateBalance(-reward.cost_coins);
       Alert.alert('Succès !', `${reward.name} a été échangé avec succès.`);
-    } catch (err: any) {
-      Alert.alert('Erreur', err?.response?.data?.detail ?? 'Impossible d\'échanger cette récompense.');
+    } catch (err: unknown) {
+      const e = err as { detail?: string; message?: string };
+      Alert.alert('Erreur', e.detail ?? e.message ?? 'Impossible d\'échanger cette récompense.');
     } finally {
       setRedeemingId(null);
     }

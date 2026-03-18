@@ -82,8 +82,8 @@ export default function SearchScreen() {
       if (status !== 'granted') return;
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const { latitude, longitude } = loc.coords;
-      const res = await StopService.list({ page_size: 100 });
-      const allStops = res.results ?? [];
+      const stops = await StopService.getNearby(latitude, longitude, 1000);
+      const arr = Array.isArray(stops) ? stops : ((stops as any)?.results ?? []);
       const haversine = (lat1: number, lon1: number, lat2: number, lon2: number) => {
         const R = 6371000;
         const dLat = (lat2 - lat1) * (Math.PI / 180);
@@ -91,9 +91,9 @@ export default function SearchScreen() {
         const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) ** 2;
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       };
-      const sorted = allStops
-        .map((s) => ({ ...s, distance_m: haversine(latitude, longitude, s.latitude ?? 0, s.longitude ?? 0) }))
-        .sort((a, b) => a.distance_m - b.distance_m)
+      const sorted = arr
+        .map((s: Stop) => ({ ...s, distance_m: s.distance_m ?? haversine(latitude, longitude, s.latitude ?? 0, s.longitude ?? 0) }))
+        .sort((a: Stop & { distance_m: number }, b: Stop & { distance_m: number }) => a.distance_m - b.distance_m)
         .slice(0, 10);
       setNearbyStops(sorted);
     } catch { /* ignore */ } finally {

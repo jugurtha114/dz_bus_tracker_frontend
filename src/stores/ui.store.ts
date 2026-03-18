@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { Storage, StorageKeys } from '@utils/storage';
+import i18next from '@i18n/index';
 import type { SupportedLocale } from '@i18n/index';
 
 interface UIState {
@@ -57,6 +58,10 @@ export const useUIStore = create<UIState>((set, get) => ({
           driverNotifications: saved.driverNotifications ?? true,
           ...(saved.locale ? { locale: saved.locale, isRTL: saved.locale === 'ar' } : {}),
         });
+        // Sync i18next language with the persisted locale
+        if (saved.locale) {
+          i18next.changeLanguage(saved.locale).catch(() => {});
+        }
       }
     } catch { /* ignore */ }
   },

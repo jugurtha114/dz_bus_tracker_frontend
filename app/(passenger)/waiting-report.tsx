@@ -58,13 +58,14 @@ export default function WaitingReportScreen() {
           router.replace('/(passenger)/' as never);
         }
       }, 2000);
-    } catch (err: any) {
-      const data = err?.response?.data;
-      const fieldMsg = data?.reported_count?.[0] ?? data?.stop?.[0] ?? data?.non_field_errors?.[0];
+    } catch (err: unknown) {
+      const e = err as { detail?: string; errors?: Record<string, string[]>; message?: string };
+      const errors = e.errors ?? {};
+      const fieldMsg = errors.reported_count?.[0] ?? errors.stop?.[0] ?? errors.non_field_errors?.[0];
       if (fieldMsg) {
         setFieldError(fieldMsg);
       } else {
-        const message = data?.detail ?? err?.message ?? 'Impossible d\'envoyer le signalement.';
+        const message = e.detail ?? e.message ?? 'Impossible d\'envoyer le signalement.';
         Alert.alert('Erreur', message);
       }
     } finally {
