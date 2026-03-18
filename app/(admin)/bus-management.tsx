@@ -13,6 +13,7 @@ import { InputField } from '../../src/components/ui/InputField';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { BusService } from '../../src/services/bus.service';
+import { useDebounce } from '../../src/hooks/useDebounce';
 import type { Bus } from '../../src/types/bus.types';
 
 const BUS_TABS = ['Tous', 'En attente', 'Approuvés'] as const;
@@ -44,6 +45,7 @@ export default function AdminBusManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [activeTab, setActiveTab] = useState<BusTab>('Tous');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -59,7 +61,7 @@ export default function AdminBusManagementScreen() {
   const fetchBuses = useCallback(async (pageNum = 1, replace = true) => {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (activeTab === 'En attente') params.status = 'pending_approval';
       else if (activeTab === 'Approuvés') params.status = 'active';
       const res = await BusService.list(params);
@@ -70,7 +72,7 @@ export default function AdminBusManagementScreen() {
     } catch {
       /* keep state */
     }
-  }, [search, activeTab]);
+  }, [debouncedSearch, activeTab]);
 
   useEffect(() => {
     setIsLoading(true);

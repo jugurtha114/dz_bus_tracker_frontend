@@ -13,6 +13,7 @@ import { InputField } from '../../src/components/ui/InputField';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { DriverService } from '../../src/services/driver.service';
+import { useDebounce } from '../../src/hooks/useDebounce';
 import type { Driver } from '../../src/types/driver.types';
 
 const C = {
@@ -40,6 +41,7 @@ export default function DriverManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [activeTab, setActiveTab] = useState<DriverTab>('Tous');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ export default function DriverManagementScreen() {
   const fetchDrivers = useCallback(async (pageNum = 1, replace = true) => {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20, expand_user: true };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       if (activeTab === 'En attente') params.status = 'pending_approval';
       else if (activeTab === 'Approuvés') params.status = 'approved';
       else if (activeTab === 'Suspendus') params.status = 'suspended';
@@ -65,7 +67,7 @@ export default function DriverManagementScreen() {
     } catch {
       // keep state
     }
-  }, [search, activeTab]);
+  }, [debouncedSearch, activeTab]);
 
   useEffect(() => {
     setIsLoading(true);

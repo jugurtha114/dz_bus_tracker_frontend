@@ -13,6 +13,7 @@ import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import apiClient from '../../src/api/client';
 import { ENDPOINTS } from '../../src/api/endpoints';
 import { UserService } from '../../src/services/user.service';
+import { useDebounce } from '../../src/hooks/useDebounce';
 import type { User } from '../../src/types/user.types';
 
 const C = {
@@ -39,12 +40,13 @@ export default function UserManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async (pageNum = 1, replace = true) => {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
-      if (search.trim()) params.search = search.trim();
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
       const res = await UserService.list(params);
       const results = res.results ?? [];
       setUsers((prev) => replace ? results : [...prev, ...results]);
@@ -53,7 +55,7 @@ export default function UserManagementScreen() {
     } catch {
       /* keep state */
     }
-  }, [search]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     setIsLoading(true);

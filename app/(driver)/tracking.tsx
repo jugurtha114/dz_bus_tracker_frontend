@@ -341,15 +341,15 @@ export default function DriverTrackingScreen() {
             {/* Divider */}
             <View style={styles.verticalDivider} />
 
-            {/* Next stop */}
+            {/* Destination */}
             <View style={styles.nextStopBlock}>
-              <Text style={styles.sectionLabel}>PROCHAIN ARRET</Text>
+              <Text style={styles.sectionLabel}>DESTINATION</Text>
               <Text style={styles.nextStopName} numberOfLines={1}>
                 {activeTrip.end_stop ?? '—'}
               </Text>
               {distanceTraveled != null && (
                 <Text style={styles.nextStopSub}>
-                  {formatDistance(distanceTraveled)} restant
+                  {formatDistance(distanceTraveled)} parcouru
                 </Text>
               )}
             </View>

@@ -81,6 +81,7 @@ export default function TripStartScreen() {
   const handleLineChange = async (id: string) => {
     setLineId(id);
     setLineDetail(null);
+    setStopId(''); // Reset start stop when line changes
     if (!id) return;
     setIsLoadingLine(true);
     try {
@@ -93,7 +94,11 @@ export default function TripStartScreen() {
 
   const selectedBus = buses.find((b) => b.id === busId);
   const selectedLine = lines.find((l) => l.id === lineId);
-  const selectedStop = stops.find((s) => s.id === stopId);
+  // When a line is selected and its detail is loaded, restrict start stop to line's stops
+  const stopOptions = lineDetail?.stops_details?.length
+    ? lineDetail.stops_details.map((s) => ({ label: s.name, value: s.id }))
+    : stops.map((s) => ({ label: s.name, value: s.id }));
+  const selectedStop = stops.find((s) => s.id === stopId) ?? lineDetail?.stops_details?.find((s) => s.id === stopId);
 
   const lineRouteCoords: [number, number][] | undefined = lineDetail?.stops_details
     .filter((s) => s.latitude != null && s.longitude != null)
@@ -146,11 +151,8 @@ export default function TripStartScreen() {
 
               <SelectField
                 label="Arrêt de départ"
-                placeholder="Sélectionner l'arrêt"
-                options={stops.map((s) => ({
-                  label: s.name,
-                  value: s.id,
-                }))}
+                placeholder={lineId && !lineDetail && isLoadingLine ? 'Chargement des arrêts...' : 'Sélectionner l\'arrêt'}
+                options={stopOptions}
                 value={stopId}
                 onChange={setStopId}
               />
