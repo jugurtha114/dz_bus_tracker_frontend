@@ -20,26 +20,29 @@ export default function CurrencyTransactionsScreen() {
       <AppBar title="Historique DZ Coins" showBack variant="glass" />
       <PaginatedList
         data={data}
-        renderItem={({ item }) => (
-          <View className="px-4">
-            <GlassCard className="p-4 flex-row items-center gap-3">
-              <View className={`w-10 h-10 rounded-xl items-center justify-center ${item.type === 'earned' ? 'glass-primary' : 'bg-red-500/15'}`}>
-                <MaterialCommunityIcons
-                  name={item.type === 'earned' ? 'plus-circle' : 'minus-circle'}
-                  size={20}
-                  color={item.type === 'earned' ? '#06B6D4' : '#ef4444'}
-                />
-              </View>
-              <View className="flex-1">
-                <Text className="text-text-primary font-medium text-sm">{item.description}</Text>
-                <Text className="text-text-muted text-xs">{new Date(item.created_at).toLocaleDateString('fr-DZ')}</Text>
-              </View>
-              <Text className={`font-bold text-base ${item.type === 'earned' ? 'text-primary' : 'text-red-400'}`}>
-                {item.type === 'earned' ? '+' : '-'}{item.amount}
-              </Text>
-            </GlassCard>
-          </View>
-        )}
+        renderItem={({ item }) => {
+          const isEarned = item.amount > 0;
+          return (
+            <View className="px-4">
+              <GlassCard className="p-4 flex-row items-center gap-3">
+                <View className={`w-10 h-10 rounded-xl items-center justify-center ${isEarned ? 'glass-primary' : 'bg-red-500/15'}`}>
+                  <MaterialCommunityIcons
+                    name={isEarned ? 'plus-circle' : 'minus-circle'}
+                    size={20}
+                    color={isEarned ? '#06B6D4' : '#ef4444'}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-text-primary font-medium text-sm">{item.description}</Text>
+                  <Text className="text-text-muted text-xs">{new Date(item.created_at).toLocaleDateString('fr-DZ')}</Text>
+                </View>
+                <Text className={`font-bold text-base ${isEarned ? 'text-primary' : 'text-red-400'}`}>
+                  {isEarned ? '+' : ''}{item.amount}
+                </Text>
+              </GlassCard>
+            </View>
+          );
+        }}
         keyExtractor={(item) => item.id}
         isLoading={isLoading} error={error} hasMore={hasMore}
         onLoadMore={loadMore} onRefresh={refresh} isRefreshing={isRefreshing}

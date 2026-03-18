@@ -25,8 +25,8 @@ export interface VirtualCurrency {
 export interface CurrencyTransaction {
   id: string;
   user: string;
-  type: 'earned' | 'spent' | 'bonus';
-  amount: number;
+  transaction_type: string;
+  amount: number;           // positive = earned, negative = spent/penalty
   description: string;
   created_at: string;
 }
@@ -44,9 +44,11 @@ export interface LeaderboardEntry {
 export interface Reward {
   id: string;
   name: string;
+  feature_type: string;
   description: string;
-  cost: number;
-  type: 'discount' | 'badge' | 'premium';
-  is_available: boolean;
+  cost_coins: number;
+  duration_days: number;
+  target_users: string;
+  is_active: boolean;
   image?: string;
 }

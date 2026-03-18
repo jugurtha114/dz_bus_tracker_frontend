@@ -95,7 +95,7 @@ export const ENDPOINTS = {
     TRANSACTIONS: `${BASE}/tracking/my-currency/`,
     LEADERBOARD: `${BASE}/tracking/virtual-currency/leaderboard/`,
     REWARDS: `${BASE}/tracking/premium-features/`,
-    REDEEM_REWARD: (id: string) => `${BASE}/tracking/user-premium-features/${id}/activate/`,
+    PURCHASE_REWARD: `${BASE}/tracking/premium-features/purchase/`,
   },
 
   // Notifications

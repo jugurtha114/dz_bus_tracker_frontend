@@ -12,7 +12,8 @@ import { GamificationService } from '../../src/services/gamification.service';
 
 const levelColors: Record<string, string> = { bronze: '#cd7f32', silver: '#c0c0c0', gold: '#ffd700', platinum: '#e5e4e2' };
 const levelIcons: Record<string, string> = { bronze: 'medal-outline', silver: 'medal', gold: 'trophy', platinum: 'star-circle' };
-const levelNextPoints: Record<string, number> = { bronze: 100, silver: 500, gold: 2000, platinum: 10000 };
+const LEVEL_MIN_POINTS: Record<string, number> = { bronze: 0, silver: 100, gold: 500, platinum: 2000 };
+const LEVEL_MAX_POINTS: Record<string, number> = { bronze: 100, silver: 500, gold: 2000, platinum: 10000 };
 
 export default function RewardsScreen() {
   const router = useRouter();
@@ -28,7 +29,10 @@ export default function RewardsScreen() {
 
   const level = reputation?.level ?? 'bronze';
   const levelColor = levelColors[level];
-  const progress = reputation ? reputation.points / levelNextPoints[level] : 0;
+  const pts = reputation?.points ?? 0;
+  const minPts = LEVEL_MIN_POINTS[level];
+  const maxPts = LEVEL_MAX_POINTS[level];
+  const progress = maxPts > minPts ? Math.min(1, (pts - minPts) / (maxPts - minPts)) : 1;
 
   return (
     <ScreenContainer scrollable>

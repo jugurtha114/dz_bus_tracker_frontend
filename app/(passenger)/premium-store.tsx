@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -23,14 +23,14 @@ export default function PremiumStoreScreen() {
   }, []);
 
   const handleRedeem = async (reward: Reward) => {
-    if ((currency?.balance ?? 0) < reward.cost) {
-      Alert.alert('Solde insuffisant', `Vous avez ${currency?.balance ?? 0} DZ Coins, mais ce produit coûte ${reward.cost} coins.`);
+    if ((currency?.balance ?? 0) < reward.cost_coins) {
+      Alert.alert('Solde insuffisant', `Vous avez ${currency?.balance ?? 0} DZ Coins, mais ce produit coûte ${reward.cost_coins} coins.`);
       return;
     }
     setRedeemingId(reward.id);
     try {
       await GamificationService.redeemReward(reward.id);
-      useGamificationStore.getState().updateBalance(-reward.cost);
+      useGamificationStore.getState().updateBalance(-reward.cost_coins);
       Alert.alert('Succès !', `${reward.name} a été échangé avec succès.`);
     } catch (err: any) {
       Alert.alert('Erreur', err?.response?.data?.detail ?? 'Impossible d\'échanger cette récompense.');
@@ -62,10 +62,14 @@ export default function PremiumStoreScreen() {
               </View>
               <TouchableOpacity
                 onPress={() => handleRedeem(item)}
-                disabled={!item.is_available || redeemingId === item.id}
-                className={`px-3 py-2 rounded-xl min-h-[44px] justify-center ${item.is_available && (currency?.balance ?? 0) >= item.cost ? 'glass-primary' : 'bg-white/5'}`}
+                disabled={!item.is_active || redeemingId === item.id}
+                className={`px-3 py-2 rounded-xl min-h-[44px] justify-center ${item.is_active && (currency?.balance ?? 0) >= item.cost_coins ? 'glass-primary' : 'bg-white/5'}`}
               >
-                <Text className={`text-xs font-bold ${item.is_available && (currency?.balance ?? 0) >= item.cost ? 'text-primary' : 'text-text-muted'}`}>{item.cost} coins</Text>
+                {redeemingId === item.id ? (
+                  <ActivityIndicator size="small" color="#06B6D4" />
+                ) : (
+                  <Text className={`text-xs font-bold ${item.is_active && (currency?.balance ?? 0) >= item.cost_coins ? 'text-primary' : 'text-text-muted'}`}>{item.cost_coins} coins</Text>
+                )}
               </TouchableOpacity>
             </GlassCard>
           </View>

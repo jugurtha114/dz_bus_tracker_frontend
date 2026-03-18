@@ -55,8 +55,8 @@ export const GamificationService = {
     return Array.isArray(data) ? data : (data?.results ?? []);
   },
 
-  async redeemReward(id: string): Promise<{ success: boolean; new_balance: number }> {
-    const { data } = await apiClient.post(ENDPOINTS.GAMIFICATION.REDEEM_REWARD(id));
+  async redeemReward(id: string): Promise<{ message: string; expires_at: string }> {
+    const { data } = await apiClient.post(ENDPOINTS.GAMIFICATION.PURCHASE_REWARD, { feature_id: id });
     return data;
   },
 };
