@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -11,13 +11,32 @@ import type { Reward } from '../../src/types/gamification.types';
 
 export default function PremiumStoreScreen() {
   const { rewards, setRewards, currency } = useGamificationStore();
-  useEffect(() => { GamificationService.getRewards().then(setRewards).catch(() => {}); }, []);
+  const [isLoading, setIsLoading] = useState(rewards.length === 0);
+  const [redeemingId, setRedeemingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsLoading(true);
+    GamificationService.getRewards()
+      .then(setRewards)
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const handleRedeem = async (reward: Reward) => {
+    if ((currency?.balance ?? 0) < reward.cost) {
+      Alert.alert('Solde insuffisant', `Vous avez ${currency?.balance ?? 0} DZ Coins, mais ce produit coûte ${reward.cost} coins.`);
+      return;
+    }
+    setRedeemingId(reward.id);
     try {
-      const result = await GamificationService.redeemReward(reward.id);
+      await GamificationService.redeemReward(reward.id);
       useGamificationStore.getState().updateBalance(-reward.cost);
-    } catch {}
+      Alert.alert('Succès !', `${reward.name} a été échangé avec succès.`);
+    } catch (err: any) {
+      Alert.alert('Erreur', err?.response?.data?.detail ?? 'Impossible d\'échanger cette récompense.');
+    } finally {
+      setRedeemingId(null);
+    }
   };
 
   return (
@@ -43,16 +62,16 @@ export default function PremiumStoreScreen() {
               </View>
               <TouchableOpacity
                 onPress={() => handleRedeem(item)}
-                disabled={!item.is_available || (currency?.balance ?? 0) < item.cost}
-                className={`px-3 py-2 rounded-xl min-h-[44px] justify-center ${item.is_available ? 'glass-primary' : 'bg-white/5'}`}
+                disabled={!item.is_available || redeemingId === item.id}
+                className={`px-3 py-2 rounded-xl min-h-[44px] justify-center ${item.is_available && (currency?.balance ?? 0) >= item.cost ? 'glass-primary' : 'bg-white/5'}`}
               >
-                <Text className={`text-xs font-bold ${item.is_available ? 'text-primary' : 'text-text-muted'}`}>{item.cost} coins</Text>
+                <Text className={`text-xs font-bold ${item.is_available && (currency?.balance ?? 0) >= item.cost ? 'text-primary' : 'text-text-muted'}`}>{item.cost} coins</Text>
               </TouchableOpacity>
             </GlassCard>
           </View>
         )}
         keyExtractor={(item) => item.id}
-        isLoading={false} emptyTitle="Boutique vide" emptyIcon="gift-off-outline"
+        isLoading={isLoading} emptyTitle="Boutique vide" emptyIcon="gift-off-outline"
         estimatedItemSize={88} contentContainerStyle={{ paddingTop: 8 }}
       />
     </ScreenContainer>

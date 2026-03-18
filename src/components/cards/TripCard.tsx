@@ -28,7 +28,7 @@ export function TripCard({ trip, onPress }: Props) {
               {new Date(trip.started_at).toLocaleDateString('fr-DZ', { day: '2-digit', month: 'short' })}
             </Text>
           </View>
-          <StatusBadge status={trip.status as 'active' | 'pending' | 'inactive'} />
+          <StatusBadge status={trip.status as any} />
         </View>
         <View className="flex-row gap-4">
           <View className="items-center gap-1">
