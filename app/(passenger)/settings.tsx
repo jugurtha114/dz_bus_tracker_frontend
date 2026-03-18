@@ -6,10 +6,13 @@ import { GlassCard } from '../../src/components/ui/GlassCard';
 import { ToggleSwitch } from '../../src/components/ui/ToggleSwitch';
 import { LanguagePicker } from '../../src/components/shared/LanguagePicker';
 import { Divider } from '../../src/components/ui/Divider';
+import { useUIStore } from '../../src/stores/ui.store';
 
 export default function SettingsScreen() {
-  const [darkMode, setDarkMode] = React.useState(true);
-  const [locationBg, setLocationBg] = React.useState(false);
+  const darkMode = useUIStore((s) => s.darkMode);
+  const locationBg = useUIStore((s) => s.locationBg);
+  const setDarkMode = useUIStore((s) => s.setDarkMode);
+  const setLocationBg = useUIStore((s) => s.setLocationBg);
 
   return (
     <ScreenContainer scrollable>

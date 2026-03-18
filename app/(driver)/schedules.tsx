@@ -101,7 +101,7 @@ export default function DriverSchedulesScreen() {
         <EmptyState
           icon="calendar-blank"
           title="Aucun horaire"
-          message="Pas d'horaires planifiés pour vos trajets."
+          message="Aucun horaire n'a été planifié pour vous. Les horaires sont gérés par l'administrateur — contactez-le pour ajouter des trajets programmés."
         />
       </ScreenContainer>
     );

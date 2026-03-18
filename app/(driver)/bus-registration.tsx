@@ -26,7 +26,18 @@ export default function BusRegistrationScreen() {
     setIsLoading(true);
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
+      const photoFields = new Set(['insurance_photo', 'registration_photo']);
+      Object.entries(form).forEach(([k, v]) => {
+        if (!v) return;
+        if (photoFields.has(k)) {
+          // React Native requires file objects for multipart uploads
+          const ext = v.split('.').pop()?.toLowerCase() ?? 'jpg';
+          const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+          fd.append(k, { uri: v, type: mime, name: `${k}.${ext}` } as never);
+        } else {
+          fd.append(k, v);
+        }
+      });
       await BusService.create(fd);
       Alert.alert('Bus enregistré', 'Votre bus a été soumis pour approbation.', [
         { text: 'OK', onPress: () => router.replace('/(driver)/bus-management' as never) },

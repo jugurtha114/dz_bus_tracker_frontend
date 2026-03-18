@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { NotificationCard } from '../../src/components/cards/NotificationCard';
@@ -10,7 +11,17 @@ import { NotificationService } from '../../src/services/notification.service';
 import { usePagination } from '../../src/hooks/usePagination';
 import type { Notification } from '../../src/types/notification.types';
 
+function resolveRoute(notification: Notification): string | null {
+  const { type, data } = notification;
+  if (type === 'trip_update' && data?.bus_id) return `/(passenger)/bus/tracking/${data.bus_id}`;
+  if (type === 'disruption') return '/(passenger)/disruptions';
+  if (type === 'reward') return '/(passenger)/rewards';
+  if (type === 'waiting_verified') return '/(passenger)/reputation';
+  return null;
+}
+
 export default function NotificationsScreen() {
+  const router = useRouter();
   const { markAllRead } = useNotificationsStore();
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Notification>(
     (page, pageSize) => NotificationService.list({ page, page_size: pageSize })
@@ -18,9 +29,15 @@ export default function NotificationsScreen() {
 
   useEffect(() => { initialLoad(); }, []);
 
-  const handleMarkRead = async (id: string) => {
-    await NotificationService.markRead(id);
-    useNotificationsStore.getState().markRead(id);
+  const handlePress = async (notification: Notification) => {
+    // Mark as read
+    if (!notification.is_read) {
+      NotificationService.markRead(notification.id).catch(() => {});
+      useNotificationsStore.getState().markRead(notification.id);
+    }
+    // Navigate to relevant screen
+    const route = resolveRoute(notification);
+    if (route) router.push(route as never);
   };
 
   const handleMarkAllRead = async () => {
@@ -40,7 +57,7 @@ export default function NotificationsScreen() {
         data={data}
         renderItem={({ item }) => (
           <View className="px-4">
-            <NotificationCard notification={item} onPress={() => handleMarkRead(item.id)} />
+            <NotificationCard notification={item} onPress={() => handlePress(item)} />
           </View>
         )}
         keyExtractor={(item) => item.id}

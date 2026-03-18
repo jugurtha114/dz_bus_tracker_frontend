@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -8,13 +8,14 @@ import { GlassCard } from '../../src/components/ui/GlassCard';
 import { SelectField } from '../../src/components/forms/SelectField';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
+import { MapWrapper } from '../../src/components/map/MapWrapper';
 import { useTrackingStore } from '../../src/stores/tracking.store';
 import { TrackingService } from '../../src/services/tracking.service';
 import { BusService } from '../../src/services/bus.service';
 import { LineService } from '../../src/services/line.service';
 import { StopService } from '../../src/services/stop.service';
 import type { Bus } from '../../src/types/bus.types';
-import type { Line } from '../../src/types/line.types';
+import type { Line, LineDetail } from '../../src/types/line.types';
 import type { Stop } from '../../src/types/stop.types';
 
 const C = {
@@ -37,6 +38,8 @@ export default function TripStartScreen() {
   const [stopId, setStopId] = useState('');
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
+  const [lineDetail, setLineDetail] = useState<LineDetail | null>(null);
+  const [isLoadingLine, setIsLoadingLine] = useState(false);
 
   useEffect(() => {
     setIsLoadingData(true);
@@ -74,9 +77,26 @@ export default function TripStartScreen() {
     }
   };
 
+  const handleLineChange = async (id: string) => {
+    setLineId(id);
+    setLineDetail(null);
+    if (!id) return;
+    setIsLoadingLine(true);
+    try {
+      const detail = await LineService.getById(id);
+      setLineDetail(detail);
+    } catch { /* ignore */ } finally {
+      setIsLoadingLine(false);
+    }
+  };
+
   const selectedBus = buses.find((b) => b.id === busId);
   const selectedLine = lines.find((l) => l.id === lineId);
   const selectedStop = stops.find((s) => s.id === stopId);
+
+  const lineRouteCoords: [number, number][] | undefined = lineDetail?.stops_details
+    .filter((s) => s.latitude != null && s.longitude != null)
+    .map((s) => [s.latitude, s.longitude]) as [number, number][] | undefined;
 
   const canStart = !!busId && !!lineId && !!stopId;
 
@@ -120,7 +140,7 @@ export default function TripStartScreen() {
                   value: l.id,
                 }))}
                 value={lineId}
-                onChange={setLineId}
+                onChange={handleLineChange}
               />
 
               <SelectField
@@ -134,6 +154,49 @@ export default function TripStartScreen() {
                 onChange={setStopId}
               />
             </GlassCard>
+
+            {/* Line route map preview */}
+            {lineId && (
+              <GlassCard style={{ overflow: 'hidden' }}>
+                <View style={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <MaterialCommunityIcons name="routes" size={15} color={C.primary} />
+                  <Text style={{ color: C.primary, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    Aperçu de la ligne {selectedLine?.code}
+                  </Text>
+                  {isLoadingLine && <ActivityIndicator size={12} color={C.primary} />}
+                </View>
+                {lineDetail && lineRouteCoords && lineRouteCoords.length >= 2 ? (
+                  <View style={{ height: 180, borderRadius: 0, overflow: 'hidden' }}>
+                    <MapWrapper
+                      buses={[]}
+                      onBusPress={() => {}}
+                      style={{ flex: 1 }}
+                      routeCoords={lineRouteCoords}
+                      stops={lineDetail.stops_details.filter((s) => s.latitude != null && s.longitude != null)}
+                    />
+                  </View>
+                ) : !isLoadingLine && lineDetail ? (
+                  <View style={{ paddingHorizontal: 14, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <MaterialCommunityIcons name="map-marker-off" size={14} color={C.muted} />
+                    <Text style={{ color: C.muted, fontSize: 12 }}>Coordonnées GPS non disponibles</Text>
+                  </View>
+                ) : null}
+                {lineDetail && (
+                  <View style={{ paddingHorizontal: 14, paddingBottom: 12, paddingTop: lineRouteCoords && lineRouteCoords.length >= 2 ? 8 : 0, flexDirection: 'row', gap: 16 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <MaterialCommunityIcons name="map-marker" size={12} color={C.muted} />
+                      <Text style={{ color: C.muted, fontSize: 11 }}>{lineDetail.stops_count} arrêts</Text>
+                    </View>
+                    {lineDetail.frequency_minutes && (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <MaterialCommunityIcons name="clock-outline" size={12} color={C.muted} />
+                        <Text style={{ color: C.muted, fontSize: 11 }}>Toutes les {lineDetail.frequency_minutes} min</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+              </GlassCard>
+            )}
 
             {/* Summary card */}
             {canStart && (

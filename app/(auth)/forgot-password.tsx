@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { InputField } from '../../src/components/ui/InputField';
@@ -17,7 +17,10 @@ export default function ForgotPasswordScreen() {
       const { AuthService } = await import('../../src/services/auth.service');
       await AuthService.forgotPassword(email.trim());
       setSent(true);
-    } catch {} finally {
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail ?? err?.response?.data?.email?.[0] ?? 'Impossible d\'envoyer l\'email. Vérifiez l\'adresse et réessayez.';
+      Alert.alert('Erreur', msg);
+    } finally {
       setLoading(false);
     }
   };

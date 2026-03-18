@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { NotificationCard } from '../../src/components/cards/NotificationCard';
@@ -9,7 +10,16 @@ import { NotificationService } from '../../src/services/notification.service';
 import { useNotificationsStore } from '../../src/stores/notifications.store';
 import type { Notification } from '../../src/types/notification.types';
 
+function resolveRoute(notification: Notification): string | null {
+  const { type, data } = notification;
+  if (type === 'driver_approved') return '/(driver)/';
+  if (type === 'bus_approved' || type === 'bus_rejected') return '/(driver)/bus-management';
+  if (type === 'trip_update' && data?.trip_id) return `/(driver)/trip/${data.trip_id}`;
+  return null;
+}
+
 export default function DriverNotificationsScreen() {
+  const router = useRouter();
   const { markAllRead } = useNotificationsStore();
 
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Notification>(
@@ -17,9 +27,13 @@ export default function DriverNotificationsScreen() {
   );
   useEffect(() => { initialLoad(); }, []);
 
-  const handleMarkRead = async (id: string) => {
-    await NotificationService.markRead(id);
-    useNotificationsStore.getState().markRead(id);
+  const handlePress = async (notification: Notification) => {
+    if (!notification.is_read) {
+      NotificationService.markRead(notification.id).catch(() => {});
+      useNotificationsStore.getState().markRead(notification.id);
+    }
+    const route = resolveRoute(notification);
+    if (route) router.push(route as never);
   };
 
   const handleMarkAllRead = async () => {
@@ -39,7 +53,7 @@ export default function DriverNotificationsScreen() {
         data={data}
         renderItem={({ item }) => (
           <View className="px-4">
-            <NotificationCard notification={item} onPress={() => handleMarkRead(item.id)} />
+            <NotificationCard notification={item} onPress={() => handlePress(item)} />
           </View>
         )}
         keyExtractor={(item) => item.id}

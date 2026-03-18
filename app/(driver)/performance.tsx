@@ -269,7 +269,7 @@ export default function DriverPerformanceScreen() {
           weekStart.setHours(0, 0, 0, 0);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           for (const t of recentList as any[]) {
-            const d = new Date(t.started_at);
+            const d = new Date(t.start_time ?? t.started_at);
             if (d >= weekStart) weekBuckets[d.getDay()] = (weekBuckets[d.getDay()] ?? 0) + 1;
           }
         }

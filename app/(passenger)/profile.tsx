@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
@@ -33,6 +34,7 @@ export default function ProfileScreen() {
   const [showEdit, setShowEdit] = useState(false);
   const [editForm, setEditForm] = useState({ first_name: '', last_name: '', phone: '' });
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   if (!user) return null;
 
@@ -43,15 +45,57 @@ export default function ProfileScreen() {
     setShowEdit(true);
   };
 
+  const handlePickAvatar = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission requise', "Autorisez l'accès à la galerie pour changer votre photo.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (result.canceled || !result.assets[0]) return;
+
+    const asset = result.assets[0];
+    // Validate file size (max 5MB)
+    if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
+      Alert.alert('Fichier trop lourd', 'La photo ne doit pas dépasser 5 Mo.');
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      const filename = asset.uri.split('/').pop() ?? 'avatar.jpg';
+      const mimeType = asset.mimeType ?? 'image/jpeg';
+      formData.append('avatar', { uri: asset.uri, name: filename, type: mimeType } as any);
+
+      const { data } = await apiClient.patch(ENDPOINTS.USERS.UPLOAD_AVATAR, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      // Update user avatar in auth store
+      setUser({ ...user, avatar: data?.avatar ?? asset.uri });
+    } catch (err: any) {
+      Alert.alert('Erreur', err?.response?.data?.detail ?? "Impossible de mettre à jour la photo.");
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const { data } = await apiClient.patch(ENDPOINTS.USERS.UPDATE_PROFILE, {
+      await apiClient.patch(ENDPOINTS.USERS.UPDATE_PROFILE, {
         first_name: editForm.first_name.trim(),
         last_name: editForm.last_name.trim(),
         phone_number: editForm.phone.trim(),
       });
-      // Update auth store user
       setUser({ ...user, first_name: editForm.first_name.trim(), last_name: editForm.last_name.trim(), phone: editForm.phone.trim() });
       setShowEdit(false);
     } catch (err: any) {
@@ -75,17 +119,21 @@ export default function ProfileScreen() {
             <View style={{ position: 'relative' }}>
               <Avatar uri={user.avatar} name={fullName} size="xl" />
               <TouchableOpacity
-                onPress={openEdit}
+                onPress={handlePickAvatar}
+                disabled={isUploadingAvatar}
                 style={{
                   position: 'absolute', bottom: 0, right: 0,
-                  width: 24, height: 24, borderRadius: 12,
+                  width: 26, height: 26, borderRadius: 13,
                   backgroundColor: '#06B6D4',
                   alignItems: 'center', justifyContent: 'center',
                   borderWidth: 2, borderColor: '#030D1A',
                 }}
                 accessibilityLabel="Modifier l'avatar"
               >
-                <MaterialCommunityIcons name="pencil" size={12} color="#030D1A" />
+                {isUploadingAvatar
+                  ? <ActivityIndicator size={10} color="#030D1A" />
+                  : <MaterialCommunityIcons name="camera" size={12} color="#030D1A" />
+                }
               </TouchableOpacity>
             </View>
             <View style={{ flex: 1, gap: 4 }}>

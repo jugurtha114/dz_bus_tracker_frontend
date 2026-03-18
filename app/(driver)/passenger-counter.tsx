@@ -41,7 +41,7 @@ export default function PassengerCounterScreen() {
             <MaterialCommunityIcons name="account-group" size={20} color="#06B6D4" />
             <Text className="text-text-primary font-semibold">Passagers à bord</Text>
           </View>
-          <CounterWidget value={count} min={0} max={100} onChange={setCount} />
+          <CounterWidget value={count} min={0} max={activeTrip?.max_passenger_count ?? 100} onChange={setCount} />
           {activeTrip?.bus_details && (
             <Text className="text-text-muted text-xs">Bus: {activeTrip.bus_details.license_plate}</Text>
           )}

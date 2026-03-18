@@ -154,8 +154,11 @@ export default function RootLayout() {
     'Inter-Black': require('../assets/fonts/Inter-Black.ttf'),
   });
 
+  const loadSettings = useUIStore((s) => s.loadSettings);
+
   useEffect(() => {
     initialize();
+    loadSettings();
   }, []);
 
   useEffect(() => {

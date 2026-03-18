@@ -10,6 +10,7 @@ import { useBusesStore } from '../../../../src/stores/buses.store';
 import { useLinesStore } from '../../../../src/stores/lines.store';
 import { useLocation } from '../../../../src/hooks/useLocation';
 import { wsService } from '../../../../src/services/websocket.service';
+import { LineService } from '../../../../src/services/line.service';
 import type { Stop } from '../../../../src/types/stop.types';
 
 // ---------------------------------------------------------------------------
@@ -62,10 +63,9 @@ interface StopRowProps {
   isNext: boolean;
   distKm: number;
   etaMin: number;
-  busLat?: number;
-  busLng?: number;
+  userDistKm?: number | null; // user's walking distance to this stop
 }
-function StopRow({ stop, seq, isNext, distKm, etaMin }: StopRowProps) {
+function StopRow({ stop, seq, isNext, distKm, etaMin, userDistKm }: StopRowProps) {
   const C = {
     primary: '#06B6D4',
     success: '#10B981',
@@ -80,7 +80,7 @@ function StopRow({ stop, seq, isNext, distKm, etaMin }: StopRowProps) {
       paddingVertical: 10, paddingHorizontal: 2,
       opacity: isNext ? 1 : 0.7,
     }}>
-      {/* Sequence + vertical line */}
+      {/* Sequence dot */}
       <View style={{ alignItems: 'center', width: 32 }}>
         <View style={{
           width: isNext ? 28 : 22, height: isNext ? 28 : 22,
@@ -100,12 +100,20 @@ function StopRow({ stop, seq, isNext, distKm, etaMin }: StopRowProps) {
           numberOfLines={1}>
           {stop.name}
         </Text>
-        {stop.code && (
+        {isNext && userDistKm != null && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
+            <MaterialCommunityIcons name="walk" size={10} color="#10B981" />
+            <Text style={{ color: '#10B981', fontSize: 10, fontWeight: '600' }}>
+              {userDistKm < 1 ? `${Math.round(userDistKm * 1000)} m de vous` : `${userDistKm.toFixed(1)} km de vous`}
+            </Text>
+          </View>
+        )}
+        {stop.code && !isNext && (
           <Text style={{ color: '#334155', fontSize: 10, marginTop: 1 }}>{stop.code}</Text>
         )}
       </View>
 
-      {/* ETA + distance */}
+      {/* ETA + bus distance */}
       <View style={{ alignItems: 'flex-end', gap: 2 }}>
         <View style={{
           backgroundColor: isNext ? 'rgba(6,182,212,0.12)' : 'rgba(255,255,255,0.04)',
@@ -135,6 +143,9 @@ export default function BusTrackingScreen() {
   const buses = useMemo(() => (bus ? [bus] : []), [bus]);
 
   const getLine = useLinesStore((s) => s.getLine);
+  const setLines = useLinesStore((s) => s.setLines);
+  const setStops = useLinesStore((s) => s.setStops);
+  const storeLines = useLinesStore((s) => s.lines);
   const allStops = useLinesStore((s) => s.stops);
 
   const { location: userLocation } = useLocation({ watch: false });
@@ -148,6 +159,18 @@ export default function BusTrackingScreen() {
       if (bus?.current_line) wsService.unsubscribeFromLine(bus.current_line!);
     };
   }, [bus?.current_line]);
+
+  // Fetch line detail (with stops) if not in store — handles online mode where store is empty
+  useEffect(() => {
+    const lineId = bus?.current_line;
+    if (!lineId) return;
+    if (storeLines.some((l) => l.id === lineId) && allStops.length > 0) return;
+    LineService.getById(lineId).then((detail) => {
+      const stops = detail.stops_details.filter((s) => s.latitude != null && s.longitude != null);
+      if (stops.length > 0) setStops(stops);
+      setLines([...storeLines.filter((l) => l.id !== lineId), detail]);
+    }).catch(() => {});
+  }, [bus?.current_line, storeLines, allStops.length]);
 
   // Build route coords and stop list from the bus's current line
   const { routeCoords, lineStops, line } = useMemo(() => {
@@ -164,24 +187,30 @@ export default function BusTrackingScreen() {
     return { routeCoords: coords, lineStops: resolved, line };
   }, [bus?.current_line, getLine, allStops]);
 
-  type StopWithEta = { stop: Stop; distKm: number; etaMin: number };
+  type StopWithEta = { stop: Stop; distKm: number; etaMin: number; userDistKm: number | null };
 
   // Compute per-stop distances and ETAs from bus position
   const stopsWithEta = useMemo<StopWithEta[]>(() => {
     if (!lineStops || !bus?.latitude || !bus?.longitude) {
-      return (lineStops ?? []).map((stop) => ({ stop, distKm: 0, etaMin: 0 }));
+      return (lineStops ?? []).map((stop) => ({ stop, distKm: 0, etaMin: 0, userDistKm: null }));
     }
     const busLat = bus.latitude!;
     const busLng = bus.longitude!;
     const spd = bus.speed;
     const speedKmh = spd != null && spd > 2 ? spd : 30;
 
+    const userLat = userLocation?.latitude ?? null;
+    const userLng = userLocation?.longitude ?? null;
+
     return lineStops.map((stop) => {
       const distKm = haversineKm(busLat, busLng, stop.latitude, stop.longitude);
       const etaMin = (distKm / speedKmh) * 60;
-      return { stop, distKm, etaMin };
+      const userDistKm = userLat != null && userLng != null
+        ? haversineKm(userLat, userLng, stop.latitude, stop.longitude)
+        : null;
+      return { stop, distKm, etaMin, userDistKm };
     });
-  }, [lineStops, bus?.latitude, bus?.longitude, bus?.speed]);
+  }, [lineStops, bus?.latitude, bus?.longitude, bus?.speed, userLocation]);
 
   // Find the "next" stop — closest one (lowest distance)
   const nextStopIdx = useMemo(() => {
@@ -377,6 +406,7 @@ export default function BusTrackingScreen() {
                   isNext={idx === nextStopIdx}
                   distKm={item.distKm}
                   etaMin={item.etaMin}
+                  userDistKm={item.userDistKm}
                 />
               ))}
             </ScrollView>

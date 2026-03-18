@@ -24,10 +24,20 @@ export const NotificationService = {
 
   async getPreferences(): Promise<Record<string, boolean>> {
     const { data } = await apiClient.get(ENDPOINTS.NOTIFICATIONS.PREFERENCES);
-    return data;
+    // Backend returns paginated list: [{id, notification_type, enabled, ...}]
+    // Convert to Record<notification_type, enabled>
+    const results: Array<{ id: string; notification_type: string; enabled: boolean }> =
+      data?.results ?? (Array.isArray(data) ? data : []);
+    return results.reduce((acc, p) => ({ ...acc, [p.notification_type]: p.enabled }), {} as Record<string, boolean>);
   },
 
   async updatePreferences(preferences: Record<string, boolean>): Promise<void> {
-    await apiClient.patch(ENDPOINTS.NOTIFICATIONS.PREFERENCES, preferences);
+    // Backend expects individual records per notification_type via POST/PATCH
+    // Send each changed preference as a separate POST (upsert via perform_create)
+    await Promise.allSettled(
+      Object.entries(preferences).map(([notification_type, enabled]) =>
+        apiClient.post(ENDPOINTS.NOTIFICATIONS.PREFERENCES, { notification_type, enabled })
+      )
+    );
   },
 };
