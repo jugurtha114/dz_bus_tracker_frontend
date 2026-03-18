@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,9 +10,18 @@ import { PrimaryButton } from '../../../src/components/ui/PrimaryButton';
 import { SkeletonLoader } from '../../../src/components/ui/SkeletonLoader';
 import { StopService } from '../../../src/services/stop.service';
 import { LineService } from '../../../src/services/line.service';
+import apiClient from '../../../src/api/client';
+import { ENDPOINTS } from '../../../src/api/endpoints';
 import type { Stop } from '../../../src/types/stop.types';
 import type { Bus } from '../../../src/types/bus.types';
 import type { Line } from '../../../src/types/line.types';
+
+interface WaitingReport {
+  id: string;
+  reported_count: number;
+  reported_at: string;
+  verification_status: 'pending' | 'verified' | 'rejected';
+}
 
 const C = {
   bg: '#030D1A',
@@ -29,6 +38,7 @@ export default function StopDetailScreen() {
   const [stop, setStop] = useState<Stop | null>(null);
   const [buses, setBuses] = useState<Bus[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
+  const [waitingReports, setWaitingReports] = useState<WaitingReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -36,6 +46,10 @@ export default function StopDetailScreen() {
     Promise.allSettled([
       StopService.getById(id).then(setStop),
       StopService.getBusesAtStop(id).then(setBuses),
+      apiClient
+        .get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params: { stop_id: id, page_size: 5, ordering: '-reported_at' } })
+        .then(({ data }) => setWaitingReports((data?.results ?? data ?? []).slice(0, 5)))
+        .catch(() => {}),
     ]).finally(() => setIsLoading(false));
   }, [id]);
 
@@ -78,7 +92,11 @@ export default function StopDetailScreen() {
       <AppBar title={stop.name} showBack variant="glass" />
 
       {/* Content */}
-      <View style={{ flex: 1, padding: 16, gap: 14 }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
 
         {/* Hero card */}
         <GlassCard style={{ padding: 18, gap: 14 }}>
@@ -157,7 +175,7 @@ export default function StopDetailScreen() {
 
         {/* Buses at this stop */}
         {buses.length > 0 && (
-          <View style={{ gap: 8, flex: 1 }}>
+          <View style={{ gap: 8 }}>
             <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
               {buses.length} bus à cet arrêt
             </Text>
@@ -180,13 +198,47 @@ export default function StopDetailScreen() {
           </GlassCard>
         )}
 
+        {/* Recent waiting count reports from community */}
+        {waitingReports.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              Signalements récents
+            </Text>
+            {waitingReports.map((r) => (
+              <GlassCard key={r.id} style={{ padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{
+                  width: 40, height: 40, borderRadius: 10,
+                  backgroundColor: 'rgba(245,158,11,0.08)',
+                  borderWidth: 1, borderColor: 'rgba(245,158,11,0.2)',
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Text style={{ color: C.amber, fontSize: 16, fontWeight: '800' }}>{r.reported_count}</Text>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: C.text, fontWeight: '600', fontSize: 13 }}>
+                    {r.reported_count} personne{r.reported_count > 1 ? 's' : ''} en attente
+                  </Text>
+                  <Text style={{ color: C.muted, fontSize: 11 }}>
+                    {new Date(r.reported_at).toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' })}
+                    {' · '}
+                    {r.verification_status === 'verified' ? '✓ Vérifié' : r.verification_status === 'rejected' ? 'Non vérifié' : 'En attente'}
+                  </Text>
+                </View>
+                {r.verification_status === 'verified' && (
+                  <MaterialCommunityIcons name="check-circle" size={16} color="#22C55E" />
+                )}
+              </GlassCard>
+            ))}
+          </View>
+        )}
+
         {/* Report button */}
         <PrimaryButton
           label="Signaler l'attente"
           onPress={() => router.push({ pathname: '/(passenger)/waiting-report', params: { stopId: id, stopName: stop.name } } as never)}
           icon="account-group"
         />
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

@@ -35,8 +35,8 @@ export const GamificationService = {
     return data;
   },
 
-  async getLeaderboard(): Promise<LeaderboardEntry[]> {
-    const { data } = await apiClient.get(ENDPOINTS.GAMIFICATION.LEADERBOARD);
+  async getLeaderboard(period?: 'weekly' | 'monthly' | 'all_time'): Promise<LeaderboardEntry[]> {
+    const { data } = await apiClient.get(ENDPOINTS.GAMIFICATION.LEADERBOARD, { params: period ? { period } : {} });
     // Backend wraps in {period, leaderboard: [...]} — unwrap and normalise field names
     const entries: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.leaderboard ?? []);
     return entries.map((item) => ({

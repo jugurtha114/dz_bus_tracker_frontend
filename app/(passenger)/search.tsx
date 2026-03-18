@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { BusCard } from '../../src/components/cards/BusCard';
 import { LineCard } from '../../src/components/cards/LineCard';
@@ -33,6 +34,10 @@ export default function SearchScreen() {
   const [stops, setStops] = useState<Stop[]>([]);
   const [popularLines, setPopularLines] = useState<Line[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showAllLines, setShowAllLines] = useState(false);
+  const [allLines, setAllLines] = useState<Line[]>([]);
+  const [nearbyStops, setNearbyStops] = useState<Array<Stop & { distance_m: number }> | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
 
@@ -65,7 +70,42 @@ export default function SearchScreen() {
   const handleClear = () => {
     setQuery('');
     setBuses([]); setLines([]); setStops([]);
+    setShowAllLines(false); setAllLines([]);
     inputRef.current?.focus();
+  };
+
+  const handleNearbyStops = async () => {
+    setIsLocating(true);
+    setNearbyStops(null);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return;
+      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const { latitude, longitude } = loc.coords;
+      const res = await StopService.list({ page_size: 100 });
+      const allStops = res.results ?? [];
+      const haversine = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * (Math.PI / 180);
+        const dLon = (lon2 - lon1) * (Math.PI / 180);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      };
+      const sorted = allStops
+        .map((s) => ({ ...s, distance_m: haversine(latitude, longitude, s.latitude ?? 0, s.longitude ?? 0) }))
+        .sort((a, b) => a.distance_m - b.distance_m)
+        .slice(0, 10);
+      setNearbyStops(sorted);
+    } catch { /* ignore */ } finally {
+      setIsLocating(false);
+    }
+  };
+
+  const handleShowAllLines = () => {
+    setShowAllLines(true);
+    LineService.list({ search: query, page_size: 50 })
+      .then((r) => setAllLines(r.results ?? []))
+      .catch(() => {});
   };
 
   const hasResults = buses.length > 0 || lines.length > 0 || stops.length > 0;
@@ -130,8 +170,9 @@ export default function SearchScreen() {
                   key={chip}
                   onPress={() => {
                     if (chip === 'Perturbations') router.push('/(passenger)/disruptions' as never);
-                    else if (chip === 'Arrêts proches') handleChange('');
-                    else handleChange(chip === 'Bus actifs' ? '' : chip);
+                    else if (chip === 'Arrêts proches') handleNearbyStops();
+                    else if (chip === 'Bus actifs') handleChange('');
+                    else handleChange(chip);
                   }}
                   style={{
                     backgroundColor: 'rgba(6,182,212,0.08)', borderRadius: 20,
@@ -143,6 +184,33 @@ export default function SearchScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+
+            {/* Nearby stops section */}
+            {isLocating && (
+              <View style={{ alignItems: 'center', padding: 20, gap: 8 }}>
+                <ActivityIndicator color={C.primary} />
+                <Text style={{ color: C.muted, fontSize: 12 }}>Localisation en cours...</Text>
+              </View>
+            )}
+            {nearbyStops && nearbyStops.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <SectionHeader title={`Arrêts proches (${nearbyStops.length})`} />
+                {nearbyStops.map((s) => (
+                  <StopCard
+                    key={s.id}
+                    stop={s}
+                    onPress={() => router.push(`/(passenger)/stop/${s.id}` as never)}
+                    distance={s.distance_m}
+                  />
+                ))}
+              </View>
+            )}
+            {nearbyStops && nearbyStops.length === 0 && !isLocating && (
+              <View style={{ alignItems: 'center', padding: 20, gap: 8 }}>
+                <MaterialCommunityIcons name="map-marker-off" size={28} color={C.muted} />
+                <Text style={{ color: C.muted, fontSize: 13 }}>Aucun arrêt trouvé à proximité</Text>
+              </View>
+            )}
 
             {popularLines.length > 0 && (
               <View style={{ gap: 10 }}>
@@ -169,10 +237,10 @@ export default function SearchScreen() {
             {lines.length > 0 && (
               <View style={{ gap: 8 }}>
                 <SectionHeader
-                  title={`Lignes (${lines.length})`}
-                  action={{ label: 'Tout voir', onPress: () => {} }}
+                  title={showAllLines ? `Lignes (${allLines.length})` : `Lignes (${lines.length})`}
+                  action={!showAllLines ? { label: 'Tout voir', onPress: handleShowAllLines } : undefined}
                 />
-                {lines.map((l) => (
+                {(showAllLines ? allLines : lines).map((l) => (
                   <LineCard key={l.id} line={l} onPress={() => router.push(`/(passenger)/line/${l.id}` as never)} />
                 ))}
               </View>

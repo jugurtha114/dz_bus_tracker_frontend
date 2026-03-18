@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -25,6 +26,7 @@ function StatPill({ icon, label, value }: { icon: string; label: string; value: 
 }
 
 export default function DriverTripsScreen() {
+  const router = useRouter();
   const [totalCount, setTotalCount] = useState(0);
 
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } =
@@ -74,7 +76,7 @@ export default function DriverTripsScreen() {
         data={data}
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: 16, paddingVertical: 3 }}>
-            <TripCard trip={item} />
+            <TripCard trip={item} onPress={() => router.push(`/(driver)/trip/${item.id}` as never)} />
           </View>
         )}
         keyExtractor={(item) => item.id}

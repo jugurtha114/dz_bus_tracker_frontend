@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, RefreshControl } from 'react-native';
+import { View, Text, FlatList, RefreshControl, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -10,6 +10,13 @@ import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { useGamificationStore } from '../../src/stores/gamification.store';
 import { GamificationService } from '../../src/services/gamification.service';
 import type { LeaderboardEntry } from '../../src/types/gamification.types';
+
+type Period = 'weekly' | 'monthly' | 'all_time';
+const PERIOD_OPTIONS: { key: Period; label: string }[] = [
+  { key: 'weekly', label: 'Semaine' },
+  { key: 'monthly', label: 'Mois' },
+  { key: 'all_time', label: 'Tout' },
+];
 
 const RANK_COLORS = ['#FFD700', '#C0C0C0', '#CD7F32'];
 const PODIUM_HEIGHTS = [96, 76, 60];
@@ -56,11 +63,12 @@ export default function LeaderboardScreen() {
   const { leaderboard, setLeaderboard } = useGamificationStore();
   const [isLoading, setIsLoading] = useState(leaderboard.length === 0);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [period, setPeriod] = useState<Period>('weekly');
 
-  const load = async (refreshing = false) => {
+  const load = async (refreshing = false, p: Period = period) => {
     if (refreshing) setIsRefreshing(true);
     try {
-      const data = await GamificationService.getLeaderboard();
+      const data = await GamificationService.getLeaderboard(p);
       setLeaderboard(data);
     } catch {}
     finally {
@@ -70,6 +78,12 @@ export default function LeaderboardScreen() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const handlePeriodChange = (p: Period) => {
+    setPeriod(p);
+    setIsLoading(true);
+    load(false, p);
+  };
 
   const top3 = leaderboard.slice(0, 3);
   const rest = leaderboard.slice(3);
@@ -111,6 +125,28 @@ export default function LeaderboardScreen() {
   return (
     <ScreenContainer>
       <AppBar title="Classement" showBack variant="glass" />
+
+      {/* Period filter */}
+      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
+        {PERIOD_OPTIONS.map((opt) => (
+          <TouchableOpacity
+            key={opt.key}
+            onPress={() => handlePeriodChange(opt.key)}
+            style={{
+              flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: period === opt.key ? '#06B6D4' : 'rgba(6,15,30,0.8)',
+              borderWidth: 1, borderColor: period === opt.key ? '#06B6D4' : 'rgba(6,182,212,0.2)',
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={opt.label}
+          >
+            <Text style={{ color: period === opt.key ? '#030D1A' : '#64748b', fontSize: 12, fontWeight: '700' }}>
+              {opt.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       <FlatList
         data={rest}
         keyExtractor={(item) => String(item.rank)}
@@ -121,7 +157,7 @@ export default function LeaderboardScreen() {
             <EmptyState icon="trophy-outline" title="Aucun classement" message="Aucun classement disponible" />
           ) : null
         }
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => load(true)} tintColor="#06B6D4" />}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => load(true, period)} tintColor="#06B6D4" />}
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: 16, paddingVertical: 3 }}>
             <GlassCard style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

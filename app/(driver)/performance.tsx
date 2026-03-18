@@ -42,6 +42,7 @@ interface PerfState {
   streak: number;          // days (placeholder)
   totalTrips: number;
   rank?: number;           // leaderboard rank
+  weekData: WeekEntry[];   // real weekly bar chart data
 }
 
 function computeScore(perf: DriverPerformance | null): number {
@@ -182,30 +183,27 @@ function MiniStat({ label, value, icon, iconColor = C.primary, subtext }: MiniSt
   );
 }
 
-// ─── Weekly bar chart placeholder ────────────────────────────────────────────
-const MOCK_WEEK = [
-  { day: 'L', trips: 4 },
-  { day: 'M', trips: 6 },
-  { day: 'Me', trips: 3 },
-  { day: 'J', trips: 7 },
-  { day: 'V', trips: 5 },
-  { day: 'S', trips: 8 },
-  { day: 'D', trips: 2 },
-];
-const WEEK_MAX = Math.max(...MOCK_WEEK.map((d) => d.trips));
+// ─── Weekly bar chart (real data) ────────────────────────────────────────────
+const DAY_LABELS = ['D', 'L', 'M', 'Me', 'J', 'V', 'S'];
 
-function WeeklyChart() {
+interface WeekEntry { day: string; trips: number }
+
+interface WeeklyChartProps {
+  weekData: WeekEntry[];
+}
+
+function WeeklyChart({ weekData }: WeeklyChartProps) {
+  const weekMax = Math.max(...weekData.map((d) => d.trips), 1);
+  const total = weekData.reduce((s, d) => s + d.trips, 0);
   return (
     <GlassCard variant="card" style={styles.weeklyCard}>
       <View style={styles.weeklyHeader}>
         <Text style={styles.weeklyTitle}>Trajets cette semaine</Text>
-        <Text style={styles.weeklyTotal}>
-          {MOCK_WEEK.reduce((s, d) => s + d.trips, 0)} trajets
-        </Text>
+        <Text style={styles.weeklyTotal}>{total} trajet{total !== 1 ? 's' : ''}</Text>
       </View>
       <View style={styles.barsRow}>
-        {MOCK_WEEK.map((d) => {
-          const ratio = d.trips / WEEK_MAX;
+        {weekData.map((d) => {
+          const ratio = d.trips / weekMax;
           return (
             <View key={d.day} style={styles.barCol}>
               <View style={styles.barTrack}>
@@ -237,10 +235,11 @@ export default function DriverPerformanceScreen() {
     async function load() {
       setLoading(true);
       try {
-        const [profileRes, perfRes, tripsRes] = await Promise.allSettled([
+        const [profileRes, perfRes, tripsRes, recentTripsRes] = await Promise.allSettled([
           DriverService.getMyProfile(),
           apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
           apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`),
+          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=50&ordering=-started_at`),
         ]);
 
         if (cancelled) return;
@@ -259,6 +258,22 @@ export default function DriverPerformanceScreen() {
           tripsRes.status === 'fulfilled'
             ? (tripsRes.value.data?.count ?? 0)
             : 0;
+
+        // Build week chart data from recent trips (current week)
+        const weekBuckets: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        if (recentTripsRes.status === 'fulfilled') {
+          const recentList = recentTripsRes.value.data?.results ?? recentTripsRes.value.data ?? [];
+          const now = new Date();
+          const weekStart = new Date(now);
+          weekStart.setDate(now.getDate() - now.getDay()); // Sunday
+          weekStart.setHours(0, 0, 0, 0);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          for (const t of recentList as any[]) {
+            const d = new Date(t.started_at);
+            if (d >= weekStart) weekBuckets[d.getDay()] = (weekBuckets[d.getDay()] ?? 0) + 1;
+          }
+        }
+        const weekData: WeekEntry[] = DAY_LABELS.map((label, i) => ({ day: label, trips: weekBuckets[i] ?? 0 }));
 
         const perf: DriverPerformance = {
           total_trips: totalTrips,
@@ -285,6 +300,7 @@ export default function DriverPerformanceScreen() {
           streak: perfRaw?.streak_days ?? 0,
           totalTrips: perf.total_trips,
           rank: perfRaw?.rank,
+          weekData,
         });
       } catch {
         // Show zeros on error
@@ -296,6 +312,7 @@ export default function DriverPerformanceScreen() {
           efficiency: 0,
           streak: 0,
           totalTrips: 0,
+          weekData: DAY_LABELS.map((day) => ({ day, trips: 0 })),
         });
       } finally {
         if (!cancelled) setLoading(false);
@@ -405,7 +422,7 @@ export default function DriverPerformanceScreen() {
         </GlassCard>
 
         {/* ── Weekly chart ──────────────────────────────────────────────────── */}
-        <WeeklyChart />
+        <WeeklyChart weekData={s?.weekData ?? DAY_LABELS.map((day) => ({ day, trips: 0 }))} />
 
       </View>
     </ScreenContainer>
