@@ -4,9 +4,13 @@ import {
   Text,
   TouchableOpacity,
   Alert,
+  Modal,
+  TextInput,
   StyleSheet,
   Animated,
   Easing,
+  Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -81,6 +85,8 @@ function PulsingDot() {
 export default function DriverTrackingScreen() {
   const router = useRouter();
   const { activeTrip, setActiveTrip, setIsTracking } = useTrackingStore();
+  const [anomalyModalVisible, setAnomalyModalVisible] = useState(false);
+  const [anomalyText, setAnomalyText] = useState('');
   const { location } = useLocation({ watch: true, distanceInterval: 30, timeInterval: 15000 });
 
   // Keep a stable ref to location so the interval can read it without re-subscribing
@@ -153,34 +159,38 @@ export default function DriverTrackingScreen() {
   }, []);
 
   // ── Anomaly report ─────────────────────────────────────────────────────────
-  const handleReportAnomaly = useCallback(() => {
-    Alert.prompt(
-      'Signaler une anomalie',
-      'Décrivez le problème rencontré :',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Envoyer',
-          onPress: (description?: string) => {
-            if (!description?.trim()) return;
-            apiClient
-              .post(ENDPOINTS.TRACKING.ANOMALIES, {
-                type: 'other',
-                severity: 'medium',
-                description: description.trim(),
-                bus: activeTrip?.bus_details?.id,
-                line: activeTrip?.line_details?.id,
-              })
-              .then(() => Alert.alert('Anomalie signalée', 'Votre signalement a été envoyé.'))
-              .catch(() => Alert.alert('Erreur', 'Impossible d\'envoyer le signalement.'));
-          },
-        },
-      ],
-      'plain-text',
-      '',
-      'default'
-    );
+  const submitAnomaly = useCallback((description: string) => {
+    if (!description.trim()) return;
+    apiClient
+      .post(ENDPOINTS.TRACKING.ANOMALIES, {
+        type: 'other',
+        severity: 'medium',
+        description: description.trim(),
+        bus: activeTrip?.bus_details?.id,
+        line: activeTrip?.line_details?.id,
+      })
+      .then(() => Alert.alert('Anomalie signalée', 'Votre signalement a été envoyé.'))
+      .catch(() => Alert.alert('Erreur', 'Impossible d\'envoyer le signalement.'));
   }, [activeTrip]);
+
+  const handleReportAnomaly = useCallback(() => {
+    if (Platform.OS === 'ios') {
+      Alert.prompt(
+        'Signaler une anomalie',
+        'Décrivez le problème rencontré :',
+        [
+          { text: 'Annuler', style: 'cancel' },
+          { text: 'Envoyer', onPress: (d?: string) => submitAnomaly(d ?? '') },
+        ],
+        'plain-text',
+        '',
+        'default'
+      );
+    } else {
+      setAnomalyText('');
+      setAnomalyModalVisible(true);
+    }
+  }, [submitAnomaly]);
 
   // ── End trip ───────────────────────────────────────────────────────────────
   const handleEndTrip = useCallback(() => {
@@ -250,6 +260,36 @@ export default function DriverTrackingScreen() {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <View style={styles.root}>
+      {/* Anomaly modal (Android-safe replacement for Alert.prompt) */}
+      <Modal visible={anomalyModalVisible} transparent animationType="slide" onRequestClose={() => setAnomalyModalVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }}>
+            <View style={{ backgroundColor: C.bgDark, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 36, gap: 14, borderWidth: 1, borderColor: C.glassBorder }}>
+              <Text style={{ color: C.text, fontSize: 17, fontWeight: '700' }}>Signaler une anomalie</Text>
+              <TextInput
+                value={anomalyText}
+                onChangeText={setAnomalyText}
+                placeholder="Décrivez le problème..."
+                placeholderTextColor={C.muted}
+                multiline
+                numberOfLines={3}
+                style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', color: C.text, padding: 12, fontSize: 14, minHeight: 80, textAlignVertical: 'top' }}
+              />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <TouchableOpacity onPress={() => setAnomalyModalVisible(false)} style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', paddingVertical: 13, alignItems: 'center' }}>
+                  <Text style={{ color: C.muted, fontWeight: '600' }}>Annuler</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => { submitAnomaly(anomalyText); setAnomalyModalVisible(false); }}
+                  style={{ flex: 1, borderRadius: 12, backgroundColor: C.amber, paddingVertical: 13, alignItems: 'center' }}
+                >
+                  <Text style={{ color: C.bgDark, fontWeight: '700' }}>Envoyer</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
       {/* Full-screen map */}
       <MapWrapper
         buses={driverBuses as never}

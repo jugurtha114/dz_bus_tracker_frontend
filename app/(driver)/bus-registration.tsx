@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -19,13 +19,29 @@ export default function BusRegistrationScreen() {
   const set = (k: string) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const handleComplete = async () => {
+    if (!form.license_plate.trim()) {
+      Alert.alert('Champ requis', "Veuillez saisir la plaque d'immatriculation.");
+      return;
+    }
     setIsLoading(true);
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
       await BusService.create(fd);
-      router.replace('/(driver)/bus-management' as never);
-    } catch {} finally { setIsLoading(false); }
+      Alert.alert('Bus enregistré', 'Votre bus a été soumis pour approbation.', [
+        { text: 'OK', onPress: () => router.replace('/(driver)/bus-management' as never) },
+      ]);
+    } catch (err: any) {
+      const data = err?.response?.data;
+      const msg = data?.detail
+        ?? data?.license_plate?.[0]
+        ?? data?.non_field_errors?.[0]
+        ?? err?.message
+        ?? "Impossible d'enregistrer le bus.";
+      Alert.alert('Erreur', msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const steps = [

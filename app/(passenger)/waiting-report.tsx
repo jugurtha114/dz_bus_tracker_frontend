@@ -32,6 +32,7 @@ export default function WaitingReportScreen() {
   const [isLoadingStops, setIsLoadingStops] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [fieldError, setFieldError] = useState<string | null>(null);
 
   useEffect(() => {
     StopService.list({ page_size: 100 })
@@ -46,8 +47,9 @@ export default function WaitingReportScreen() {
       return;
     }
     setIsSubmitting(true);
+    setFieldError(null);
     try {
-      await TrackingService.reportWaiting({ stop: stopId, count });
+      await TrackingService.reportWaiting({ stop: stopId, reported_count: count });
       setSubmitted(true);
       setTimeout(() => {
         if (router.canGoBack()) {
@@ -57,8 +59,14 @@ export default function WaitingReportScreen() {
         }
       }, 2000);
     } catch (err: any) {
-      const message = err?.response?.data?.detail ?? err?.message ?? 'Impossible d\'envoyer le signalement.';
-      Alert.alert('Erreur', message);
+      const data = err?.response?.data;
+      const fieldMsg = data?.reported_count?.[0] ?? data?.stop?.[0] ?? data?.non_field_errors?.[0];
+      if (fieldMsg) {
+        setFieldError(fieldMsg);
+      } else {
+        const message = data?.detail ?? err?.message ?? 'Impossible d\'envoyer le signalement.';
+        Alert.alert('Erreur', message);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -125,6 +133,13 @@ export default function WaitingReportScreen() {
               </View>
 
               <CounterWidget value={count} min={1} max={200} onChange={setCount} />
+
+              {fieldError && (
+                <View style={{ backgroundColor: 'rgba(239,68,68,0.10)', borderRadius: 10, borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', paddingHorizontal: 14, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' }}>
+                  <MaterialCommunityIcons name="alert-circle-outline" size={16} color="#EF4444" />
+                  <Text style={{ color: '#EF4444', fontSize: 12, flex: 1 }}>{fieldError}</Text>
+                </View>
+              )}
 
               <Text style={{ color: C.muted, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
                 Estimez le nombre de personnes attendant à cet arrêt

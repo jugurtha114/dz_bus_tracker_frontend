@@ -199,6 +199,21 @@ export default function BusTrackingScreen() {
     return haversineKm(userLocation.latitude, userLocation.longitude, bus.latitude, bus.longitude);
   }, [userLocation, bus?.latitude, bus?.longitude]);
 
+  // Bus direction relative to user: approaching or moving away
+  const prevDistRef = useRef<number | null>(null);
+  const [busApproaching, setBusApproaching] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (distanceToUser == null) return;
+    if (prevDistRef.current !== null) {
+      const delta = distanceToUser - prevDistRef.current;
+      // Only update if meaningful change (> 5m) to avoid jitter
+      if (Math.abs(delta) > 0.005) {
+        setBusApproaching(delta < 0);
+      }
+    }
+    prevDistRef.current = distanceToUser;
+  }, [distanceToUser]);
+
   const occupancyRatio = bus && bus.capacity > 0 ? (bus.passenger_count ?? 0) / bus.capacity : 0;
   const occColor = occupancyRatio >= 0.8 ? '#EF4444' : occupancyRatio >= 0.5 ? '#F59E0B' : '#06B6D4';
 
@@ -309,16 +324,27 @@ export default function BusTrackingScreen() {
                 <Text style={{ color: C.muted, fontSize: 9, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>Passagers</Text>
               </GlassCard>
 
-              {/* Distance from user */}
+              {/* Distance from user + direction */}
               {distanceToUser != null && (
                 <GlassCard style={{ flex: 1, padding: 10, gap: 2, alignItems: 'center' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
-                    <Text style={{ color: '#10B981', fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
+                    <Text style={{ color: busApproaching === true ? '#10B981' : busApproaching === false ? '#F59E0B' : '#10B981', fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
                       {distanceToUser < 1 ? Math.round(distanceToUser * 1000) : distanceToUser.toFixed(1)}
                     </Text>
                     <Text style={{ color: C.muted, fontSize: 10 }}>{distanceToUser < 1 ? 'm' : 'km'}</Text>
                   </View>
-                  <Text style={{ color: C.muted, fontSize: 9, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>Distance</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    {busApproaching !== null && (
+                      <MaterialCommunityIcons
+                        name={busApproaching ? 'arrow-down-bold' : 'arrow-up-bold'}
+                        size={10}
+                        color={busApproaching ? '#10B981' : '#F59E0B'}
+                      />
+                    )}
+                    <Text style={{ color: C.muted, fontSize: 9, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                      {busApproaching === true ? 'Approche' : busApproaching === false ? 'S\'éloigne' : 'Distance'}
+                    </Text>
+                  </View>
                 </GlassCard>
               )}
             </View>

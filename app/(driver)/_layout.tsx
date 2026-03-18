@@ -35,6 +35,7 @@ export default function DriverLayout() {
       <Tabs.Screen name="line-selection" options={{ href: null }} />
       <Tabs.Screen name="bus-management" options={{ href: null }} />
       <Tabs.Screen name="bus-registration" options={{ href: null }} />
+      <Tabs.Screen name="bus/[id]" options={{ href: null }} />
       <Tabs.Screen name="schedules" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />

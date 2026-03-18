@@ -14,8 +14,12 @@ export interface WaitingReport {
 
 export interface WaitingReportPayload {
   stop: string;
+  bus?: string;
   line?: string;
-  count: number;
+  reported_count: number;
+  confidence_level?: 'low' | 'medium' | 'high';
+  reporter_latitude?: number;
+  reporter_longitude?: number;
 }
 
 export type AnomalyType =

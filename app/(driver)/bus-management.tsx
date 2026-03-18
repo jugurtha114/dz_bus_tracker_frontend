@@ -24,7 +24,13 @@ export default function DriverBusManagementScreen() {
       <View className="px-4 pt-4 gap-3">
         {buses.length === 0 && !isLoading
           ? <EmptyState icon="bus-alert" title="Aucun bus" message="Enregistrez votre premier bus." action={{ label: 'Enregistrer un bus', onPress: () => router.push('/(driver)/bus-registration' as never) }} />
-          : buses.map((b) => <BusCard key={b.id} bus={b} />)
+          : buses.map((b) => (
+              <BusCard
+                key={b.id}
+                bus={b}
+                onPress={() => router.push(`/(driver)/bus/${b.id}` as never)}
+              />
+            ))
         }
       </View>
     </ScreenContainer>
