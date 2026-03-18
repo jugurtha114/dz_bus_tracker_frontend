@@ -41,28 +41,43 @@ export const LineService = {
   },
 
   async getActiveBuses(id: string): Promise<Bus[]> {
-    const { data } = await apiClient.get(`${ENDPOINTS.BUSES.ACTIVE}?line=${id}`);
+    // active-buses doesn't support ?line= filter — get all and filter by current_line
+    const { data } = await apiClient.get(ENDPOINTS.BUSES.ACTIVE);
     const raw: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.buses ?? []);
-    return raw.map((b) => {
-      const loc = b.current_location as Record<string, unknown> | null | undefined;
-      const passengerCount = (b.passenger_count ?? b.current_passengers ?? 0) as number;
-      const capacity = (b.capacity ?? 40) as number;
-      const ratio = capacity > 0 ? passengerCount / capacity : 0;
-      const occupancyLevel = ratio >= 0.8 ? 'high' : ratio >= 0.5 ? 'medium' : 'low';
-      return {
-        id: b.id as string,
-        license_plate: b.license_plate as string,
-        model: (b.model ?? '') as string,
-        capacity,
-        status: (b.status ?? 'active') as import('@app-types/bus.types').Bus['status'],
-        driver: b.driver as string | undefined,
-        latitude: loc ? (loc.latitude as number) : undefined,
-        longitude: loc ? (loc.longitude as number) : undefined,
-        passenger_count: passengerCount,
-        occupancy_level: occupancyLevel,
-        created_at: b.created_at as string,
-        updated_at: b.updated_at as string,
-      } as import('@app-types/bus.types').Bus;
-    });
+    return raw
+      .filter((b) => {
+        const lineRaw = b.current_line as Record<string, unknown> | string | null | undefined;
+        const lineId = typeof lineRaw === 'object' && lineRaw !== null ? (lineRaw.id as string) : (lineRaw as string | undefined);
+        return lineId === id;
+      })
+      .map((b) => {
+        const loc = b.current_location as Record<string, unknown> | null | undefined;
+        const paxRaw = b.passenger_count;
+        const passengerCount: number = typeof paxRaw === 'number'
+          ? paxRaw
+          : ((paxRaw as Record<string, unknown> | null | undefined)?.count as number | undefined) ?? 0;
+        const capacity = (b.capacity ?? 40) as number;
+        const ratio = capacity > 0 ? passengerCount / capacity : 0;
+        const occupancyLevel = ratio >= 0.8 ? 'high' : ratio >= 0.5 ? 'medium' : 'low';
+        const lineRaw2 = b.current_line as Record<string, unknown> | string | null | undefined;
+        return {
+          id: b.id as string,
+          license_plate: b.license_plate as string,
+          model: (b.model ?? '') as string,
+          capacity,
+          status: (b.status ?? 'active') as import('@app-types/bus.types').Bus['status'],
+          current_line: typeof lineRaw2 === 'object' && lineRaw2 !== null ? (lineRaw2.id as string) : (lineRaw2 as string | undefined),
+          driver: b.driver as string | undefined,
+          latitude: loc ? (loc.latitude as number) : undefined,
+          longitude: loc ? (loc.longitude as number) : undefined,
+          heading: loc ? (loc.heading as number | undefined) : undefined,
+          speed: loc ? (loc.speed as number | undefined) : undefined,
+          passenger_count: passengerCount,
+          occupancy_level: occupancyLevel as import('@app-types/bus.types').Bus['occupancy_level'],
+          last_location_update: loc ? (loc.updated_at as string | undefined) : undefined,
+          created_at: b.created_at as string,
+          updated_at: b.updated_at as string,
+        } as Bus;
+      });
   },
 };

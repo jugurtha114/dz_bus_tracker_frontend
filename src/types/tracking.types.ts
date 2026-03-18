@@ -5,11 +5,26 @@ export interface WaitingReport {
     id: string;
     name: string;
   };
+  bus?: string;
   line?: string;
-  passenger: string;
-  count: number;
+  reporter: string;
+  reporter_details?: {
+    id: string;
+    full_name: string;
+    reputation_level: string;
+  };
+  reported_count: number;
+  confidence_level?: 'low' | 'medium' | 'high';
+  confidence_score?: number;
   is_verified: boolean;
+  verification_status: 'pending' | 'correct' | 'incorrect' | 'partially_correct';
+  verified_by?: string;
+  actual_count?: number;
+  verified_at?: string;
+  reporter_latitude?: number;
+  reporter_longitude?: number;
   created_at: string;
+  updated_at: string;
 }
 
 export interface WaitingReportPayload {

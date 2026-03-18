@@ -45,6 +45,11 @@ export const TrackingService = {
     }
   },
 
+  async getTripById(id: string): Promise<Trip> {
+    const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIP_DETAIL(id));
+    return mapTrip(data);
+  },
+
   async startTrip(payload: StartTripPayload): Promise<Trip> {
     const { data } = await apiClient.post(ENDPOINTS.TRACKING.START_TRIP, payload);
     return mapTrip(data);

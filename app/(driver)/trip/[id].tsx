@@ -7,8 +7,7 @@ import { AppBar } from '../../../src/components/ui/AppBar';
 import { GlassCard } from '../../../src/components/ui/GlassCard';
 import { StatusBadge } from '../../../src/components/ui/StatusBadge';
 import { SkeletonLoader } from '../../../src/components/ui/SkeletonLoader';
-import apiClient from '../../../src/api/client';
-import { ENDPOINTS } from '../../../src/api/endpoints';
+import { TrackingService } from '../../../src/services/tracking.service';
 import type { Trip } from '../../../src/types/trip.types';
 
 const C = {
@@ -67,9 +66,8 @@ export default function TripDetailScreen() {
   useEffect(() => {
     setIsLoading(true);
     setError(null);
-    apiClient
-      .get(ENDPOINTS.TRACKING.TRIP_DETAIL(id))
-      .then(({ data }) => setTrip(data))
+    TrackingService.getTripById(id)
+      .then(setTrip)
       .catch(() => setError('Impossible de charger ce trajet.'))
       .finally(() => setIsLoading(false));
   }, [id]);

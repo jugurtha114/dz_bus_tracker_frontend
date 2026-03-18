@@ -20,7 +20,11 @@ export const BusService = {
     const raw: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.buses ?? []);
     return raw.map((b) => {
       const loc = b.current_location as Record<string, unknown> | null | undefined;
-      const passengerCount = (b.passenger_count ?? b.current_passengers ?? 0) as number;
+      // passenger_count from active_buses is sometimes a nested {count, capacity, ...} object
+      const paxRaw = b.passenger_count;
+      const passengerCount: number = typeof paxRaw === 'number'
+        ? paxRaw
+        : ((paxRaw as Record<string, unknown> | null | undefined)?.count as number | undefined) ?? (b.current_passengers as number | undefined) ?? 0;
       const capacity = (b.capacity ?? 40) as number;
       const ratio = capacity > 0 ? passengerCount / capacity : 0;
       const occupancyLevel = ratio >= 0.8 ? 'high' : ratio >= 0.5 ? 'medium' : 'low';
