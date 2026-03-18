@@ -13,8 +13,7 @@ interface Props {
 const severityConfig: Record<AnomalySeverity, { color: string; bg: string; label: string }> = {
   low: { color: 'text-blue-400', bg: 'bg-blue-500/15', label: 'Faible' },
   medium: { color: 'text-amber-400', bg: 'bg-amber-500/15', label: 'Moyen' },
-  high: { color: 'text-orange-400', bg: 'bg-orange-500/15', label: 'Élevé' },
-  critical: { color: 'text-red-400', bg: 'bg-red-500/15', label: 'Critique' },
+  high: { color: 'text-red-400', bg: 'bg-red-500/15', label: 'Élevé' },
 };
 
 export function AnomalyCard({ anomaly, onResolve, onPress }: Props) {

@@ -86,7 +86,20 @@ export default function GamificationManagementScreen() {
       if (lb.status === 'fulfilled') setLeaderboard(lb.value);
       if (rep.status === 'fulfilled') {
         const repData = rep.value.data;
-        const items: ReputationEntry[] = Array.isArray(repData) ? repData : (repData?.results ?? []);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rawItems: any[] = Array.isArray(repData) ? repData : (repData?.results ?? []);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const items: ReputationEntry[] = rawItems.map((r: any) => ({
+          id: r.id,
+          user: r.user,
+          user_name: r.user_name ?? r.user_details?.username,
+          level: r.reputation_level ?? 'bronze',
+          points: Math.round((Number(r.correct_reports) || 0) * 10),
+          total_reports: Number(r.total_reports ?? 0),
+          verified_reports: Number(r.correct_reports ?? 0),
+          accuracy_rate: Number(r.accuracy_rate ?? 0) / 100, // backend 0-100 → frontend 0-1
+          multiplier: Number(r.trust_multiplier ?? 1),
+        }));
         setReputation(items);
       }
     } catch {
