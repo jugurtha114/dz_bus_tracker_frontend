@@ -9,6 +9,8 @@ import { StatCard } from '../../src/components/ui/StatCard';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { useAdminStore } from '../../src/stores/admin.store';
+import { DriverService } from '../../src/services/driver.service';
+import { BusService } from '../../src/services/bus.service';
 import apiClient from '../../src/api/client';
 import { ENDPOINTS } from '../../src/api/endpoints';
 
@@ -18,9 +20,9 @@ export default function AdminDashboardScreen() {
   const { stats, setStats, pendingDrivers, setPendingDrivers, pendingBuses, setPendingBuses } = useAdminStore();
 
   useEffect(() => {
-    // Load pending queues
-    apiClient.get(ENDPOINTS.DRIVERS.PENDING).then((r) => setPendingDrivers(r.data?.results ?? r.data ?? [])).catch(() => {});
-    apiClient.get(ENDPOINTS.BUSES.PENDING).then((r) => setPendingBuses(r.data?.results ?? r.data ?? [])).catch(() => {});
+    // Load pending queues using service layer (correct status=pending_approval filter)
+    DriverService.getPending(1, 5).then((r) => setPendingDrivers(r.results ?? [])).catch(() => {});
+    BusService.getPending(1, 5).then((r) => setPendingBuses(r.results ?? [])).catch(() => {});
 
     // Aggregate dashboard stats from multiple endpoints
     Promise.allSettled([

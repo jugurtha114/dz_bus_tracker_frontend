@@ -372,8 +372,8 @@ export default function AdminDisruptionsScreen() {
               </View>
 
               <InputField
-                label="Lignes affectées (IDs séparés par virgules)"
-                placeholder="Ex: id-ligne-1, id-ligne-2"
+                label="Ligne affectée (ID de la ligne)"
+                placeholder="Ex: uuid-de-la-ligne"
                 value={form.affected_lines}
                 onChangeText={setField('affected_lines')}
                 leftIcon="routes"
