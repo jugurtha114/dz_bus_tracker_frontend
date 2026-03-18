@@ -178,7 +178,7 @@ export default function BusTrackingScreen() {
     const line = getLine(bus.current_line);
     if (!line) return { routeCoords: undefined, lineStops: undefined, line: undefined };
 
-    const resolved = line.stops
+    const resolved = (line.stops ?? [])
       .map((stopId) => allStops.find((s) => s.id === stopId))
       .filter((s): s is NonNullable<typeof s> => !!s && s.latitude != null && s.longitude != null);
 

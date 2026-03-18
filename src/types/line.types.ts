@@ -6,7 +6,7 @@ export interface Line {
   description?: string;
   start_stop: string;
   end_stop: string;
-  stops: string[];
+  stops: string[] | null;
   stops_count: number;
   is_active: boolean;
   frequency_minutes?: number;

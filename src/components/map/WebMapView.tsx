@@ -553,8 +553,10 @@ function BoundsFitter({ buses }: { buses: Bus[] }) {
     if (!located.length || located.length === prevCount.current) return;
     prevCount.current = located.length;
     try {
+      const container = map.getContainer();
+      if (!container || !container.parentNode) return;
       map.fitBounds(L.latLngBounds(located.map((b) => [b.current_latitude!, b.current_longitude!])), {
-        padding: [60, 60], maxZoom: 15, animate: true,
+        padding: [60, 60], maxZoom: 15, animate: false,
       });
     } catch { /* ignore */ }
   }, [buses, map]);

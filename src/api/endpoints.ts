@@ -30,7 +30,7 @@ export const ENDPOINTS = {
     CREATE: `${BASE}/buses/buses/`,
     UPDATE: (id: string) => `${BASE}/buses/buses/${id}/`,
     APPROVE: (id: string) => `${BASE}/buses/buses/${id}/approve/`,
-    REJECT: (id: string) => `${BASE}/buses/buses/${id}/reject/`,
+    REJECT: (id: string) => `${BASE}/buses/buses/${id}/approve/`,
     UPDATE_LOCATION: (id: string) => `${BASE}/buses/buses/${id}/update_location/`,
     PENDING: `${BASE}/buses/buses/?is_approved=false`,
     ACTIVE: `${BASE}/tracking/active-buses/`,
