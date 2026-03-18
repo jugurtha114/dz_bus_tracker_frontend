@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Animated, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Animated, Platform, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { useLinesStore } from '../../../../src/stores/lines.store';
 import { useLocation } from '../../../../src/hooks/useLocation';
 import { wsService } from '../../../../src/services/websocket.service';
 import { LineService } from '../../../../src/services/line.service';
+import { BusService } from '../../../../src/services/bus.service';
 import type { Stop } from '../../../../src/types/stop.types';
 
 // ---------------------------------------------------------------------------
@@ -150,6 +151,23 @@ export default function BusTrackingScreen() {
 
   const { location: userLocation } = useLocation({ watch: false });
   const [panelExpanded, setPanelExpanded] = useState(false);
+  const [isFetchingBus, setIsFetchingBus] = useState(false);
+
+  // Fetch bus from API if not yet in store (direct link / cold start)
+  useEffect(() => {
+    if (bus || isFetchingBus) return;
+    setIsFetchingBus(true);
+    BusService.getById(id)
+      .then((fetched) => {
+        // Insert into store so store-derived selectors pick it up
+        useBusesStore.getState().setBuses([
+          ...Array.from(useBusesStore.getState().buses.values()),
+          fetched,
+        ]);
+      })
+      .catch(() => {})
+      .finally(() => setIsFetchingBus(false));
+  }, [id, bus]);
 
   // Subscribe to bus's line for real-time updates
   useEffect(() => {
@@ -254,6 +272,15 @@ export default function BusTrackingScreen() {
     text: '#F0F8FF',
     muted: '#64748b',
   };
+
+  if (!bus && isFetchingBus) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+        <ActivityIndicator color={C.primary} size="large" />
+        <Text style={{ color: C.muted, fontSize: 13 }}>Chargement du suivi...</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
