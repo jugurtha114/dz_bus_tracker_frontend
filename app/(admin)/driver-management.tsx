@@ -153,7 +153,7 @@ export default function DriverManagementScreen() {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>{name}</Text>
-            <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(item as any).driver_license_number || item.license_number || '–'}</Text>
+            <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {item.driver_license_number || '–'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
               {[1, 2, 3, 4, 5].map((s) => (
                 <MaterialCommunityIcons key={s} name={s <= stars ? 'star' : 'star-outline'} size={12} color={s <= stars ? C.warn : C.muted} />
@@ -213,7 +213,7 @@ export default function DriverManagementScreen() {
             style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
             onPress={() => Alert.alert(
               name,
-              `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone ?? (item as any).phone_number ?? '-'}\nPermis: ${(item as any).driver_license_number || item.license_number || '–'}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`
+              `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone_number ?? item.phone_number ?? '-'}\nPermis: ${item.driver_license_number ?? '-'}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`
             )}
           >
             <MaterialCommunityIcons name="eye-outline" size={18} color={C.primary} />
@@ -303,7 +303,7 @@ export default function DriverManagementScreen() {
                   <Text style={{ color: C.text, fontWeight: '700' }}>
                     {(reasonTargetDriver as any).full_name || `${reasonTargetDriver.user_details?.first_name ?? ''} ${reasonTargetDriver.user_details?.last_name ?? ''}`.trim() || 'Chauffeur'}
                   </Text>
-                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(reasonTargetDriver as any).driver_license_number || reasonTargetDriver.license_number || '–'}</Text>
+                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {reasonTargetDriver.driver_license_number || '–'}</Text>
                 </View>
               </View>
             )}

@@ -99,7 +99,7 @@ export default function DriverApprovalScreen() {
           <View className="flex-1 gap-1">
             <Text className="text-text-primary font-semibold text-sm">{name}</Text>
             <Text className="text-text-secondary text-xs">
-              Permis: {item.license_number ?? raw.driver_license_number ?? '-'}
+              Permis: {item.driver_license_number ?? '-'}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
               {[1, 2, 3, 4, 5].map((s) => (
@@ -181,7 +181,7 @@ export default function DriverApprovalScreen() {
                 <MaterialCommunityIcons name="account-tie" size={24} color={C.danger} />
                 <View>
                   <Text style={{ color: C.text, fontWeight: '700' }}>{getDriverName(rejectTarget)}</Text>
-                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(rejectTarget as any).driver_license_number || rejectTarget.license_number || '–'}</Text>
+                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {rejectTarget.driver_license_number ?? '–'}</Text>
                 </View>
               </View>
             )}

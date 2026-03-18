@@ -39,7 +39,7 @@ export default function AnalyticsScreen() {
           apiClient.get(ENDPOINTS.BUSES.ACTIVE),
           apiClient.get(`${ENDPOINTS.BUSES.LIST}?page_size=1`),
           apiClient.get(`${ENDPOINTS.DRIVERS.LIST}?status=approved&page_size=1`),
-          apiClient.get(`${ENDPOINTS.TRACKING.ANOMALIES}?page_size=1`),
+          apiClient.get(`${ENDPOINTS.TRACKING.ANOMALIES}?resolved=false&page_size=1`),
           apiClient.get(ENDPOINTS.ANALYTICS.DASHBOARD),
         ]);
 

@@ -17,17 +17,39 @@ export const GamificationService = {
   async getMyReputation(): Promise<ReputationScore> {
     const { data } = await apiClient.get(ENDPOINTS.GAMIFICATION.MY_REPUTATION);
     // list endpoint — return first item or default
-    const item = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
-    if (!item || !item.id) return DEFAULT_REPUTATION;
-    return item as ReputationScore;
+    const raw = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
+    if (!raw || !raw.id) return DEFAULT_REPUTATION;
+    // Backend uses reputation_level, trust_multiplier, correct_reports, accuracy_rate (0-100)
+    // Frontend type uses level, multiplier, verified_reports, accuracy_rate (0-1)
+    const correctReports = Number(raw.correct_reports ?? 0);
+    return {
+      id: raw.id,
+      user: raw.user,
+      level: (raw.reputation_level ?? 'bronze') as import('@app-types/gamification.types').ReputationLevel,
+      points: Math.round(correctReports * 10), // approx: each verified report = 10 pts
+      total_reports: Number(raw.total_reports ?? 0),
+      verified_reports: Math.round(correctReports),
+      accuracy_rate: Number(raw.accuracy_rate ?? 0) / 100, // backend 0-100 → frontend 0-1
+      multiplier: Number(raw.trust_multiplier ?? 1),
+      created_at: raw.created_at ?? '',
+      updated_at: raw.updated_at ?? '',
+    };
   },
 
   async getMyCurrency(): Promise<VirtualCurrency> {
     const { data } = await apiClient.get(ENDPOINTS.GAMIFICATION.MY_CURRENCY);
     // list endpoint — return first item or default
-    const item = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
-    if (!item || !item.id) return DEFAULT_CURRENCY;
-    return item as VirtualCurrency;
+    const raw = Array.isArray(data) ? data[0] : (data?.results?.[0] ?? data);
+    if (!raw || !raw.id) return DEFAULT_CURRENCY;
+    // Backend uses lifetime_earned / lifetime_spent; frontend type uses total_earned / total_spent
+    return {
+      id: raw.id,
+      user: raw.user,
+      balance: Number(raw.balance ?? 0),
+      total_earned: Number(raw.lifetime_earned ?? 0),
+      total_spent: Number(raw.lifetime_spent ?? 0),
+      updated_at: raw.updated_at ?? '',
+    };
   },
 
   async getTransactions(params?: Record<string, unknown>): Promise<PaginatedResponse<CurrencyTransaction>> {

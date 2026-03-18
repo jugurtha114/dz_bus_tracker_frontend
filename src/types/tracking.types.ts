@@ -37,28 +37,34 @@ export interface WaitingReportPayload {
   reporter_longitude?: number;
 }
 
+// AnomalyType values from backend
 export type AnomalyType =
-  | 'overcrowding'
-  | 'breakdown'
-  | 'accident'
-  | 'delay'
-  | 'route_deviation'
+  | 'speed'
+  | 'route'
+  | 'schedule'
+  | 'passengers'
+  | 'gap'
+  | 'bunching'
   | 'other';
 
-export type AnomalySeverity = 'low' | 'medium' | 'high' | 'critical';
-export type AnomalyStatus = 'open' | 'investigating' | 'resolved';
+export type AnomalySeverity = 'low' | 'medium' | 'high';
+// status is a frontend-derived field (normalized from backend `resolved` boolean)
+export type AnomalyStatus = 'open' | 'resolved';
 
 export interface Anomaly {
   id: string;
-  type: AnomalyType;
-  severity: AnomalySeverity;
-  status: AnomalyStatus;
-  description: string;
   bus?: string;
-  line?: string;
-  stop?: string;
-  reported_by: string;
-  resolved_by?: string;
-  created_at: string;
+  trip?: string;
+  type: AnomalyType;
+  description: string;
+  severity: AnomalySeverity;
+  location_latitude?: number;
+  location_longitude?: number;
+  resolved: boolean;        // backend field
+  status: AnomalyStatus;   // normalized: resolved ? 'resolved' : 'open'
   resolved_at?: string;
+  resolution_notes?: string;
+  reported_by?: string;
+  created_at: string;
+  updated_at: string;
 }

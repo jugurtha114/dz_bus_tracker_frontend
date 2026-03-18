@@ -47,7 +47,7 @@ export default function StopDetailScreen() {
       StopService.getById(id).then(setStop),
       StopService.getBusesAtStop(id).then(setBuses),
       apiClient
-        .get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params: { stop_id: id, page_size: 5, ordering: '-reported_at' } })
+        .get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params: { stop_id: id, page_size: 5, ordering: '-created_at' } })
         .then(({ data }) => setWaitingReports((data?.results ?? data ?? []).slice(0, 5)))
         .catch(() => {}),
     ]).finally(() => setIsLoading(false));
