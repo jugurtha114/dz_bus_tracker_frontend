@@ -19,8 +19,8 @@ import type { Line } from '../../../src/types/line.types';
 interface WaitingReport {
   id: string;
   reported_count: number;
-  reported_at: string;
-  verification_status: 'pending' | 'verified' | 'rejected';
+  created_at: string;  // backend field name (no reported_at)
+  verification_status: 'pending' | 'correct' | 'incorrect' | 'partially_correct';
 }
 
 const C = {
@@ -219,12 +219,12 @@ export default function StopDetailScreen() {
                     {r.reported_count} personne{r.reported_count > 1 ? 's' : ''} en attente
                   </Text>
                   <Text style={{ color: C.muted, fontSize: 11 }}>
-                    {new Date(r.reported_at).toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(r.created_at).toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' })}
                     {' · '}
-                    {r.verification_status === 'verified' ? '✓ Vérifié' : r.verification_status === 'rejected' ? 'Non vérifié' : 'En attente'}
+                    {r.verification_status === 'correct' ? '✓ Vérifié' : r.verification_status === 'incorrect' ? 'Non vérifié' : 'En attente'}
                   </Text>
                 </View>
-                {r.verification_status === 'verified' && (
+                {r.verification_status === 'correct' && (
                   <MaterialCommunityIcons name="check-circle" size={16} color="#22C55E" />
                 )}
               </GlassCard>

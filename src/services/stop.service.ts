@@ -32,10 +32,14 @@ export const StopService = {
     return data;
   },
 
-  async getBusesAtStop(id: string): Promise<Bus[]> {
-    // Backend doesn't expose /stops/{id}/buses/ — use active-buses filtered by stop
-    const { data } = await apiClient.get(`${ENDPOINTS.BUSES.ACTIVE}?stop=${id}`);
+  async getBusesAtStop(stopId: string): Promise<Bus[]> {
+    // active-buses doesn't support ?stop= filter — get all buses and filter by nearest_stop
+    const { data } = await apiClient.get(ENDPOINTS.BUSES.ACTIVE);
     const raw: Array<Record<string, unknown>> = Array.isArray(data) ? data : (data.buses ?? []);
-    return raw as unknown as Bus[];
+    return raw.filter((b) => {
+      const loc = b.current_location as Record<string, unknown> | null | undefined;
+      const nearestStop = loc?.nearest_stop as Record<string, unknown> | null | undefined;
+      return nearestStop?.id === stopId;
+    }) as unknown as Bus[];
   },
 };
