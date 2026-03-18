@@ -1,30 +1,113 @@
-import React, { useRef, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Alert, Platform } from 'react-native';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Alert,
+  StyleSheet,
+  Animated,
+  Easing,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 import { GlassCard } from '../../src/components/ui/GlassCard';
-import { DangerButton } from '../../src/components/ui/DangerButton';
 import { useLocation } from '../../src/hooks/useLocation';
 import { useTrackingStore } from '../../src/stores/tracking.store';
-import { useAuthStore } from '../../src/stores/auth.store';
 import { TrackingService } from '../../src/services/tracking.service';
 import { BusService } from '../../src/services/bus.service';
 import { MapWrapper } from '../../src/components/map/MapWrapper';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 
+// ─── Color constants ────────────────────────────────────────────────────────
+const C = {
+  primary: '#06B6D4',
+  bgUltra: '#030D1A',
+  bgDark: '#060F1E',
+  text: '#F0F8FF',
+  muted: '#64748b',
+  danger: '#EF4444',
+  amber: '#F59E0B',
+  green: '#22C55E',
+  glass: 'rgba(13, 31, 53, 0.88)',
+  glassBorder: 'rgba(6, 182, 212, 0.20)',
+  glassStrong: 'rgba(3, 13, 26, 0.95)',
+} as const;
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function formatElapsed(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+}
+
+function formatDistance(km?: number): string {
+  if (km == null) return '–';
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+}
+
+// ─── Pulsing dot component ────────────────────────────────────────────────────
+function PulsingDot() {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 1.5, duration: 700, useNativeDriver: true, easing: Easing.inOut(Easing.ease) }),
+        Animated.timing(scale, { toValue: 1, duration: 700, useNativeDriver: true, easing: Easing.inOut(Easing.ease) }),
+      ])
+    ).start();
+  }, [scale]);
+
+  return (
+    <View style={{ width: 10, height: 10, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        style={{
+          width: 10,
+          height: 10,
+          borderRadius: 5,
+          backgroundColor: C.green,
+          transform: [{ scale }],
+        }}
+      />
+    </View>
+  );
+}
+
+// ─── Main screen ──────────────────────────────────────────────────────────────
 export default function DriverTrackingScreen() {
   const router = useRouter();
   const { activeTrip, setActiveTrip, setIsTracking } = useTrackingStore();
-  const { location } = useLocation({ watch: true, distanceInterval: 50, timeInterval: 15000 });
+  const { location } = useLocation({ watch: true, distanceInterval: 30, timeInterval: 15000 });
+
+  // Keep a stable ref to location so the interval can read it without re-subscribing
   const locationRef = useRef(location);
   locationRef.current = location;
 
-  // Send location every 15s
+  // ── Elapsed timer ──────────────────────────────────────────────────────────
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(() => {
+    if (!activeTrip?.started_at) return 0;
+    return Math.floor((Date.now() - new Date(activeTrip.started_at).getTime()) / 1000);
+  });
+
   useEffect(() => {
-    if (!activeTrip?.bus_details?.id) return;
-    const busId = activeTrip.bus_details.id;
+    if (!activeTrip?.started_at) return;
+    const startMs = new Date(activeTrip.started_at).getTime();
+    const id = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startMs) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [activeTrip?.started_at]);
+
+  // ── Location broadcast ─────────────────────────────────────────────────────
+  useEffect(() => {
+    const busId = activeTrip?.bus_details?.id;
+    if (!busId) return;
     setIsTracking(true);
-    const interval = setInterval(() => {
+    const id = setInterval(() => {
       const loc = locationRef.current;
       if (loc) {
         BusService.updateLocation(busId, {
@@ -36,69 +119,566 @@ export default function DriverTrackingScreen() {
       }
     }, 15000);
     return () => {
-      clearInterval(interval);
+      clearInterval(id);
       setIsTracking(false);
     };
-  }, [activeTrip?.bus_details?.id]);
+  }, [activeTrip?.bus_details?.id, setIsTracking]);
 
-  const endTrip = async () => {
-    if (!activeTrip) return;
-    try {
-      await TrackingService.endTrip(activeTrip.id);
-      setActiveTrip(null);
-      router.replace('/(driver)' as never);
-    } catch {}
-  };
+  // ── Passenger count with 1-second debounced sync ───────────────────────────
+  const [passengerCount, setPassengerCount] = useState<number>(
+    activeTrip?.passenger_count ?? 0
+  );
+  const passengerSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Current driver location as a single-item bus list so the map centres on it
+  const updatePassengers = useCallback(
+    (delta: number) => {
+      if (!activeTrip) return;
+      const next = Math.max(0, passengerCount + delta);
+      setPassengerCount(next);
+      if (passengerSyncTimer.current) clearTimeout(passengerSyncTimer.current);
+      passengerSyncTimer.current = setTimeout(() => {
+        apiClient
+          .patch(`${ENDPOINTS.TRACKING.TRIPS}${activeTrip.id}/`, { passenger_count: next })
+          .catch(() => {});
+      }, 1000);
+    },
+    [activeTrip, passengerCount]
+  );
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (passengerSyncTimer.current) clearTimeout(passengerSyncTimer.current);
+    };
+  }, []);
+
+  // ── Anomaly report ─────────────────────────────────────────────────────────
+  const handleReportAnomaly = useCallback(() => {
+    Alert.prompt(
+      'Signaler une anomalie',
+      'Décrivez le problème rencontré :',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Envoyer',
+          onPress: (description?: string) => {
+            if (!description?.trim()) return;
+            apiClient
+              .post(ENDPOINTS.TRACKING.ANOMALIES, {
+                type: 'other',
+                severity: 'medium',
+                description: description.trim(),
+                bus: activeTrip?.bus_details?.id,
+                line: activeTrip?.line_details?.id,
+              })
+              .then(() => Alert.alert('Anomalie signalée', 'Votre signalement a été envoyé.'))
+              .catch(() => Alert.alert('Erreur', 'Impossible d\'envoyer le signalement.'));
+          },
+        },
+      ],
+      'plain-text',
+      '',
+      'default'
+    );
+  }, [activeTrip]);
+
+  // ── End trip ───────────────────────────────────────────────────────────────
+  const handleEndTrip = useCallback(() => {
+    Alert.alert(
+      'Terminer le trajet',
+      'Confirmer la fin du trajet en cours ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Terminer',
+          style: 'destructive',
+          onPress: async () => {
+            if (!activeTrip) return;
+            try {
+              await TrackingService.endTrip(activeTrip.id);
+            } catch {
+              // Ignore – still navigate away
+            } finally {
+              setActiveTrip(null);
+              router.replace('/(driver)' as never);
+            }
+          },
+        },
+      ]
+    );
+  }, [activeTrip, setActiveTrip, router]);
+
+  // ── No active trip guard ───────────────────────────────────────────────────
+  if (!activeTrip) {
+    return (
+      <View style={styles.centerContainer}>
+        <MaterialCommunityIcons name="bus-alert" size={56} color={C.muted} />
+        <Text style={styles.noTripTitle}>Aucun trajet actif</Text>
+        <Text style={styles.noTripSub}>Démarrez un trajet depuis le tableau de bord.</Text>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.replace('/(driver)' as never)}
+          accessibilityRole="button"
+          accessibilityLabel="Retour au tableau de bord"
+        >
+          <Text style={styles.backBtnText}>Retour</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // ── Map data ───────────────────────────────────────────────────────────────
   const driverBuses = location
     ? [
         {
-          id: 'driver-location',
-          license_plate: '',
-          model: '',
+          id: activeTrip.bus_details?.id ?? 'driver-location',
+          license_plate: activeTrip.bus_details?.license_plate ?? '',
+          model: activeTrip.bus_details?.model ?? '',
           latitude: location.latitude,
           longitude: location.longitude,
+          heading: location.heading,
+          current_speed: location.speed,
         },
       ]
     : [];
 
+  const speedKmh = Math.round((location?.speed ?? 0) * 3.6);
+  const lineName = activeTrip.line_details?.name ?? activeTrip.line_details?.code ?? 'Ligne';
+  const capacity = activeTrip.max_passenger_count ?? 40;
+  const distanceTraveled = activeTrip.distance_km;
+
+  // ─────────────────────────────────────────────────────────────────────────
   return (
-    <View className="flex-1 bg-background-ultra">
+    <View style={styles.root}>
+      {/* Full-screen map */}
       <MapWrapper
-        buses={driverBuses as any}
+        buses={driverBuses as never}
         onBusPress={() => {}}
-        style={{ flex: 1 }}
+        style={StyleSheet.absoluteFillObject}
+        userLocation={location}
+        showUserLocation
       />
-      <SafeAreaView style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }} edges={['top']}>
-        <View className="px-4 py-3 flex-row items-center gap-3">
-          <GlassCard className="flex-row items-center gap-2 px-4 py-2">
-            <View className="w-2 h-2 rounded-full bg-primary" />
-            <Text className="text-primary font-semibold text-sm">GPS Actif</Text>
-            {location && (
-              <Text className="text-text-secondary text-xs">
-                {Math.round(location.speed ?? 0)} km/h
-              </Text>
-            )}
+
+      {/* ── Top overlay bar ────────────────────────────────────────────────── */}
+      <SafeAreaView
+        style={styles.topOverlay}
+        edges={['top']}
+        pointerEvents="box-none"
+      >
+        <View style={styles.topRow}>
+          {/* Line badge */}
+          <GlassCard variant="dark" style={styles.lineBadge}>
+            <PulsingDot />
+            <Text style={styles.lineName} numberOfLines={1}>
+              {lineName}
+            </Text>
+            <View style={styles.activeBadge}>
+              <Text style={styles.activeText}>ACTIF</Text>
+            </View>
+          </GlassCard>
+
+          {/* Timer */}
+          <GlassCard variant="dark" style={styles.timerBadge}>
+            <MaterialCommunityIcons name="timer-outline" size={14} color={C.primary} />
+            <Text style={styles.timerText}>{formatElapsed(elapsedSeconds)}</Text>
           </GlassCard>
         </View>
       </SafeAreaView>
-      <View style={{ position: 'absolute', bottom: 32, left: 16, right: 16, zIndex: 1000, gap: 12 }}>
-        <TouchableOpacity
-          onPress={() => router.push('/(driver)/passenger-counter' as never)}
-          className="glass rounded-xl p-4 flex-row items-center gap-3"
-        >
-          <MaterialCommunityIcons name="account-group" size={20} color="#06B6D4" />
-          <View className="flex-1">
-            <Text className="text-text-primary font-semibold">Passagers</Text>
-            <Text className="text-primary font-black text-xl">
-              {activeTrip?.passenger_count ?? 0}
-            </Text>
+
+      {/* ── Bottom panel ───────────────────────────────────────────────────── */}
+      <View style={styles.bottomPanel} pointerEvents="box-none">
+        <View style={styles.panelInner}>
+
+          {/* Row 1 — Speed + Next stop */}
+          <View style={styles.row}>
+            {/* Speed */}
+            <View style={styles.speedBlock}>
+              <Text style={styles.speedNumber}>{speedKmh}</Text>
+              <Text style={styles.speedUnit}>km/h</Text>
+            </View>
+
+            {/* Divider */}
+            <View style={styles.verticalDivider} />
+
+            {/* Next stop */}
+            <View style={styles.nextStopBlock}>
+              <Text style={styles.sectionLabel}>PROCHAIN ARRET</Text>
+              <Text style={styles.nextStopName} numberOfLines={1}>
+                {activeTrip.end_stop ?? '—'}
+              </Text>
+              {distanceTraveled != null && (
+                <Text style={styles.nextStopSub}>
+                  {formatDistance(distanceTraveled)} restant
+                </Text>
+              )}
+            </View>
           </View>
-          <MaterialCommunityIcons name="pencil" size={16} color="#64748b" />
-        </TouchableOpacity>
-        <DangerButton label="Terminer le trajet" onPress={endTrip} icon="stop-circle" />
+
+          <View style={styles.divider} />
+
+          {/* Row 2 — Passenger count */}
+          <View style={styles.passengerRow}>
+            <View style={styles.passengerLeft}>
+              <MaterialCommunityIcons name="account-group" size={18} color={C.primary} />
+              <Text style={styles.sectionLabel}>PASSAGERS</Text>
+            </View>
+            <View style={styles.counterRow}>
+              <TouchableOpacity
+                style={styles.counterBtn}
+                onPress={() => updatePassengers(-1)}
+                accessibilityRole="button"
+                accessibilityLabel="Diminuer passagers"
+              >
+                <MaterialCommunityIcons name="minus" size={18} color={C.text} />
+              </TouchableOpacity>
+              <Text style={styles.counterValue}>{passengerCount}</Text>
+              <TouchableOpacity
+                style={[styles.counterBtn, styles.counterBtnPlus]}
+                onPress={() => updatePassengers(1)}
+                accessibilityRole="button"
+                accessibilityLabel="Augmenter passagers"
+              >
+                <MaterialCommunityIcons name="plus" size={18} color={C.bgDark} />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.capacityText}>/ {capacity} places</Text>
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Row 3 — Stats row */}
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <MaterialCommunityIcons name="map-marker-distance" size={16} color={C.primary} />
+              <Text style={styles.statValue}>{formatDistance(distanceTraveled)}</Text>
+              <Text style={styles.statLabel}>Distance</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <MaterialCommunityIcons name="clock-outline" size={16} color={C.primary} />
+              <Text style={styles.statValue}>{formatElapsed(elapsedSeconds)}</Text>
+              <Text style={styles.statLabel}>Durée</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <MaterialCommunityIcons name="bus-stop" size={16} color={C.primary} />
+              <Text style={styles.statValue}>—</Text>
+              <Text style={styles.statLabel}>Arrêts</Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Row 4 — Action buttons */}
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              style={styles.anomalyBtn}
+              onPress={handleReportAnomaly}
+              accessibilityRole="button"
+              accessibilityLabel="Signaler une anomalie"
+            >
+              <MaterialCommunityIcons name="alert-outline" size={18} color={C.amber} />
+              <Text style={styles.anomalyBtnText}>Signaler anomalie</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.endTripBtn}
+              onPress={handleEndTrip}
+              accessibilityRole="button"
+              accessibilityLabel="Terminer le trajet"
+            >
+              <MaterialCommunityIcons name="stop-circle" size={18} color={C.text} />
+              <Text style={styles.endTripBtnText}>Terminer</Text>
+            </TouchableOpacity>
+          </View>
+
+        </View>
       </View>
     </View>
   );
 }
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: C.bgUltra,
+  },
+  centerContainer: {
+    flex: 1,
+    backgroundColor: C.bgUltra,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    gap: 12,
+  },
+  noTripTitle: {
+    color: C.text,
+    fontSize: 20,
+    fontWeight: '700',
+    marginTop: 8,
+  },
+  noTripSub: {
+    color: C.muted,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  backBtn: {
+    marginTop: 16,
+    backgroundColor: C.primary,
+    borderRadius: 12,
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+  },
+  backBtnText: {
+    color: C.bgDark,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+
+  // Top overlay
+  topOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 8,
+    gap: 10,
+  },
+  lineBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 8,
+    flex: 1,
+  },
+  lineName: {
+    color: C.text,
+    fontWeight: '700',
+    fontSize: 15,
+    flex: 1,
+  },
+  activeBadge: {
+    backgroundColor: 'rgba(34, 197, 94, 0.18)',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(34, 197, 94, 0.35)',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  activeText: {
+    color: '#22C55E',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  timerBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 6,
+  },
+  timerText: {
+    color: C.primary,
+    fontWeight: '700',
+    fontSize: 15,
+    fontVariant: ['tabular-nums'],
+    letterSpacing: 1,
+  },
+
+  // Bottom panel
+  bottomPanel: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+  },
+  panelInner: {
+    backgroundColor: C.glassStrong,
+    borderTopWidth: 1,
+    borderTopColor: C.glassBorder,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingTop: 20,
+    paddingBottom: 34,
+    paddingHorizontal: 20,
+    gap: 14,
+  },
+
+  // Row 1 — speed + next stop
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  speedBlock: {
+    alignItems: 'center',
+    width: 80,
+  },
+  speedNumber: {
+    color: C.text,
+    fontSize: 42,
+    fontWeight: '800',
+    lineHeight: 46,
+    letterSpacing: -1,
+  },
+  speedUnit: {
+    color: C.muted,
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    marginTop: -2,
+  },
+  verticalDivider: {
+    width: 1,
+    height: 50,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    marginHorizontal: 16,
+  },
+  nextStopBlock: {
+    flex: 1,
+    gap: 3,
+  },
+  sectionLabel: {
+    color: C.muted,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  nextStopName: {
+    color: C.text,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  nextStopSub: {
+    color: C.primary,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+
+  // Row 2 — passenger counter
+  passengerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  passengerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flex: 1,
+  },
+  counterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  counterBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  counterBtnPlus: {
+    backgroundColor: C.primary,
+    borderColor: C.primary,
+  },
+  counterValue: {
+    color: C.text,
+    fontSize: 26,
+    fontWeight: '800',
+    minWidth: 36,
+    textAlign: 'center',
+    letterSpacing: -0.5,
+  },
+  capacityText: {
+    color: C.muted,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+
+  // Row 3 — stats
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statItem: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 3,
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  statValue: {
+    color: C.text,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  statLabel: {
+    color: C.muted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+
+  // Row 4 — action buttons
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 2,
+  },
+  anomalyBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: C.amber,
+    paddingVertical: 13,
+  },
+  anomalyBtnText: {
+    color: C.amber,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  endTripBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 14,
+    backgroundColor: C.danger,
+    paddingVertical: 13,
+  },
+  endTripBtnText: {
+    color: C.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+});
