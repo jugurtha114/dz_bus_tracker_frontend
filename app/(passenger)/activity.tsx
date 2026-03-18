@@ -1,27 +1,78 @@
-import React, { useEffect, useCallback } from 'react';
-import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { View, Text } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
+import { GlassCard } from '../../src/components/ui/GlassCard';
 import { TripCard } from '../../src/components/cards/TripCard';
 import { PaginatedList } from '../../src/components/shared/PaginatedList';
 import { usePagination } from '../../src/hooks/usePagination';
 import { TrackingService } from '../../src/services/tracking.service';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 import type { Trip } from '../../src/types/trip.types';
 
-export default function ActivityScreen() {
-  const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Trip>(
-    (page, pageSize) => TrackingService.getTrips({ page, page_size: pageSize })
+function StatMini({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <View style={{ alignItems: 'center', flex: 1, gap: 4 }}>
+      <MaterialCommunityIcons name={icon as never} size={18} color="#06B6D4" />
+      <Text style={{ color: '#F0F8FF', fontWeight: '800', fontSize: 20 }}>{value}</Text>
+      <Text style={{ color: '#64748b', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+        {label}
+      </Text>
+    </View>
   );
+}
 
-  useEffect(() => { initialLoad(); }, []);
+export default function ActivityScreen() {
+  const [totalCount, setTotalCount] = useState(0);
+
+  const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } =
+    usePagination<Trip>((page, pageSize) =>
+      TrackingService.getTrips({ page, page_size: pageSize })
+    );
+
+  useEffect(() => {
+    initialLoad();
+    apiClient
+      .get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } })
+      .then(({ data: d }) => setTotalCount(d.count ?? 0))
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const totalKm = data.reduce((sum, t) => sum + (t.distance_km ?? 0), 0);
+  const completedCount = data.filter((t) => t.status === 'completed').length;
+
+  const header: React.ReactElement | undefined =
+    totalCount > 0 ? (
+      <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
+        <GlassCard style={{ padding: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <StatMini icon="bus-clock" label="Trajets" value={String(totalCount)} />
+            <View style={{ width: 1, height: 40, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+            <StatMini
+              icon="map-marker-distance"
+              label="Kilomètres"
+              value={totalKm > 0 ? `${totalKm.toFixed(0)} km` : '--'}
+            />
+            <View style={{ width: 1, height: 40, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+            <StatMini icon="check-circle-outline" label="Complétés" value={String(completedCount)} />
+          </View>
+        </GlassCard>
+      </View>
+    ) : undefined;
 
   return (
     <ScreenContainer>
       <AppBar title="Mes trajets" variant="glass" />
       <PaginatedList
         data={data}
-        renderItem={({ item }) => <View className="px-4"><TripCard trip={item} /></View>}
+        renderItem={({ item }) => (
+          <View style={{ paddingHorizontal: 16, paddingVertical: 3 }}>
+            <TripCard trip={item} />
+          </View>
+        )}
         keyExtractor={(item) => item.id}
         isLoading={isLoading}
         error={error}
@@ -33,7 +84,8 @@ export default function ActivityScreen() {
         emptyMessage="Vous n'avez pas encore effectué de trajet."
         emptyIcon="bus-clock"
         estimatedItemSize={120}
-        contentContainerStyle={{ paddingTop: 12 }}
+        ListHeaderComponent={header}
+        contentContainerStyle={{ paddingBottom: 24 }}
       />
     </ScreenContainer>
   );

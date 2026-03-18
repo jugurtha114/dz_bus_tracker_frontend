@@ -34,6 +34,21 @@ interface Props {
   routeCoords?: [number, number][];
   stops?: Stop[];
   showUserLocation?: boolean;
+  followBusId?: string | null;
+  selectedBusId?: string | null;
+}
+
+function occPct(bus: Bus): number {
+  const raw = bus as Record<string, unknown>;
+  const cap = raw.capacity as number | undefined;
+  const count = raw.passenger_count as number | undefined;
+  if (cap && cap > 0 && count != null) {
+    return Math.round((count / cap) * 100);
+  }
+  const lvl = raw.occupancy_level as string | undefined;
+  if (lvl === 'high') return 85;
+  if (lvl === 'medium') return 55;
+  return 25;
 }
 
 export function MapWrapper(props: Props) {
@@ -43,6 +58,8 @@ export function MapWrapper(props: Props) {
       ...b,
       current_latitude: b.current_latitude ?? b.latitude,
       current_longitude: b.current_longitude ?? b.longitude,
+      current_speed: (b as any).current_speed ?? b.speed,
+      occupancy_percentage: (b as any).occupancy_percentage ?? occPct(b),
     }));
 
     // Dynamic require to avoid bundling Leaflet on native
@@ -57,6 +74,8 @@ export function MapWrapper(props: Props) {
         routeCoords={props.routeCoords}
         stops={props.stops}
         showUserLocation={props.showUserLocation}
+        followBusId={props.followBusId}
+        selectedBusId={props.selectedBusId}
       />
     );
   }

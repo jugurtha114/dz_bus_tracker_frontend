@@ -12,32 +12,62 @@ interface Props {
 
 export function StopCard({ stop, onPress, distance }: Props) {
   const distLabel = distance != null
-    ? distance < 1000 ? `${Math.round(distance)}m` : `${(distance / 1000).toFixed(1)}km`
+    ? distance < 1000 ? `${Math.round(distance)} m` : `${(distance / 1000).toFixed(1)} km`
     : null;
+  const waitingCount = stop.waiting_count ?? 0;
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="min-h-[44px]">
-      <GlassCard className="p-4">
-        <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 items-center justify-center">
-            <MaterialCommunityIcons name="map-marker" size={18} color="#06B6D4" />
+    <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={{ minHeight: 44 }}>
+      <GlassCard style={{ padding: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          {/* Icon */}
+          <View style={{
+            width: 42, height: 42, borderRadius: 13,
+            backgroundColor: 'rgba(6,182,212,0.1)',
+            borderWidth: 1, borderColor: 'rgba(6,182,212,0.25)',
+            alignItems: 'center', justifyContent: 'center',
+          }}>
+            <MaterialCommunityIcons name="map-marker" size={20} color="#06B6D4" />
           </View>
-          <View className="flex-1 gap-1">
-            <Text className="text-text-primary font-semibold text-sm" numberOfLines={1}>{stop.name}</Text>
-            <View className="flex-row items-center gap-2">
-              <Text className="text-text-secondary text-xs">{stop.lines_count} ligne{stop.lines_count !== 1 ? 's' : ''}</Text>
+
+          {/* Info */}
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={{ color: '#F0F8FF', fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
+              {stop.name}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {stop.code && (
+                <Text style={{ color: '#334155', fontSize: 10, fontWeight: '600' }}>{stop.code}</Text>
+              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <MaterialCommunityIcons name="bus" size={10} color="#475569" />
+                <Text style={{ color: '#475569', fontSize: 11 }}>
+                  {stop.lines_count} ligne{stop.lines_count !== 1 ? 's' : ''}
+                </Text>
+              </View>
               {distLabel && (
-                <>
-                  <Text className="text-text-secondary text-xs">·</Text>
-                  <View className="flex-row items-center gap-1">
-                    <MaterialCommunityIcons name="walk" size={12} color="#94a3b8" />
-                    <Text className="text-text-secondary text-xs">{distLabel}</Text>
-                  </View>
-                </>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <MaterialCommunityIcons name="walk" size={10} color="#475569" />
+                  <Text style={{ color: '#475569', fontSize: 11 }}>{distLabel}</Text>
+                </View>
               )}
             </View>
           </View>
-          <MaterialCommunityIcons name="chevron-right" size={18} color="#64748b" />
+
+          {/* Waiting count badge */}
+          {waitingCount > 0 && (
+            <View style={{
+              backgroundColor: 'rgba(245,158,11,0.1)',
+              borderRadius: 8, borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)',
+              paddingHorizontal: 7, paddingVertical: 3,
+              flexDirection: 'row', alignItems: 'center', gap: 3,
+            }}>
+              <MaterialCommunityIcons name="account-group" size={10} color="#F59E0B" />
+              <Text style={{ color: '#F59E0B', fontSize: 10, fontWeight: '700' }}>{waitingCount}</Text>
+            </View>
+          )}
+
+          <MaterialCommunityIcons name="chevron-right" size={16} color="#334155" />
         </View>
       </GlassCard>
     </TouchableOpacity>

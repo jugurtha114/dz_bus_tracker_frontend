@@ -116,15 +116,35 @@ export default function DriverDashboardScreen() {
 
         {/* Active Trip */}
         {activeTrip ? (
-          <GlassCard variant="primary" className="p-4 gap-3">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-2">
-                <View className="w-2 h-2 rounded-full bg-primary" />
-                <Text className="text-primary font-semibold">Trajet en cours</Text>
+          <GlassCard variant="primary" style={{ padding: 16, gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#22C55E' }} />
+                <Text style={{ color: '#22C55E', fontWeight: '700', fontSize: 13 }}>TRAJET EN COURS</Text>
               </View>
               <StatusBadge status="active" />
             </View>
-            <PrimaryButton label="Gérer le trajet" onPress={() => router.push('/(driver)/tracking' as never)} />
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.7 }}>Bus</Text>
+                <Text style={{ color: '#F0F8FF', fontWeight: '800', fontSize: 15, letterSpacing: 1 }}>
+                  {activeTrip.bus_details?.license_plate ?? '–'}
+                </Text>
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.7 }}>Ligne</Text>
+                <Text style={{ color: '#F0F8FF', fontWeight: '800', fontSize: 15 }}>
+                  {activeTrip.line_details?.code ?? activeTrip.line_details?.name ?? '–'}
+                </Text>
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: '#64748b', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.7 }}>Passagers</Text>
+                <Text style={{ color: '#06B6D4', fontWeight: '800', fontSize: 15 }}>
+                  {activeTrip.passenger_count ?? 0}
+                </Text>
+              </View>
+            </View>
+            <PrimaryButton label="Gérer le trajet →" onPress={() => router.push('/(driver)/tracking' as never)} />
           </GlassCard>
         ) : (
           <PrimaryButton
@@ -139,12 +159,10 @@ export default function DriverDashboardScreen() {
         {driver && (
           <>
             <SectionHeader title="Performances" action={{ label: 'Détails', onPress: () => router.push('/(driver)/performance' as never) }} />
-            <View className="flex-row gap-3">
+            <View style={{ flexDirection: 'row', gap: 10 }}>
               <StatCard icon="bus-clock" label="Trajets" value={totalTrips} />
               <StatCard icon="star" label="Note" value={parseFloat(String(driver.rating ?? 0)).toFixed(1)} iconColor="#f59e0b" />
-            </View>
-            <View className="flex-row gap-3">
-              <StatCard icon="map-marker-distance" label="Distance (km)" value={Math.round(parseFloat(String(driver.total_distance ?? 0)))} />
+              <StatCard icon="map-marker-distance" label="km" value={Math.round(parseFloat(String(driver.total_distance ?? 0)))} />
             </View>
           </>
         )}

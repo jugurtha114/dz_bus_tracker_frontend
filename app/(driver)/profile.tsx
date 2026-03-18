@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, Modal, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
@@ -8,17 +8,51 @@ import { GlassCard } from '../../src/components/ui/GlassCard';
 import { Avatar } from '../../src/components/ui/Avatar';
 import { InfoRow } from '../../src/components/ui/InfoRow';
 import { DangerButton } from '../../src/components/ui/DangerButton';
+import { InputField } from '../../src/components/ui/InputField';
+import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { useAuthStore } from '../../src/stores/auth.store';
+import apiClient from '../../src/api/client';
+import { ENDPOINTS } from '../../src/api/endpoints';
 
 export default function DriverProfileScreen() {
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, logout, setUser } = useAuthStore();
+  const [showEdit, setShowEdit] = useState(false);
+  const [editForm, setEditForm] = useState({ first_name: '', last_name: '', phone: '' });
+  const [isSaving, setIsSaving] = useState(false);
+
   if (!user) return null;
-  const fullName = `${user.first_name} ${user.last_name}`;
+  const fullName = `${user.first_name} ${user.last_name}`.trim() || user.email;
+
+  const openEdit = () => {
+    setEditForm({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', phone: user.phone ?? '' });
+    setShowEdit(true);
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await apiClient.patch(ENDPOINTS.USERS.UPDATE_PROFILE, {
+        first_name: editForm.first_name.trim(),
+        last_name: editForm.last_name.trim(),
+        phone_number: editForm.phone.trim(),
+      });
+      setUser({ ...user, first_name: editForm.first_name.trim(), last_name: editForm.last_name.trim(), phone: editForm.phone.trim() });
+      setShowEdit(false);
+    } catch (err: any) {
+      Alert.alert('Erreur', err?.response?.data?.detail ?? 'Impossible de mettre à jour le profil.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <ScreenContainer scrollable>
-      <AppBar title="Mon profil" variant="glass" />
+      <AppBar
+        title="Mon profil"
+        variant="glass"
+        actions={[{ icon: 'pencil-outline', onPress: openEdit, accessibilityLabel: 'Modifier le profil' }]}
+      />
       <View className="px-4 pt-4 gap-4">
         <GlassCard variant="primary" className="p-5">
           <View className="flex-row items-center gap-4">
@@ -60,6 +94,29 @@ export default function DriverProfileScreen() {
 
         <DangerButton label="Se déconnecter" onPress={logout} icon="logout" />
       </View>
+
+      {/* Edit Profile Modal */}
+      <Modal visible={showEdit} transparent animationType="slide" onRequestClose={() => setShowEdit(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' }}>
+            <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)', gap: 16 }}>
+              <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', marginBottom: 4 }} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ color: '#F0F8FF', fontSize: 18, fontWeight: '700' }}>Modifier le profil</Text>
+                <TouchableOpacity onPress={() => setShowEdit(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <MaterialCommunityIcons name="close" size={22} color="#64748b" />
+                </TouchableOpacity>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <InputField label="Prénom" placeholder="Prénom" value={editForm.first_name} onChangeText={(v) => setEditForm((f) => ({ ...f, first_name: v }))} leftIcon="account-outline" containerClassName="flex-1" />
+                <InputField label="Nom" placeholder="Nom" value={editForm.last_name} onChangeText={(v) => setEditForm((f) => ({ ...f, last_name: v }))} containerClassName="flex-1" />
+              </View>
+              <InputField label="Téléphone" placeholder="0XX XXX XXXX" value={editForm.phone} onChangeText={(v) => setEditForm((f) => ({ ...f, phone: v }))} keyboardType="phone-pad" leftIcon="phone-outline" />
+              <PrimaryButton label="Enregistrer" onPress={handleSave} loading={isSaving} />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </ScreenContainer>
   );
 }

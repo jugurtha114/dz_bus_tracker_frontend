@@ -1,60 +1,192 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScreenContainer } from '../../../src/components/ui/ScreenContainer';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../../src/components/ui/AppBar';
 import { GlassCard } from '../../../src/components/ui/GlassCard';
 import { BusCard } from '../../../src/components/cards/BusCard';
 import { PrimaryButton } from '../../../src/components/ui/PrimaryButton';
-import { SectionHeader } from '../../../src/components/ui/SectionHeader';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { SkeletonLoader } from '../../../src/components/ui/SkeletonLoader';
 import { StopService } from '../../../src/services/stop.service';
+import { LineService } from '../../../src/services/line.service';
 import type { Stop } from '../../../src/types/stop.types';
 import type { Bus } from '../../../src/types/bus.types';
+import type { Line } from '../../../src/types/line.types';
+
+const C = {
+  bg: '#030D1A',
+  text: '#F0F8FF',
+  muted: '#64748b',
+  primary: '#06B6D4',
+  border: 'rgba(255,255,255,0.07)',
+  amber: '#F59E0B',
+};
 
 export default function StopDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [stop, setStop] = useState<Stop | null>(null);
   const [buses, setBuses] = useState<Bus[]>([]);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    StopService.getById(id).then(setStop).catch(() => {});
-    StopService.getBusesAtStop(id).then(setBuses).catch(() => {});
+    setIsLoading(true);
+    Promise.allSettled([
+      StopService.getById(id).then(setStop),
+      StopService.getBusesAtStop(id).then(setBuses),
+    ]).finally(() => setIsLoading(false));
   }, [id]);
 
-  if (!stop) return <ScreenContainer><AppBar title="Arrêt" showBack variant="glass" /></ScreenContainer>;
+  // Load lines for this stop
+  useEffect(() => {
+    if (!stop?.lines?.length) return;
+    Promise.allSettled(
+      stop.lines.slice(0, 5).map((lineId) => LineService.getById(lineId))
+    ).then((results) => {
+      setLines(results.filter((r) => r.status === 'fulfilled').map((r) => (r as any).value));
+    });
+  }, [stop?.lines]);
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+        <AppBar title="Arrêt" showBack variant="glass" />
+        <View style={{ padding: 16, gap: 12 }}>
+          <SkeletonLoader height={130} borderRadius={16} />
+          <SkeletonLoader height={80} borderRadius={14} />
+          <SkeletonLoader height={180} borderRadius={14} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!stop) return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+      <AppBar title="Arrêt" showBack variant="glass" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: C.muted }}>Arrêt introuvable</Text>
+      </View>
+    </SafeAreaView>
+  );
+
+  const waitingCount = stop.waiting_count ?? 0;
 
   return (
-    <ScreenContainer scrollable>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <AppBar title={stop.name} showBack variant="glass" />
-      <View className="px-4 pt-4 gap-4">
-        <GlassCard variant="primary" className="p-5">
-          <View className="flex-row items-center gap-3">
-            <View className="w-12 h-12 rounded-full bg-primary/15 border-2 border-primary/30 items-center justify-center">
-              <MaterialCommunityIcons name="map-marker" size={24} color="#06B6D4" />
+
+      {/* Content */}
+      <View style={{ flex: 1, padding: 16, gap: 14 }}>
+
+        {/* Hero card */}
+        <GlassCard style={{ padding: 18, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{
+              width: 56, height: 56, borderRadius: 16,
+              backgroundColor: 'rgba(6,182,212,0.12)',
+              borderWidth: 2, borderColor: 'rgba(6,182,212,0.3)',
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              <MaterialCommunityIcons name="map-marker" size={26} color={C.primary} />
             </View>
-            <View className="flex-1">
-              <Text className="text-text-primary font-black text-xl">{stop.name}</Text>
-              <Text className="text-text-secondary text-sm">{stop.code}</Text>
-              {stop.address && <Text className="text-text-muted text-xs mt-1">{stop.address}</Text>}
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ color: C.text, fontWeight: '900', fontSize: 18 }}>{stop.name}</Text>
+              {stop.code && (
+                <View style={{
+                  backgroundColor: 'rgba(6,182,212,0.1)', borderRadius: 6,
+                  borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)',
+                  paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start',
+                }}>
+                  <Text style={{ color: C.primary, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 }}>{stop.code}</Text>
+                </View>
+              )}
+              {stop.address && (
+                <Text style={{ color: C.muted, fontSize: 12 }} numberOfLines={1}>{stop.address}</Text>
+              )}
             </View>
           </View>
+
+          {/* Waiting count row */}
+          {waitingCount > 0 && (
+            <View style={{
+              flexDirection: 'row', alignItems: 'center', gap: 10,
+              backgroundColor: 'rgba(245,158,11,0.08)',
+              borderRadius: 10, borderWidth: 1, borderColor: 'rgba(245,158,11,0.2)',
+              padding: 10,
+            }}>
+              <MaterialCommunityIcons name="account-group" size={18} color={C.amber} />
+              <Text style={{ color: C.amber, fontWeight: '700', fontSize: 13, flex: 1 }}>
+                {waitingCount} personne{waitingCount > 1 ? 's' : ''} en attente
+              </Text>
+              <Text style={{ color: C.muted, fontSize: 10 }}>Signalé récemment</Text>
+            </View>
+          )}
         </GlassCard>
 
-        {buses.length > 0 && (
-          <View className="gap-3">
-            <SectionHeader title={`${buses.length} bus à cet arrêt`} />
-            {buses.map((b) => <BusCard key={b.id} bus={b} onPress={() => router.push(`/(passenger)/bus/${b.id}` as never)} />)}
+        {/* Lines serving this stop */}
+        {lines.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              Lignes desservant cet arrêt
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {lines.map((line) => (
+                <TouchableOpacity
+                  key={line.id}
+                  onPress={() => router.push(`/(passenger)/line/${line.id}` as never)}
+                  style={{
+                    backgroundColor: `${line.color || C.primary}15`,
+                    borderRadius: 10, borderWidth: 1.5,
+                    borderColor: line.color || C.primary,
+                    paddingHorizontal: 12, paddingVertical: 6,
+                    flexDirection: 'row', alignItems: 'center', gap: 6,
+                  }}
+                  accessibilityLabel={`Ligne ${line.code}`}
+                >
+                  <Text style={{ color: line.color || C.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.3 }}>
+                    L{line.code}
+                  </Text>
+                  <MaterialCommunityIcons name="chevron-right" size={12} color={line.color || C.primary} />
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
         )}
 
+        {/* Buses at this stop */}
+        {buses.length > 0 && (
+          <View style={{ gap: 8, flex: 1 }}>
+            <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              {buses.length} bus à cet arrêt
+            </Text>
+            {buses.map((b) => (
+              <BusCard
+                key={b.id}
+                bus={b}
+                onPress={() => router.push(`/(passenger)/bus/${b.id}` as never)}
+              />
+            ))}
+          </View>
+        )}
+
+        {buses.length === 0 && !isLoading && (
+          <GlassCard style={{ padding: 20, alignItems: 'center', gap: 8 }}>
+            <MaterialCommunityIcons name="bus-clock" size={28} color="#334155" />
+            <Text style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>
+              Aucun bus présent à cet arrêt pour le moment
+            </Text>
+          </GlassCard>
+        )}
+
+        {/* Report button */}
         <PrimaryButton
           label="Signaler l'attente"
-          onPress={() => router.push({ pathname: '/(passenger)/waiting-report', params: { stopId: id } } as never)}
+          onPress={() => router.push({ pathname: '/(passenger)/waiting-report', params: { stopId: id, stopName: stop.name } } as never)}
           icon="account-group"
         />
       </View>
-    </ScreenContainer>
+    </SafeAreaView>
   );
 }

@@ -1,12 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, FlatList, Dimensions } from 'react-native';
+import { View, Text, Dimensions, Animated, PanResponder } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { SecondaryButton } from '../../src/components/ui/SecondaryButton';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const slides = [
   {
@@ -38,86 +38,122 @@ const slides = [
   },
 ];
 
-const SLIDE_HEIGHT = height - 220;
-
 export default function OnboardingScreen() {
   const router = useRouter();
   const [current, setCurrent] = useState(0);
-  const flatListRef = useRef<FlatList>(null);
+
+  // Translate X for slide content
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+
+  const goToSlide = (next: number) => {
+    const direction = next > current ? 1 : -1;
+    // Fade out + slide out current, then fade in + slide in next
+    Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: 0, duration: 180, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: -direction * width * 0.25, duration: 180, useNativeDriver: true }),
+    ]).start(() => {
+      setCurrent(next);
+      slideAnim.setValue(direction * width * 0.25);
+      Animated.parallel([
+        Animated.timing(fadeAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(slideAnim, { toValue: 0, duration: 220, useNativeDriver: true }),
+      ]).start();
+    });
+  };
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > Math.abs(g.dy) && Math.abs(g.dx) > 12,
+      onPanResponderRelease: (_, g) => {
+        if (g.dx < -40 && current < slides.length - 1) goToSlide(current + 1);
+        else if (g.dx > 40 && current > 0) goToSlide(current - 1);
+      },
+    })
+  ).current;
 
   const next = () => {
-    if (current < slides.length - 1) {
-      flatListRef.current?.scrollToIndex({ index: current + 1 });
-      setCurrent((c) => c + 1);
-    } else {
-      router.replace('/(auth)/login');
-    }
+    if (current < slides.length - 1) goToSlide(current + 1);
+    else router.replace('/(auth)/login');
   };
 
   const slide = slides[current];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#030D1A' }}>
-      {/* Slide area — rendered directly, no FlatList scroll needed */}
-      <View style={{ width, height: SLIDE_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
-        {/* Hero illustration */}
-        <View style={{
-          width: width - 80,
-          height: width - 80,
-          maxWidth: 300,
-          maxHeight: 300,
-          borderRadius: 48,
-          backgroundColor: slide.bg,
-          borderWidth: 1.5,
-          borderColor: slide.border,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 48,
-          shadowColor: slide.color,
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.2,
-          shadowRadius: 24,
-        }}>
-          {/* Decorative rings */}
+      {/* Slide content */}
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }} {...panResponder.panHandlers}>
+        <Animated.View style={{ alignItems: 'center', gap: 0, opacity: fadeAnim, transform: [{ translateX: slideAnim }] }}>
+          {/* Hero illustration */}
           <View style={{
-            position: 'absolute',
-            width: '80%', height: '80%',
-            borderRadius: 40,
-            borderWidth: 1,
+            width: Math.min(width - 80, 280),
+            height: Math.min(width - 80, 280),
+            borderRadius: 48,
+            backgroundColor: slide.bg,
+            borderWidth: 1.5,
             borderColor: slide.border,
-            opacity: 0.5,
-          }} />
-          <MaterialCommunityIcons name={slide.icon as never} size={96} color={slide.color} />
-        </View>
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 48,
+            shadowColor: slide.color,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.25,
+            shadowRadius: 28,
+          }}>
+            {/* Decorative inner ring */}
+            <View style={{
+              position: 'absolute',
+              width: '75%', height: '75%',
+              borderRadius: 36,
+              borderWidth: 1,
+              borderColor: slide.border,
+              opacity: 0.6,
+            }} />
+            {/* Outer ring */}
+            <View style={{
+              position: 'absolute',
+              width: '90%', height: '90%',
+              borderRadius: 44,
+              borderWidth: 1,
+              borderColor: slide.border,
+              opacity: 0.3,
+            }} />
+            <MaterialCommunityIcons name={slide.icon as never} size={96} color={slide.color} />
+          </View>
 
-        {/* Text content */}
-        <View style={{ alignItems: 'center', gap: 12 }}>
-          <Text style={{ color: '#ffffff', fontSize: 26, fontWeight: '900', textAlign: 'center', letterSpacing: -0.5 }}>
-            {slide.title}
-          </Text>
-          <Text style={{ color: '#64748b', fontSize: 15, textAlign: 'center', lineHeight: 24, maxWidth: 280 }}>
-            {slide.description}
-          </Text>
-        </View>
+          {/* Text */}
+          <View style={{ alignItems: 'center', gap: 14 }}>
+            <Text style={{ color: '#ffffff', fontSize: 28, fontWeight: '900', textAlign: 'center', letterSpacing: -0.5 }}>
+              {slide.title}
+            </Text>
+            <Text style={{ color: '#64748b', fontSize: 15, textAlign: 'center', lineHeight: 24, maxWidth: 300 }}>
+              {slide.description}
+            </Text>
+          </View>
+        </Animated.View>
       </View>
 
       {/* Dots */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, paddingBottom: 16 }}>
-        {slides.map((_, i) => (
-          <View
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, paddingBottom: 20 }}>
+        {slides.map((s, i) => (
+          <Animated.View
             key={i}
             style={{
-              width: i === current ? 28 : 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: i === current ? slides[i].color : 'rgba(255,255,255,0.15)',
+              backgroundColor: i === current ? s.color : 'rgba(255,255,255,0.15)',
+              width: i === current ? 28 : 8,
             }}
           />
         ))}
       </View>
 
+      {/* Buttons */}
       <View style={{ paddingHorizontal: 24, paddingBottom: 32, gap: 12 }}>
-        <PrimaryButton label={current === slides.length - 1 ? 'Commencer' : 'Suivant'} onPress={next} />
+        <PrimaryButton
+          label={current === slides.length - 1 ? 'Commencer' : 'Suivant'}
+          onPress={next}
+        />
         {current < slides.length - 1 && (
           <SecondaryButton label="Passer" onPress={() => router.replace('/(auth)/login')} />
         )}
