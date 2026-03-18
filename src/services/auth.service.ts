@@ -35,7 +35,15 @@ export const AuthService = {
   },
 
   async register(payload: RegisterPayload): Promise<AuthResponse> {
-    const { data } = await apiClient.post(ENDPOINTS.AUTH.REGISTER, payload);
+    // Backend UserCreateSerializer expects phone_number and confirm_password
+    const { data } = await apiClient.post(ENDPOINTS.AUTH.REGISTER, {
+      email: payload.email,
+      password: payload.password,
+      confirm_password: payload.password,
+      first_name: payload.first_name,
+      last_name: payload.last_name,
+      phone_number: payload.phone,
+    });
     return {
       tokens: { access: data.access, refresh: data.refresh },
       user: mapUser(data.user),
@@ -43,7 +51,30 @@ export const AuthService = {
   },
 
   async driverRegister(payload: DriverRegisterPayload): Promise<AuthResponse> {
-    const { data } = await apiClient.post(ENDPOINTS.AUTH.DRIVER_REGISTER, payload);
+    // Backend DriverRegistrationSerializer expects multipart/form-data with image uploads
+    const formData = new FormData();
+    formData.append('email', payload.email);
+    formData.append('password', payload.password);
+    formData.append('confirm_password', payload.password);
+    formData.append('first_name', payload.first_name);
+    formData.append('last_name', payload.last_name);
+    formData.append('phone_number', payload.phone);
+    formData.append('driver_license_number', payload.license_number);
+    formData.append('id_card_number', payload.id_card_number);
+    formData.append('years_of_experience', String(payload.years_of_experience));
+
+    if (payload.id_card_photo_uri) {
+      const filename = payload.id_card_photo_uri.split('/').pop() ?? 'id_card.jpg';
+      formData.append('id_card_photo', { uri: payload.id_card_photo_uri, name: filename, type: 'image/jpeg' } as unknown as Blob);
+    }
+    if (payload.driver_license_photo_uri) {
+      const filename = payload.driver_license_photo_uri.split('/').pop() ?? 'license.jpg';
+      formData.append('driver_license_photo', { uri: payload.driver_license_photo_uri, name: filename, type: 'image/jpeg' } as unknown as Blob);
+    }
+
+    const { data } = await apiClient.post(ENDPOINTS.AUTH.DRIVER_REGISTER, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return {
       tokens: { access: data.access, refresh: data.refresh },
       user: mapUser(data.user),

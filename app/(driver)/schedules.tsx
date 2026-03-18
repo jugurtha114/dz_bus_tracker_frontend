@@ -19,8 +19,9 @@ interface Schedule {
   id: string;
   line: string;
   day_of_week: number;
-  departure_time: string;
-  arrival_time: string;
+  start_time: string;
+  end_time: string;
+  frequency_minutes?: number;
   is_active: boolean;
 }
 
@@ -59,7 +60,7 @@ export default function DriverSchedulesScreen() {
 
         // Sort schedules within each day by departure_time
         Object.values(byDay).forEach((arr) =>
-          arr.sort((a, b) => (a.departure_time ?? '').localeCompare(b.departure_time ?? ''))
+          arr.sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''))
         );
 
         // Reorder days: today first, then upcoming, then past
@@ -170,11 +171,11 @@ export default function DriverSchedulesScreen() {
                 {/* Time block */}
                 <View style={{ alignItems: 'center', minWidth: 52 }}>
                   <Text style={{ color: '#F0F8FF', fontWeight: '700', fontSize: 15 }}>
-                    {(s.departure_time ?? '').slice(0, 5)}
+                    {(s.start_time ?? '').slice(0, 5)}
                   </Text>
                   <View style={{ width: 1, height: 12, backgroundColor: 'rgba(6,182,212,0.3)', marginVertical: 2 }} />
                   <Text style={{ color: '#64748b', fontSize: 12 }}>
-                    {(s.arrival_time ?? '').slice(0, 5)}
+                    {(s.end_time ?? '').slice(0, 5)}
                   </Text>
                 </View>
 
@@ -192,7 +193,7 @@ export default function DriverSchedulesScreen() {
                     </View>
                   ) : null}
                   <Text style={{ color: '#475569', fontSize: 11 }}>
-                    {getDuration(s.departure_time, s.arrival_time)}
+                    {getDuration(s.start_time, s.end_time)}
                   </Text>
                 </View>
 

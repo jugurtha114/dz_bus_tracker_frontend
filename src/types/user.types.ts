@@ -34,7 +34,9 @@ export interface RegisterPayload {
 }
 
 export interface DriverRegisterPayload extends RegisterPayload {
-  license_number: string;
-  license_expiry: string;
+  license_number: string;              // maps to driver_license_number
   id_card_number: string;
+  id_card_photo_uri?: string;          // local URI → multipart id_card_photo
+  driver_license_photo_uri?: string;   // local URI → multipart driver_license_photo
+  years_of_experience: number;
 }
