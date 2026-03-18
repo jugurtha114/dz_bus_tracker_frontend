@@ -87,20 +87,61 @@ export function MapWrapper(props: Props) {
   const { PROVIDER_GOOGLE } = require('react-native-maps') as { PROVIDER_GOOGLE: string };
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { BusMarker } = require('./BusMarker') as typeof import('./BusMarker');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { RoutePolyline } = require('./RoutePolyline') as typeof import('./RoutePolyline');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { StopMarker } = require('./StopMarker') as typeof import('./StopMarker');
+  const mapRef = React.useRef<any>(null);
+
+  // Follow selected bus — animate camera when followBusId changes
+  React.useEffect(() => {
+    if (!props.followBusId || !mapRef.current) return;
+    const bus = props.buses.find((b) => b.id === props.followBusId);
+    if (bus?.latitude != null && bus?.longitude != null) {
+      mapRef.current.animateToRegion({
+        latitude: bus.latitude as number,
+        longitude: bus.longitude as number,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }, 600);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.followBusId]);
+
+  const routeCoordinates = props.routeCoords?.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
 
   return (
     <MapView
+      ref={mapRef}
       provider={PROVIDER_GOOGLE}
       style={props.style ?? { flex: 1 }}
+      showsUserLocation={props.showUserLocation === true}
+      followsUserLocation={false}
       initialRegion={{
-        latitude: 36.7538,
-        longitude: 3.0588,
+        latitude: props.userLocation?.latitude ?? 36.7538,
+        longitude: props.userLocation?.longitude ?? 3.0588,
         latitudeDelta: 0.1,
         longitudeDelta: 0.1,
       }}
     >
+      {/* Route polyline */}
+      {routeCoordinates && routeCoordinates.length >= 2 && (
+        <RoutePolyline coordinates={routeCoordinates} color="#06B6D4" width={4} />
+      )}
+
+      {/* Stop markers */}
+      {props.stops?.map((stop) => (
+        <StopMarker key={stop.id} stop={stop as any} />
+      ))}
+
+      {/* Bus markers */}
       {props.buses.map((bus) => (
-        <BusMarker key={bus.id} bus={bus as any} onPress={() => props.onBusPress(bus.id)} />
+        <BusMarker
+          key={bus.id}
+          bus={bus as any}
+          onPress={() => props.onBusPress(bus.id)}
+          selected={bus.id === props.selectedBusId}
+        />
       ))}
     </MapView>
   );
