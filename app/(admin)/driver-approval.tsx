@@ -181,7 +181,7 @@ export default function DriverApprovalScreen() {
                 <MaterialCommunityIcons name="account-tie" size={24} color={C.danger} />
                 <View>
                   <Text style={{ color: C.text, fontWeight: '700' }}>{getDriverName(rejectTarget)}</Text>
-                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {rejectTarget.license_number}</Text>
+                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(rejectTarget as any).driver_license_number || rejectTarget.license_number || '–'}</Text>
                 </View>
               </View>
             )}

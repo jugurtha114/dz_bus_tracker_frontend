@@ -20,7 +20,7 @@ export const DriverService = {
   },
 
   async getPending(): Promise<PaginatedResponse<Driver>> {
-    const { data } = await apiClient.get(ENDPOINTS.DRIVERS.PENDING);
+    const { data } = await apiClient.get(ENDPOINTS.DRIVERS.PENDING, { params: { expand_user: true } });
     return data;
   },
 

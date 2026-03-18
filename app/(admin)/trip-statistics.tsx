@@ -67,7 +67,7 @@ export default function TripStatisticsScreen() {
         apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=false&page_size=1`),
         apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=true&page_size=1`),
         apiClient.get(`${ENDPOINTS.ANALYTICS.DASHBOARD}?date_from=${today}&date_to=${today}`),
-        apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=10&ordering=-start_time`),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 10, ordering: '-start_time', expand_bus: true, expand_line: true, expand_driver: true } }),
       ]);
 
       const activeCount = activeRes.status === 'fulfilled' ? (activeRes.value.data?.count ?? 0) : 0;
@@ -88,12 +88,12 @@ export default function TripStatisticsScreen() {
         const raw: any[] = recentRes.value.data?.results ?? recentRes.value.data ?? [];
         setRecentTrips(raw.map((t: any) => ({
           id: t.id,
-          bus_plate: t.bus_plate ?? t.bus?.license_plate ?? '-',
-          driver_name: t.driver_name ?? (t.driver_details ? `${t.driver_details.first_name ?? ''} ${t.driver_details.last_name ?? ''}`.trim() : '-'),
-          line_code: t.line_code ?? t.line?.code ?? '-',
-          start_time: t.start_time,
+          bus_plate: t.bus_plate ?? t.bus_details?.license_plate ?? (typeof t.bus === 'object' ? t.bus?.license_plate : null) ?? '-',
+          driver_name: t.driver_name ?? t.driver_details?.full_name ?? (t.driver_details ? `${t.driver_details.first_name ?? ''} ${t.driver_details.last_name ?? ''}`.trim() || null : null) ?? '-',
+          line_code: t.line_code ?? t.line_details?.code ?? (typeof t.line === 'object' ? t.line?.code : null) ?? '-',
+          start_time: t.start_time ?? t.started_at,
           is_completed: t.is_completed,
-          passenger_count: t.passenger_count ?? 0,
+          passenger_count: t.passenger_count ?? t.max_passengers ?? 0,
         })));
       }
     } catch {
