@@ -66,6 +66,19 @@ export default function PassengerHomeScreen() {
     })
   ).current;
 
+  // ── Direction detection helper ──────────────────────────────────────────
+  const getBusApproaching = useCallback((bus: any): boolean | null => {
+    if (!userLocation || bus.latitude == null || bus.longitude == null || bus.heading == null) return null;
+    const dLon = (userLocation.longitude - bus.longitude) * Math.PI / 180;
+    const lat1 = bus.latitude * Math.PI / 180;
+    const lat2 = userLocation.latitude * Math.PI / 180;
+    const x = Math.sin(dLon) * Math.cos(lat2);
+    const y = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    const bearingToUser = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+    const diff = Math.abs(bus.heading - bearingToUser);
+    return (diff > 180 ? 360 - diff : diff) < 90;
+  }, [userLocation]);
+
   // ── Bus press ───────────────────────────────────────────────────────────
   const handleBusPress = useCallback(
     (id: string) => router.push(`/(passenger)/bus/${id}` as never),
@@ -247,7 +260,7 @@ export default function PassengerHomeScreen() {
         >
           {activeBuses.map((bus) => (
             <View key={bus.id} style={{ width: 210 }}>
-              <BusCard bus={bus} onPress={() => handleBusPress(bus.id)} />
+              <BusCard bus={bus} onPress={() => handleBusPress(bus.id)} approaching={getBusApproaching(bus)} />
             </View>
           ))}
           {activeBuses.length === 0 && (

@@ -11,6 +11,7 @@ interface Props {
   onPress?: () => void;
   eta?: number; // minutes
   lineCode?: string;
+  approaching?: boolean | null; // null = unknown, true = approaching, false = moving away
 }
 
 function LiveDot() {
@@ -50,7 +51,7 @@ function LiveDot() {
   );
 }
 
-export function BusCard({ bus, onPress, eta, lineCode }: Props) {
+export function BusCard({ bus, onPress, eta, lineCode, approaching }: Props) {
   const occupancyRatio = bus.capacity > 0 ? (bus.passenger_count ?? 0) / bus.capacity : 0;
   const isActive = bus.status === 'active';
   const speed = bus.speed;
@@ -127,8 +128,28 @@ export function BusCard({ bus, onPress, eta, lineCode }: Props) {
               </View>
             </View>
 
+            {/* Direction indicator */}
+            {approaching != null && (
+              <View style={{
+                alignItems: 'center', justifyContent: 'center',
+                gap: 1,
+              }}>
+                <MaterialCommunityIcons
+                  name={approaching ? 'arrow-down-circle' : 'arrow-up-circle-outline'}
+                  size={18}
+                  color={approaching ? '#22C55E' : '#F59E0B'}
+                />
+                <Text style={{
+                  color: approaching ? '#22C55E' : '#F59E0B',
+                  fontSize: 7, fontWeight: '700', letterSpacing: 0.2,
+                }}>
+                  {approaching ? 'APPROCHE' : 'S\'ÉLOIGNE'}
+                </Text>
+              </View>
+            )}
+
             {/* Speed badge (right side) */}
-            {speed != null && speed > 2 && (
+            {speed != null && speed > 2 && approaching == null && (
               <View style={{
                 backgroundColor: 'rgba(6,182,212,0.08)', borderRadius: 8,
                 borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)',
