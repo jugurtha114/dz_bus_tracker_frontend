@@ -19,7 +19,7 @@ export function StopMarker({ stop, onPress }: Props) {
         <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#06B6D4', borderWidth: 2, borderColor: '#fff' }} />
       </View>
       <Callout tooltip>
-        <View style={{ backgroundColor: '#0A161E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(33,196,93,0.2)', minWidth: 100 }}>
+        <View style={{ backgroundColor: '#060F1E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(6,182,212,0.25)', minWidth: 100 }}>
           <Text style={{ color: '#f1f5f3', fontWeight: '600', fontSize: 12 }} numberOfLines={2}>{stop.name}</Text>
         </View>
       </Callout>

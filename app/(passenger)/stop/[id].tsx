@@ -53,15 +53,22 @@ export default function StopDetailScreen() {
     ]).finally(() => setIsLoading(false));
   }, [id]);
 
-  // Load lines for this stop
+  // Load lines for this stop — use list endpoint to avoid N×2 API calls from getById
   useEffect(() => {
     if (!stop?.lines?.length) return;
-    Promise.allSettled(
-      stop.lines.slice(0, 5).map((lineId) => LineService.getById(lineId))
-    ).then((results) => {
-      setLines(results.filter((r) => r.status === 'fulfilled').map((r) => (r as any).value));
-    });
-  }, [stop?.lines]);
+    LineService.list({ stop: id, page_size: 10 })
+      .then((res) => setLines(res.results ?? []))
+      .catch(() => {
+        // Fallback: individual detail calls (no extra stops fetch)
+        Promise.allSettled(
+          stop.lines.slice(0, 5).map((lineId) =>
+            apiClient.get(ENDPOINTS.LINES.DETAIL(lineId)).then((r) => r.data)
+          )
+        ).then((results) => {
+          setLines(results.filter((r) => r.status === 'fulfilled').map((r) => (r as any).value));
+        });
+      });
+  }, [id, stop?.lines]);
 
   if (isLoading) {
     return (

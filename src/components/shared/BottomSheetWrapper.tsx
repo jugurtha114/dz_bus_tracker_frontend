@@ -34,7 +34,7 @@ export const BottomSheetWrapper = forwardRef<BottomSheet, Props>(
         snapPoints={snapPoints}
         backdropComponent={renderBackdrop}
         handleComponent={handleComponent}
-        backgroundStyle={{ backgroundColor: '#0A161E', borderTopWidth: 1, borderTopColor: 'rgba(33,196,93,0.15)' }}
+        backgroundStyle={{ backgroundColor: '#060F1E', borderTopWidth: 1, borderTopColor: 'rgba(6,182,212,0.18)' }}
         handleIndicatorStyle={{ backgroundColor: 'rgba(255,255,255,0.3)' }}
         {...props}
       >

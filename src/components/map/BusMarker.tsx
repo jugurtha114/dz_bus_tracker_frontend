@@ -42,7 +42,7 @@ export function BusMarker({ bus, onPress, selected = false }: Props) {
         <MaterialCommunityIcons name="bus" size={selected ? 24 : 20} color={color} />
       </View>
       <Callout tooltip>
-        <View style={{ backgroundColor: '#0A161E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(33,196,93,0.2)', minWidth: 120 }}>
+        <View style={{ backgroundColor: '#060F1E', borderRadius: 8, padding: 10, borderWidth: 1, borderColor: 'rgba(6,182,212,0.25)', minWidth: 120 }}>
           <Text style={{ color: '#f1f5f3', fontWeight: '700', fontSize: 13 }}>{bus.license_plate}</Text>
           <Text style={{ color: '#94a3b8', fontSize: 11, marginTop: 2 }}>{bus.passenger_count ?? 0}/{bus.capacity} passagers</Text>
         </View>

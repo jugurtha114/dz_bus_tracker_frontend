@@ -5,7 +5,6 @@ import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { NotificationCard } from '../../src/components/cards/NotificationCard';
 import { PaginatedList } from '../../src/components/shared/PaginatedList';
-import { SecondaryButton } from '../../src/components/ui/SecondaryButton';
 import { useNotificationsStore } from '../../src/stores/notifications.store';
 import { NotificationService } from '../../src/services/notification.service';
 import { usePagination } from '../../src/hooks/usePagination';
