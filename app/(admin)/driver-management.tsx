@@ -52,7 +52,7 @@ export default function DriverManagementScreen() {
 
   const fetchDrivers = useCallback(async (pageNum = 1, replace = true) => {
     try {
-      const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
+      const params: Record<string, unknown> = { page: pageNum, page_size: 20, expand_user: true };
       if (search.trim()) params.search = search.trim();
       if (activeTab === 'En attente') params.status = 'pending_approval';
       else if (activeTab === 'Approuvés') params.status = 'approved';
@@ -142,7 +142,7 @@ export default function DriverManagementScreen() {
     const isActing = actionLoadingId === item.id;
     const isPending = item.status === 'pending_approval';
     const isApproved = item.status === 'approved';
-    const name = `${item.user_details?.first_name ?? ''} ${item.user_details?.last_name ?? ''}`.trim() || 'Chauffeur';
+    const name = (item as any).full_name || `${item.user_details?.first_name ?? ''} ${item.user_details?.last_name ?? ''}`.trim() || 'Chauffeur';
     const stars = Math.round(typeof item.rating === 'string' ? parseFloat(item.rating) : (item.rating ?? 0));
 
     return (
@@ -153,7 +153,7 @@ export default function DriverManagementScreen() {
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: C.text, fontWeight: '700', fontSize: 15 }}>{name}</Text>
-            <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {item.license_number}</Text>
+            <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(item as any).driver_license_number || item.license_number || '–'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 }}>
               {[1, 2, 3, 4, 5].map((s) => (
                 <MaterialCommunityIcons key={s} name={s <= stars ? 'star' : 'star-outline'} size={12} color={s <= stars ? C.warn : C.muted} />
@@ -213,7 +213,7 @@ export default function DriverManagementScreen() {
             style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
             onPress={() => Alert.alert(
               name,
-              `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone ?? '-'}\nPermis: ${item.license_number}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`
+              `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone ?? (item as any).phone_number ?? '-'}\nPermis: ${(item as any).driver_license_number || item.license_number || '–'}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`
             )}
           >
             <MaterialCommunityIcons name="eye-outline" size={18} color={C.primary} />
@@ -301,9 +301,9 @@ export default function DriverManagementScreen() {
                 <MaterialCommunityIcons name="account-tie" size={28} color={C.primary} />
                 <View>
                   <Text style={{ color: C.text, fontWeight: '700' }}>
-                    {`${reasonTargetDriver.user_details?.first_name ?? ''} ${reasonTargetDriver.user_details?.last_name ?? ''}`.trim() || 'Chauffeur'}
+                    {(reasonTargetDriver as any).full_name || `${reasonTargetDriver.user_details?.first_name ?? ''} ${reasonTargetDriver.user_details?.last_name ?? ''}`.trim() || 'Chauffeur'}
                   </Text>
-                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {reasonTargetDriver.license_number}</Text>
+                  <Text style={{ color: C.muted, fontSize: 12 }}>Permis: {(reasonTargetDriver as any).driver_license_number || reasonTargetDriver.license_number || '–'}</Text>
                 </View>
               </View>
             )}
