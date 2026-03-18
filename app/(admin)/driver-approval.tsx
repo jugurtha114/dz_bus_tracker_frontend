@@ -32,7 +32,7 @@ export default function DriverApprovalScreen() {
   const [isRejecting, setIsRejecting] = useState(false);
 
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Driver>(
-    () => DriverService.getPending()
+    (page, pageSize) => DriverService.getPending(page, pageSize)
   );
   useEffect(() => { initialLoad(); }, []);
 

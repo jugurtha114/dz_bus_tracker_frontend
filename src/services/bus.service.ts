@@ -63,8 +63,10 @@ export const BusService = {
     }
   },
 
-  async getPending(): Promise<PaginatedResponse<Bus>> {
-    const { data } = await apiClient.get(ENDPOINTS.BUSES.PENDING);
+  async getPending(page = 1, pageSize = 20): Promise<PaginatedResponse<Bus>> {
+    const { data } = await apiClient.get(ENDPOINTS.BUSES.LIST, {
+      params: { is_approved: false, page, page_size: pageSize },
+    });
     return data;
   },
 

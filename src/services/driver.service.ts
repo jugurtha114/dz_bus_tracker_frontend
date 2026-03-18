@@ -19,8 +19,10 @@ export const DriverService = {
     return data;
   },
 
-  async getPending(): Promise<PaginatedResponse<Driver>> {
-    const { data } = await apiClient.get(ENDPOINTS.DRIVERS.PENDING, { params: { expand_user: true } });
+  async getPending(page = 1, pageSize = 20): Promise<PaginatedResponse<Driver>> {
+    const { data } = await apiClient.get(ENDPOINTS.DRIVERS.LIST, {
+      params: { status: 'pending_approval', expand_user: true, page, page_size: pageSize },
+    });
     return data;
   },
 

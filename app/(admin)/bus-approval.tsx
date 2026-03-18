@@ -32,7 +32,7 @@ export default function BusApprovalScreen() {
   const [isRejecting, setIsRejecting] = useState(false);
 
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Bus>(
-    () => BusService.getPending()
+    (page, pageSize) => BusService.getPending(page, pageSize)
   );
   useEffect(() => { initialLoad(); }, []);
 
