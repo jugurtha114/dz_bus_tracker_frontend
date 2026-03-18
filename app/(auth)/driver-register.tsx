@@ -9,17 +9,22 @@ import { StepIndicator } from '../../src/components/ui/StepIndicator';
 import { useAuthStore } from '../../src/stores/auth.store';
 
 export default function DriverRegisterScreen() {
-  const { isLoading, error, clearError } = useAuthStore();
+  const { error: storeError, clearError } = useAuthStore();
   const [step, setStep] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
   const [form, setForm] = useState({
     email: '', password: '', first_name: '', last_name: '', phone: '',
     license_number: '', license_expiry: '', id_card_number: '',
   });
 
   const set = (key: string) => (val: string) => setForm((f) => ({ ...f, [key]: val }));
+  const error = localError ?? storeError;
 
   const handleSubmit = async () => {
     clearError();
+    setLocalError(null);
+    setIsLoading(true);
     try {
       const { AuthService } = await import('../../src/services/auth.service');
       const { tokens, user } = await AuthService.driverRegister(form);
@@ -30,7 +35,13 @@ export default function DriverRegisterScreen() {
         Storage.setJSON(StorageKeys.USER, user),
       ]);
       useAuthStore.setState({ tokens, user });
-    } catch {}
+    } catch (err: any) {
+      const data = err?.response?.data;
+      const msg = data?.detail ?? data?.email?.[0] ?? data?.license_number?.[0] ?? data?.non_field_errors?.[0] ?? err?.message ?? "Impossible de créer le compte.";
+      setLocalError(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
