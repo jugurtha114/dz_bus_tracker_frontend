@@ -10,6 +10,7 @@ interface Action {
   icon: string;
   onPress: () => void;
   badge?: number;
+  color?: string;
   accessibilityLabel: string;
 }
 
@@ -87,7 +88,7 @@ export function AppBar({ title, subtitle, variant = 'glass', showBack = false, o
               accessibilityLabel={action.accessibilityLabel}
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name={action.icon as never} size={20} color="#F0F8FF" />
+              <MaterialCommunityIcons name={action.icon as never} size={20} color={action.color ?? '#F0F8FF'} />
               {action.badge != null && action.badge > 0 && (
                 <View style={{ position: 'absolute', top: 4, right: 4, backgroundColor: '#EF4444', borderRadius: 6, minWidth: 14, height: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 }}>
                   <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>{action.badge > 99 ? '99+' : action.badge}</Text>

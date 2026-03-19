@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { PrimaryButton } from '../../../src/components/ui/PrimaryButton';
 import { SkeletonLoader } from '../../../src/components/ui/SkeletonLoader';
 import { StopService } from '../../../src/services/stop.service';
 import { LineService } from '../../../src/services/line.service';
+import { FavoriteStops } from '../../../src/utils/storage';
 import apiClient from '../../../src/api/client';
 import { ENDPOINTS } from '../../../src/api/endpoints';
 import type { Stop } from '../../../src/types/stop.types';
@@ -40,6 +41,7 @@ export default function StopDetailScreen() {
   const [lines, setLines] = useState<Line[]>([]);
   const [waitingReports, setWaitingReports] = useState<WaitingReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isFav, setIsFav] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
@@ -52,6 +54,17 @@ export default function StopDetailScreen() {
         .catch(() => {}),
     ]).finally(() => setIsLoading(false));
   }, [id]);
+
+  // Load favorite state
+  useEffect(() => {
+    FavoriteStops.isFavorite(id).then(setIsFav).catch(() => {});
+  }, [id]);
+
+  const handleToggleFav = useCallback(async () => {
+    if (!stop) return;
+    const added = await FavoriteStops.toggle({ id, name: stop.name, code: stop.code, address: stop.address });
+    setIsFav(added);
+  }, [id, stop]);
 
   // Load lines for this stop — use list endpoint to avoid N×2 API calls from getById
   useEffect(() => {
@@ -96,7 +109,17 @@ export default function StopDetailScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <AppBar title={stop.name} showBack variant="glass" />
+      <AppBar
+        title={stop.name}
+        showBack
+        variant="glass"
+        actions={[{
+          icon: isFav ? 'heart' : 'heart-outline',
+          color: isFav ? '#F59E0B' : undefined,
+          onPress: handleToggleFav,
+          accessibilityLabel: isFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
+        }]}
+      />
 
       {/* Content */}
       <ScrollView

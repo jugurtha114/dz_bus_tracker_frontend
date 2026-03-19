@@ -36,6 +36,7 @@ interface Props {
   showUserLocation?: boolean;
   followBusId?: string | null;
   selectedBusId?: string | null;
+  showTraffic?: boolean;
 }
 
 function occPct(bus: Bus): number {
@@ -119,6 +120,7 @@ export function MapWrapper(props: Props) {
       style={props.style ?? { flex: 1 }}
       showsUserLocation={props.showUserLocation === true}
       followsUserLocation={false}
+      showsTraffic={props.showTraffic === true}
       initialRegion={{
         latitude: props.userLocation?.latitude ?? 36.7538,
         longitude: props.userLocation?.longitude ?? 3.0588,

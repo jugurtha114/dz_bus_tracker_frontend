@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
@@ -14,6 +15,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { BusService } from '../../src/services/bus.service';
 import { LineService } from '../../src/services/line.service';
 import { StopService } from '../../src/services/stop.service';
+import { FavoriteStops, type FavoriteStopItem } from '../../src/utils/storage';
 import type { Bus } from '../../src/types/bus.types';
 import type { Line } from '../../src/types/line.types';
 import type { Stop } from '../../src/types/stop.types';
@@ -40,8 +42,14 @@ export default function SearchScreen() {
   const [isLocating, setIsLocating] = useState(false);
   const [activeBusesMode, setActiveBusesMode] = useState(false);
   const [linesMode, setLinesMode] = useState(false);
+  const [favoriteStops, setFavoriteStops] = useState<FavoriteStopItem[]>([]);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
+
+  // Reload favorites each time this screen gains focus (user may have toggled on stop detail screen)
+  useFocusEffect(useCallback(() => {
+    FavoriteStops.getAll().then(setFavoriteStops).catch(() => {});
+  }, []));
 
   // Load popular lines on mount
   useEffect(() => {
@@ -246,6 +254,47 @@ export default function SearchScreen() {
               <View style={{ alignItems: 'center', padding: 20, gap: 8 }}>
                 <MaterialCommunityIcons name="map-marker-off" size={28} color={C.muted} />
                 <Text style={{ color: C.muted, fontSize: 13 }}>Aucun arrêt trouvé à proximité</Text>
+              </View>
+            )}
+
+            {/* Favorite stops */}
+            {favoriteStops.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <SectionHeader title={`Favoris (${favoriteStops.length})`} />
+                {favoriteStops.map((s) => (
+                  <TouchableOpacity
+                    key={s.id}
+                    onPress={() => router.push(`/(passenger)/stop/${s.id}` as never)}
+                    activeOpacity={0.8}
+                  >
+                    <GlassCard style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <View style={{
+                        width: 36, height: 36, borderRadius: 10,
+                        backgroundColor: 'rgba(245,158,11,0.10)',
+                        borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)',
+                        alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <MaterialCommunityIcons name="heart" size={17} color="#F59E0B" />
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={{ color: C.text, fontWeight: '700', fontSize: 14 }} numberOfLines={1}>{s.name}</Text>
+                        {s.address && (
+                          <Text style={{ color: C.muted, fontSize: 11 }} numberOfLines={1}>{s.address}</Text>
+                        )}
+                      </View>
+                      {s.code && (
+                        <View style={{
+                          backgroundColor: 'rgba(6,182,212,0.10)', borderRadius: 6,
+                          borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)',
+                          paddingHorizontal: 7, paddingVertical: 3,
+                        }}>
+                          <Text style={{ color: C.primary, fontSize: 10, fontWeight: '800' }}>{s.code}</Text>
+                        </View>
+                      )}
+                      <MaterialCommunityIcons name="chevron-right" size={16} color="#334155" />
+                    </GlassCard>
+                  </TouchableOpacity>
+                ))}
               </View>
             )}
 

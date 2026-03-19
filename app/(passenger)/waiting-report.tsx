@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, Alert, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { CounterWidget } from '../../src/components/ui/CounterWidget';
@@ -30,15 +31,31 @@ export default function WaitingReportScreen() {
   const [stopId, setStopId] = useState(preselectedStopId ?? '');
   const [stops, setStops] = useState<Stop[]>([]);
   const [isLoadingStops, setIsLoadingStops] = useState(true);
+  const [stopsError, setStopsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
+  const userLocationRef = useRef<{ latitude: number; longitude: number } | null>(null);
 
-  useEffect(() => {
+  const loadStops = () => {
+    setIsLoadingStops(true);
+    setStopsError(false);
     StopService.list({ page_size: 100 })
       .then((r) => setStops(r.results ?? []))
-      .catch(() => {})
+      .catch(() => setStopsError(true))
       .finally(() => setIsLoadingStops(false));
+  };
+
+  useEffect(() => {
+    loadStops();
+    // Silently grab user location for confidence scoring (best-effort, no permission prompt)
+    Location.getForegroundPermissionsAsync().then(({ status }) => {
+      if (status === 'granted') {
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
+          .then((loc) => { userLocationRef.current = loc.coords; })
+          .catch(() => {});
+      }
+    }).catch(() => {});
   }, []);
 
   const handleSubmit = async () => {
@@ -49,7 +66,28 @@ export default function WaitingReportScreen() {
     setIsSubmitting(true);
     setFieldError(null);
     try {
-      await TrackingService.reportWaiting({ stop: stopId, reported_count: count });
+      const loc = userLocationRef.current;
+      // Compute haversine distance to stop for confidence scoring
+      let confidenceLevel: 'low' | 'medium' | 'high' = 'low';
+      if (loc) {
+        const stop = stops.find((s) => s.id === stopId);
+        if (stop?.latitude != null && stop?.longitude != null) {
+          const R = 6371000;
+          const dLat = (stop.latitude - loc.latitude) * (Math.PI / 180);
+          const dLon = (stop.longitude - loc.longitude) * (Math.PI / 180);
+          const a = Math.sin(dLat / 2) ** 2 + Math.cos(loc.latitude * (Math.PI / 180)) * Math.cos(stop.latitude * (Math.PI / 180)) * Math.sin(dLon / 2) ** 2;
+          const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          confidenceLevel = dist < 50 ? 'high' : dist < 300 ? 'medium' : 'low';
+        } else {
+          confidenceLevel = 'medium';
+        }
+      }
+      await TrackingService.reportWaiting({
+        stop: stopId,
+        reported_count: count,
+        confidence_level: confidenceLevel,
+        ...(loc ? { reporter_latitude: loc.latitude, reporter_longitude: loc.longitude } : {}),
+      });
       setSubmitted(true);
       setTimeout(() => {
         if (router.canGoBack()) {
@@ -116,6 +154,15 @@ export default function WaitingReportScreen() {
                 </View>
               ) : isLoadingStops ? (
                 <SkeletonLoader height={46} borderRadius={12} />
+              ) : stopsError ? (
+                <TouchableOpacity
+                  onPress={loadStops}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(239,68,68,0.08)', borderRadius: 10, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)', paddingHorizontal: 14, paddingVertical: 12 }}
+                  accessibilityLabel="Réessayer le chargement des arrêts"
+                >
+                  <MaterialCommunityIcons name="reload" size={16} color="#EF4444" />
+                  <Text style={{ color: '#EF4444', fontSize: 13, flex: 1 }}>Erreur de chargement — Appuyer pour réessayer</Text>
+                </TouchableOpacity>
               ) : (
                 <SelectField
                   placeholder="Sélectionner un arrêt"

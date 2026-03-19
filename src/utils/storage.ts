@@ -62,4 +62,37 @@ export const StorageKeys = {
   THEME: 'theme',
   ONBOARDING_COMPLETE: 'onboarding_complete',
   NOTIFICATION_TOKEN: 'notification_token',
+  FAVORITE_STOPS: 'favorite_stops',
 } as const;
+
+export interface FavoriteStopItem {
+  id: string;
+  name: string;
+  code?: string;
+  address?: string;
+}
+
+export const FavoriteStops = {
+  async getAll(): Promise<FavoriteStopItem[]> {
+    return (await Storage.getJSON<FavoriteStopItem[]>(StorageKeys.FAVORITE_STOPS)) ?? [];
+  },
+
+  async isFavorite(id: string): Promise<boolean> {
+    const all = await FavoriteStops.getAll();
+    return all.some((s) => s.id === id);
+  },
+
+  /** Toggles the stop. Returns true if added, false if removed. */
+  async toggle(stop: FavoriteStopItem): Promise<boolean> {
+    const all = await FavoriteStops.getAll();
+    const idx = all.findIndex((s) => s.id === stop.id);
+    if (idx >= 0) {
+      all.splice(idx, 1);
+      await Storage.setJSON(StorageKeys.FAVORITE_STOPS, all);
+      return false;
+    }
+    all.unshift(stop);
+    await Storage.setJSON(StorageKeys.FAVORITE_STOPS, all);
+    return true;
+  },
+};

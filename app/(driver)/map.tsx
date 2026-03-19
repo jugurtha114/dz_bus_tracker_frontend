@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { MapControls } from '../../src/components/map/MapControls';
 import { useActiveBuses } from '../../src/hooks/useActiveBuses';
@@ -17,6 +18,7 @@ export default function DriverMapScreen() {
   useActiveBuses();
   const { location: userLocation } = useLocation({ watch: false });
   const [topBarHeight, setTopBarHeight] = useState(90);
+  const [showTraffic, setShowTraffic] = useState(false);
 
   return (
     <View style={{ flex: 1 }}>
@@ -26,12 +28,22 @@ export default function DriverMapScreen() {
         style={{ flex: 1 }}
         userLocation={userLocation}
         showUserLocation={!!userLocation}
+        showTraffic={showTraffic}
       />
       <View
         style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}
         onLayout={(e) => setTopBarHeight(e.nativeEvent.layout.height)}
       >
-        <AppBar title="Carte" variant="glass" />
+        <AppBar
+          title="Carte"
+          variant="glass"
+          actions={Platform.OS !== 'web' ? [{
+            icon: showTraffic ? 'traffic-cone' : 'traffic-light',
+            color: showTraffic ? '#F59E0B' : undefined,
+            onPress: () => setShowTraffic((v) => !v),
+            accessibilityLabel: showTraffic ? 'Masquer le trafic' : 'Afficher le trafic',
+          }] : undefined}
+        />
       </View>
       {activeBuses.length > 0 && (
         <View style={{
