@@ -9,5 +9,6 @@ export interface Stop {
   lines_count: number;
   is_active: boolean;
   waiting_count?: number;
+  distance_m?: number;
   created_at: string;
 }

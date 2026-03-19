@@ -19,11 +19,11 @@ export default function SplashScreen() {
     ).start();
 
     let cancelled = false;
-    const target = { route: '/(auth)/onboarding' as const };
+    const target: { route: '/(auth)/onboarding' | '/(auth)/login' } = { route: '/(auth)/onboarding' };
 
     // Check onboarding flag concurrently with the splash delay
     const flagPromise = Storage.get(StorageKeys.ONBOARDING_COMPLETE).then((val) => {
-      if (val === 'true') target.route = '/(auth)/login' as const;
+      if (val === 'true') target.route = '/(auth)/login';
     }).catch(() => {});
 
     const t = setTimeout(async () => {
