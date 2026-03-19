@@ -13,13 +13,20 @@ export default function DriverBusManagementScreen() {
   const router = useRouter();
   const [buses, setBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  useEffect(() => {
-    BusService.getMyBuses().then(setBuses).catch(() => {}).finally(() => setIsLoading(false));
-  }, []);
+  const load = (refreshing = false) => {
+    if (!refreshing) setIsLoading(true);
+    BusService.getMyBuses()
+      .then(setBuses)
+      .catch(() => {})
+      .finally(() => { setIsLoading(false); setIsRefreshing(false); });
+  };
+
+  useEffect(() => { load(); }, []);
 
   return (
-    <ScreenContainer scrollable>
+    <ScreenContainer scrollable onRefresh={() => { setIsRefreshing(true); load(true); }} refreshing={isRefreshing}>
       <AppBar title="Mes bus" showBack variant="glass" actions={[{ icon: 'plus', onPress: () => router.push('/(driver)/bus-registration' as never), accessibilityLabel: 'Enregistrer un bus' }]} />
       <View className="px-4 pt-4 gap-3">
         {isLoading

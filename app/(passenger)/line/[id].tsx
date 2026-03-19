@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -25,14 +25,17 @@ export default function LineDetailScreen() {
   const [line, setLine] = useState<LineDetail | null>(null);
   const [buses, setBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  useEffect(() => {
-    setIsLoading(true);
+  const load = useCallback((refreshing = false) => {
+    if (!refreshing) setIsLoading(true);
     Promise.allSettled([
       LineService.getById(id).then(setLine),
       LineService.getActiveBuses(id).then(setBuses),
-    ]).finally(() => setIsLoading(false));
+    ]).finally(() => { setIsLoading(false); setIsRefreshing(false); });
   }, [id]);
+
+  useEffect(() => { load(); }, [load]);
 
   if (isLoading) {
     return (
@@ -66,6 +69,7 @@ export default function LineDetailScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => { setIsRefreshing(true); load(true); }} tintColor="#06B6D4" />}
       >
         {/* Hero card */}
         <GlassCard style={{ overflow: 'hidden' }}>

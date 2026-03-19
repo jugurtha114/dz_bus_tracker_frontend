@@ -12,15 +12,18 @@ import type { Reward } from '../../src/types/gamification.types';
 export default function PremiumStoreScreen() {
   const { rewards, setRewards, currency } = useGamificationStore();
   const [isLoading, setIsLoading] = useState(rewards.length === 0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    setIsLoading(true);
+  const loadRewards = (refreshing = false) => {
+    if (!refreshing) setIsLoading(true);
     GamificationService.getRewards()
       .then(setRewards)
       .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, []);
+      .finally(() => { setIsLoading(false); setIsRefreshing(false); });
+  };
+
+  useEffect(() => { loadRewards(); }, []);
 
   const handleRedeem = async (reward: Reward) => {
     if ((currency?.balance ?? 0) < reward.cost_coins) {
@@ -76,7 +79,10 @@ export default function PremiumStoreScreen() {
           </View>
         )}
         keyExtractor={(item) => item.id}
-        isLoading={isLoading} emptyTitle="Boutique vide" emptyIcon="gift-off-outline"
+        isLoading={isLoading}
+        isRefreshing={isRefreshing}
+        onRefresh={() => { setIsRefreshing(true); loadRewards(true); }}
+        emptyTitle="Boutique vide" emptyIcon="gift-off-outline"
         estimatedItemSize={88} contentContainerStyle={{ paddingTop: 8 }}
       />
     </ScreenContainer>
