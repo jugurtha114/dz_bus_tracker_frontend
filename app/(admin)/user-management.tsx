@@ -90,9 +90,9 @@ export default function UserManagementScreen() {
           onPress: async () => {
             setActionLoadingId(user.id);
             try {
-              const newStatus = isActive ? 'suspended' : 'active';
-              await apiClient.patch(ENDPOINTS.USERS.DETAIL(user.id), { status: newStatus });
-              setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, status: newStatus as User['status'] } : u));
+              const newIsActive = !isActive;
+              await apiClient.patch(ENDPOINTS.USERS.DETAIL(user.id), { is_active: newIsActive });
+              setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, status: (newIsActive ? 'active' : 'inactive') as User['status'] } : u));
             } catch {
               Alert.alert('Erreur', `Impossible de ${action.toLowerCase()} cet utilisateur.`);
             } finally {

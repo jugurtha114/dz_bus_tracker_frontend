@@ -62,8 +62,8 @@ export default function AdminBusManagementScreen() {
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
-      if (activeTab === 'En attente') params.status = 'pending_approval';
-      else if (activeTab === 'Approuvés') params.status = 'active';
+      if (activeTab === 'En attente') params.is_approved = false;
+      else if (activeTab === 'Approuvés') params.is_approved = true;
       const res = await BusService.list(params);
       const results = res.results ?? [];
       setBuses((prev) => replace ? results : [...prev, ...results]);
