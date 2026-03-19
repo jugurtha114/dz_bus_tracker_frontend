@@ -123,7 +123,7 @@ export const ENDPOINTS = {
     LIST: `${BASE}/lines/schedules/`,
     DETAIL: (id: string) => `${BASE}/lines/schedules/${id}/`,
     CREATE: `${BASE}/lines/schedules/`,
-    BY_LINE: (lineId: string) => `${BASE}/lines/schedules/?line=${lineId}`,
+    BY_LINE: (lineId: string) => `${BASE}/lines/schedules/?line_id=${lineId}`,
   },
 
   // Analytics (Admin)

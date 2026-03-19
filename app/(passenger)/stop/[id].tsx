@@ -56,7 +56,7 @@ export default function StopDetailScreen() {
   // Load lines for this stop — use list endpoint to avoid N×2 API calls from getById
   useEffect(() => {
     if (!stop?.lines?.length) return;
-    LineService.list({ stop: id, page_size: 10 })
+    LineService.list({ stop_id: id, page_size: 10 })
       .then((res) => setLines(res.results ?? []))
       .catch(() => {
         // Fallback: individual detail calls (no extra stops fetch)
