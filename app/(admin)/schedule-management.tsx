@@ -117,9 +117,19 @@ export default function ScheduleManagementScreen() {
     setShowModal(true);
   };
 
+  const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
   const handleSave = async () => {
     if (!form.line || !form.start_time || !form.end_time) {
       Alert.alert('Champs requis', 'Ligne, heure de départ et arrivée sont obligatoires.');
+      return;
+    }
+    if (!TIME_RE.test(form.start_time) || !TIME_RE.test(form.end_time)) {
+      Alert.alert('Format invalide', 'Les heures doivent être au format HH:MM (ex: 08:30).');
+      return;
+    }
+    if (form.start_time >= form.end_time) {
+      Alert.alert('Horaire invalide', "L'heure d'arrivée doit être après l'heure de départ.");
       return;
     }
     setSaving(true);

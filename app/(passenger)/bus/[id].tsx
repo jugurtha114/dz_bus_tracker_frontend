@@ -45,14 +45,18 @@ export default function BusDetailScreen() {
   const router = useRouter();
   const [bus, setBus] = useState<Bus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Also subscribe to live bus from store (for real-time updates if on WS)
   const liveBus = useBusesStore((s) => s.getBus(id));
   const displayBus = liveBus ?? bus;
 
-  useEffect(() => {
-    BusService.getById(id).then(setBus).catch(() => {}).finally(() => setIsLoading(false));
+  const load = React.useCallback((refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    BusService.getById(id).then(setBus).catch(() => {}).finally(() => { setIsLoading(false); setIsRefreshing(false); });
   }, [id]);
+
+  useEffect(() => { load(); }, [load]);
 
   const C = {
     bg: '#030D1A',
@@ -92,7 +96,7 @@ export default function BusDetailScreen() {
   const hasLocation = displayBus.latitude != null;
 
   return (
-    <ScreenContainer scrollable>
+    <ScreenContainer scrollable onRefresh={() => load(true)} refreshing={isRefreshing}>
       <AppBar title={displayBus.license_plate} showBack variant="glass" />
       <View style={{ padding: 16, gap: 14 }}>
 

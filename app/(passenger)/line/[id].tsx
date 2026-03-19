@@ -156,24 +156,29 @@ export default function LineDetailScreen() {
         </GlassCard>
 
         {/* Active buses */}
-        {buses.length > 0 && (
-          <View style={{ gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
-                Bus actifs
-              </Text>
-              <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
-            </View>
-            {buses.map((b) => (
-              <BusCard
-                key={b.id}
-                bus={b}
-                lineCode={line.code}
-                onPress={() => router.push(`/(passenger)/bus/${b.id}` as never)}
-              />
-            ))}
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={{ color: C.muted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
+              Bus actifs
+            </Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: C.border }} />
           </View>
-        )}
+          {buses.length > 0 ? buses.map((b) => (
+            <BusCard
+              key={b.id}
+              bus={b}
+              lineCode={line.code}
+              onPress={() => router.push(`/(passenger)/bus/${b.id}` as never)}
+            />
+          )) : (
+            <GlassCard style={{ padding: 18, alignItems: 'center', gap: 8 }}>
+              <MaterialCommunityIcons name="bus-clock" size={28} color="#334155" />
+              <Text style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>
+                Aucun bus en service sur cette ligne pour le moment
+              </Text>
+            </GlassCard>
+          )}
+        </View>
 
         {/* Stops route */}
         {line.stops_details && line.stops_details.length > 0 && (

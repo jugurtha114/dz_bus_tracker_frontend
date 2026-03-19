@@ -152,11 +152,13 @@ export default function BusTrackingScreen() {
   const { location: userLocation } = useLocation({ watch: false });
   const [panelExpanded, setPanelExpanded] = useState(false);
   const [isFetchingBus, setIsFetchingBus] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
 
   // Fetch bus from API if not yet in store (direct link / cold start)
   useEffect(() => {
     if (bus || isFetchingBus) return;
     setIsFetchingBus(true);
+    setFetchError(false);
     BusService.getById(id)
       .then((fetched) => {
         // Insert into store so store-derived selectors pick it up
@@ -165,7 +167,7 @@ export default function BusTrackingScreen() {
           fetched,
         ]);
       })
-      .catch(() => {})
+      .catch(() => { setFetchError(true); })
       .finally(() => setIsFetchingBus(false));
   }, [id, bus]);
 
@@ -278,6 +280,24 @@ export default function BusTrackingScreen() {
       <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
         <ActivityIndicator color={C.primary} size="large" />
         <Text style={{ color: C.muted, fontSize: 13 }}>Chargement du suivi...</Text>
+      </View>
+    );
+  }
+
+  if (!bus && fetchError) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 32 }}>
+        <MaterialCommunityIcons name="bus-alert" size={48} color="#EF4444" />
+        <Text style={{ color: C.text, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>Bus introuvable</Text>
+        <Text style={{ color: C.muted, fontSize: 13, textAlign: 'center' }}>
+          Impossible de charger les informations de ce bus. Il est peut-être hors ligne ou n'existe plus.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{ backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 }}
+        >
+          <Text style={{ color: C.bg, fontWeight: '700', fontSize: 15 }}>Retour</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -452,7 +472,7 @@ export default function BusTrackingScreen() {
           >
             <MaterialCommunityIcons name="map-marker-path" size={13} color={C.muted} />
             <Text style={{ color: C.muted, fontSize: 11, fontWeight: '600' }}>
-              {stopsWithEta.length} arrêts · Tap pour détails
+              {stopsWithEta.length} arrêts · Appuyer pour détails
             </Text>
             <MaterialCommunityIcons name="chevron-up" size={13} color={C.muted} />
           </TouchableOpacity>

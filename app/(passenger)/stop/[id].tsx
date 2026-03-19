@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -41,10 +41,12 @@ export default function StopDetailScreen() {
   const [lines, setLines] = useState<Line[]>([]);
   const [waitingReports, setWaitingReports] = useState<WaitingReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isFav, setIsFav] = useState(false);
 
-  useEffect(() => {
-    setIsLoading(true);
+  const load = useCallback((refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    else setIsLoading(true);
     Promise.allSettled([
       StopService.getById(id).then(setStop),
       StopService.getBusesAtStop(id).then(setBuses),
@@ -52,8 +54,10 @@ export default function StopDetailScreen() {
         .get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params: { stop_id: id, page_size: 5, ordering: '-created_at' } })
         .then(({ data }) => setWaitingReports((data?.results ?? data ?? []).slice(0, 5)))
         .catch(() => {}),
-    ]).finally(() => setIsLoading(false));
+    ]).finally(() => { setIsLoading(false); setIsRefreshing(false); });
   }, [id]);
+
+  useEffect(() => { load(); }, [load]);
 
   // Load favorite state
   useEffect(() => {
@@ -126,6 +130,7 @@ export default function StopDetailScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => load(true)} tintColor={C.primary} colors={[C.primary]} />}
       >
 
         {/* Hero card */}
