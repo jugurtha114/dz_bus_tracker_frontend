@@ -15,15 +15,24 @@ export function usePagination<T>(fetchFn: FetchFn<T>, options: Options = {}) {
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const pageRef = useRef(1);
+  // Ref-based guard prevents concurrent loadMore calls due to stale closure
+  const isLoadingRef = useRef(false);
+  // Monotonic counter — each refresh/initialLoad increments it so stale
+  // in-flight loadMore results are discarded rather than appended to fresh data.
+  const loadIdRef = useRef(0);
 
   const load = useCallback(async (page: number, append: boolean) => {
+    const loadId = append ? loadIdRef.current : ++loadIdRef.current;
     try {
       setError(null);
       const result = await fetchFn(page, pageSize);
+      // Discard stale results superseded by a newer refresh/initialLoad
+      if (loadIdRef.current !== loadId) return;
       setData((prev) => append ? [...prev, ...result.results] : result.results);
       setHasMore(result.next !== null);
       pageRef.current = page;
     } catch (err: unknown) {
+      if (loadIdRef.current !== loadId) return;
       setError((err as { message?: string })?.message ?? 'Erreur de chargement');
     }
   }, [fetchFn, pageSize]);
@@ -35,11 +44,13 @@ export function usePagination<T>(fetchFn: FetchFn<T>, options: Options = {}) {
   }, [load]);
 
   const loadMore = useCallback(async () => {
-    if (isLoading || !hasMore) return;
+    if (isLoadingRef.current || !hasMore) return;
+    isLoadingRef.current = true;
     setIsLoading(true);
     await load(pageRef.current + 1, true);
     setIsLoading(false);
-  }, [isLoading, hasMore, load]);
+    isLoadingRef.current = false;
+  }, [hasMore, load]);
 
   const initialLoad = useCallback(async () => {
     setIsLoading(true);

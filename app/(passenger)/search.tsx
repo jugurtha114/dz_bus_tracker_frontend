@@ -117,7 +117,7 @@ export default function SearchScreen() {
       if (status !== 'granted') return;
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       const { latitude, longitude } = loc.coords;
-      const stops = await StopService.getNearby(latitude, longitude, 1000);
+      const stops = await StopService.getNearby(latitude, longitude, 1);
       const arr = Array.isArray(stops) ? stops : ((stops as any)?.results ?? []);
       const haversine = (lat1: number, lon1: number, lat2: number, lon2: number) => {
         const R = 6371000;

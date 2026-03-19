@@ -28,6 +28,8 @@ function StatPill({ icon, label, value }: { icon: string; label: string; value: 
 export default function DriverTripsScreen() {
   const router = useRouter();
   const [totalCount, setTotalCount] = useState(0);
+  const [totalKm, setTotalKm] = useState(0);
+  const [totalPassengers, setTotalPassengers] = useState(0);
 
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } =
     usePagination<Trip>((page, pageSize) =>
@@ -36,15 +38,21 @@ export default function DriverTripsScreen() {
 
   useEffect(() => {
     initialLoad();
-    apiClient
-      .get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } })
-      .then(({ data: d }) => setTotalCount(d.count ?? 0))
-      .catch(() => {});
+    Promise.allSettled([
+      apiClient
+        .get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } })
+        .then(({ data: d }) => setTotalCount(d.count ?? 0)),
+      apiClient
+        .get(ENDPOINTS.DRIVERS.PERFORMANCE)
+        .then(({ data: d }) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const perf: any = Array.isArray(d) ? d[0] : (d?.results?.[0] ?? d);
+          setTotalKm(parseFloat(String(perf?.total_distance ?? 0)));
+          setTotalPassengers(perf?.total_passengers ?? 0);
+        }),
+    ]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const totalKm = data.reduce((sum, t) => sum + (t.distance_km ?? 0), 0);
-  const totalPassengers = data.reduce((sum, t) => sum + (t.passenger_count ?? 0), 0);
 
   const header: React.ReactElement | undefined =
     totalCount > 0 ? (

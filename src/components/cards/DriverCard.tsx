@@ -22,7 +22,7 @@ export function DriverCard({ driver, onApprove, onReject, onPress, showActions =
     ? `${driver.user_details.first_name} ${driver.user_details.last_name}`.trim()
     : (raw.full_name ?? 'Chauffeur');
   const avatarUri = driver.user_details?.avatar ?? raw.avatar ?? undefined;
-  const licenseNum = driver.license_number ?? raw.driver_license_number ?? '';
+  const licenseNum = driver.driver_license_number ?? raw.license_number ?? '';
   const rating = typeof driver.rating === 'string' ? parseFloat(driver.rating) : (driver.rating ?? 0);
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="min-h-[44px]">

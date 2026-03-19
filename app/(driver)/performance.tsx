@@ -1,11 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Animated,
-  Easing,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -61,26 +59,22 @@ interface GaugeProps {
 }
 
 function CircularGauge({ score }: GaugeProps) {
-  const animValue = useRef(new Animated.Value(0)).current;
   const RADIUS = 70;
   const THICKNESS = 9;
-
-  useEffect(() => {
-    Animated.timing(animValue, {
-      toValue: score / 100,
-      duration: 900,
-      useNativeDriver: false,
-      easing: Easing.out(Easing.cubic),
-    }).start();
-  }, [score, animValue]);
-
   const size = RADIUS * 2 + THICKNESS * 2;
 
-  // Determine color band based on score
   const gaugeColor =
     score >= 80 ? C.primary :
     score >= 60 ? C.amber :
     C.danger;
+
+  // Convert score (0-100) to degrees (0-360)
+  const degree = (Math.max(0, Math.min(100, score)) / 100) * 360;
+
+  // Right half handles 0°–180°: rotation from -180° (empty) to 0° (full right half)
+  const rightRotation = Math.min(degree, 180) - 180;
+  // Left half handles 180°–360°: rotation from -180° (empty) to 0° (full left half)
+  const leftRotation = Math.max(0, degree - 180) - 180;
 
   return (
     <View style={[styles.gaugeWrapper, { width: size, height: size }]}>
@@ -97,60 +91,42 @@ function CircularGauge({ score }: GaugeProps) {
           },
         ]}
       />
-      {/* Progress ring — we simulate with two half-circle clips */}
-      <View
-        style={[
-          StyleSheet.absoluteFillObject,
-          { alignItems: 'center', justifyContent: 'center' },
-        ]}
-      >
-        {/* Right half fill (0-50%) */}
-        <View
-          style={{
-            position: 'absolute',
-            width: size / 2,
-            height: size,
-            right: 0,
-            overflow: 'hidden',
-          }}
-        >
+
+      {/* Right half fill (0°–180°) */}
+      {degree > 0 && (
+        <View style={{ position: 'absolute', width: size / 2, height: size, right: 0, overflow: 'hidden' }}>
           <View
             style={{
               width: size,
               height: size,
               borderRadius: size / 2,
               borderWidth: THICKNESS,
-              borderColor: score >= 50 ? gaugeColor : 'transparent',
+              borderColor: gaugeColor,
               borderLeftColor: 'transparent',
+              transform: [{ rotate: `${rightRotation}deg` }],
             }}
           />
         </View>
-        {/* Left half fill (50-100%) */}
-        {score > 50 && (
+      )}
+
+      {/* Left half fill (180°–360°) */}
+      {degree > 180 && (
+        <View style={{ position: 'absolute', width: size / 2, height: size, left: 0, overflow: 'hidden' }}>
           <View
             style={{
               position: 'absolute',
-              width: size / 2,
+              right: 0,
+              width: size,
               height: size,
-              left: 0,
-              overflow: 'hidden',
+              borderRadius: size / 2,
+              borderWidth: THICKNESS,
+              borderColor: gaugeColor,
+              borderRightColor: 'transparent',
+              transform: [{ rotate: `${leftRotation}deg` }],
             }}
-          >
-            <View
-              style={{
-                position: 'absolute',
-                right: 0,
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                borderWidth: THICKNESS,
-                borderColor: gaugeColor,
-                borderRightColor: 'transparent',
-              }}
-            />
-          </View>
-        )}
-      </View>
+          />
+        </View>
+      )}
 
       {/* Center content */}
       <View style={[StyleSheet.absoluteFillObject, { alignItems: 'center', justifyContent: 'center' }]}>
@@ -239,7 +215,7 @@ export default function DriverPerformanceScreen() {
           DriverService.getMyProfile(),
           apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
           apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`),
-          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=50&ordering=-started_at`),
+          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=50&ordering=-start_time`),
         ]);
 
         if (cancelled) return;

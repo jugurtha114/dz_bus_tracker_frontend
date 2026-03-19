@@ -15,11 +15,13 @@ export const StopService = {
     return data;
   },
 
-  async getNearby(latitude: number, longitude: number, radius?: number): Promise<Stop[]> {
+  // radius is in km (backend unit). Default 1 km = 1000 m.
+  async getNearby(latitude: number, longitude: number, radiusKm?: number): Promise<Stop[]> {
     const { data } = await apiClient.get(ENDPOINTS.STOPS.NEARBY, {
-      params: { latitude, longitude, radius: radius ?? 500 },
+      params: { latitude, longitude, radius: radiusKm ?? 1 },
     });
-    return data;
+    // Backend always returns paginated envelope {count, next, previous, results}
+    return Array.isArray(data) ? data : (data.results ?? []);
   },
 
   async create(payload: Partial<Stop>): Promise<Stop> {
