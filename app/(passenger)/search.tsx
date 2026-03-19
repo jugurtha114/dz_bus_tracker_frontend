@@ -65,6 +65,10 @@ export default function SearchScreen() {
 
   const handleChange = (text: string) => {
     setQuery(text);
+    // Exit mode-based views when user starts typing
+    setActiveBusesMode(false);
+    setLinesMode(false);
+    setShowAllLines(false);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => doSearch(text), 350);
   };
