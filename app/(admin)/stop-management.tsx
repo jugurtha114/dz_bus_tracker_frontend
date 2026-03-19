@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, Text, TouchableOpacity, Modal,
+  View, Text, TextInput, TouchableOpacity, Modal,
   ActivityIndicator, Alert, RefreshControl, FlatList, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { InputField } from '../../src/components/ui/InputField';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { StopService } from '../../src/services/stop.service';
+import { useDebounce } from '../../src/hooks/useDebounce';
 import type { Stop } from '../../src/types/stop.types';
 
 const C = {
@@ -41,6 +42,8 @@ export default function StopManagementScreen() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
 
   const [showModal, setShowModal] = useState(false);
   const [editingStop, setEditingStop] = useState<Stop | null>(null);
@@ -49,7 +52,9 @@ export default function StopManagementScreen() {
 
   const fetchStops = useCallback(async (pageNum = 1, replace = true) => {
     try {
-      const res = await StopService.list({ page: pageNum, page_size: 20 });
+      const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+      const res = await StopService.list(params);
       const results = res.results ?? [];
       setStops((prev) => replace ? results : [...prev, ...results]);
       setHasMore(!!res.next);
@@ -57,7 +62,7 @@ export default function StopManagementScreen() {
     } catch {
       /* keep state */
     }
-  }, []);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -210,6 +215,25 @@ export default function StopManagementScreen() {
         variant="glass"
         actions={[{ icon: 'plus', onPress: openCreate, accessibilityLabel: 'Ajouter un arrêt' }]}
       />
+
+      {/* Search */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, height: 46, gap: 8 }}>
+          <MaterialCommunityIcons name="magnify" size={18} color={C.muted} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Rechercher un arrêt..."
+            placeholderTextColor={C.muted}
+            style={{ flex: 1, color: C.text, fontSize: 14 }}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
 
       {isLoading ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 12, gap: 10 }}>

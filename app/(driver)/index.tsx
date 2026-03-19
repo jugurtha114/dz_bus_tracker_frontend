@@ -31,7 +31,7 @@ export default function DriverDashboardScreen() {
     await Promise.allSettled([
       DriverService.getMyProfile().then(setDriver),
       TrackingService.getActiveTrip().then((t) => t && setActiveTrip(t)),
-      apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`).then(({ data }) => setTotalTrips(data?.count ?? 0)),
+      apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } }).then(({ data }) => setTotalTrips(data?.count ?? 0)),
     ]);
   }, []);
 

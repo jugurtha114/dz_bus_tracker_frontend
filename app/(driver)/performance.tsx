@@ -214,8 +214,8 @@ export default function DriverPerformanceScreen() {
         const [profileRes, perfRes, tripsRes, recentTripsRes] = await Promise.allSettled([
           DriverService.getMyProfile(),
           apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
-          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=1`),
-          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?page_size=50&ordering=-start_time`),
+          apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } }),
+          apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 50, ordering: '-start_time' } }),
         ]);
 
         if (cancelled) return;

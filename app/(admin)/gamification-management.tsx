@@ -81,7 +81,7 @@ export default function GamificationManagementScreen() {
     try {
       const [lb, rep] = await Promise.allSettled([
         GamificationService.getLeaderboard(),
-        apiClient.get(`${ENDPOINTS.GAMIFICATION.REPUTATION}?page_size=50`),
+        apiClient.get(ENDPOINTS.GAMIFICATION.REPUTATION, { params: { page_size: 50 } }),
       ]);
       if (lb.status === 'fulfilled') setLeaderboard(lb.value);
       if (rep.status === 'fulfilled') {

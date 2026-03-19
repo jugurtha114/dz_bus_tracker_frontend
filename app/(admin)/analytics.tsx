@@ -35,11 +35,11 @@ export default function AnalyticsScreen() {
     async function loadStats() {
       try {
         const [activeTrips, activeBuses, buses, drivers, anomalies, ridership] = await Promise.allSettled([
-          apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=false&page_size=1`),
+          apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: false, page_size: 1 } }),
           apiClient.get(ENDPOINTS.BUSES.ACTIVE),
-          apiClient.get(`${ENDPOINTS.BUSES.LIST}?page_size=1`),
-          apiClient.get(`${ENDPOINTS.DRIVERS.LIST}?status=approved&page_size=1`),
-          apiClient.get(`${ENDPOINTS.TRACKING.ANOMALIES}?resolved=false&page_size=1`),
+          apiClient.get(ENDPOINTS.BUSES.LIST, { params: { page_size: 1 } }),
+          apiClient.get(ENDPOINTS.DRIVERS.LIST, { params: { status: 'approved', page_size: 1 } }),
+          apiClient.get(ENDPOINTS.TRACKING.ANOMALIES, { params: { resolved: false, page_size: 1 } }),
           apiClient.get(ENDPOINTS.ANALYTICS.DASHBOARD),
         ]);
 

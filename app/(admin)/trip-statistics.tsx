@@ -54,9 +54,9 @@ export default function TripStatisticsScreen() {
     try {
       const today = new Date().toISOString().split('T')[0];
       const [activeRes, completedRes, ridershipRes, recentRes] = await Promise.allSettled([
-        apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=false&page_size=1`),
-        apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=true&page_size=1`),
-        apiClient.get(`${ENDPOINTS.ANALYTICS.DASHBOARD}?date_from=${today}&date_to=${today}`),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: false, page_size: 1 } }),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: true, page_size: 1 } }),
+        apiClient.get(ENDPOINTS.ANALYTICS.DASHBOARD, { params: { date_from: today, date_to: today } }),
         apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 10, ordering: '-start_time', expand_bus: true, expand_line: true, expand_driver: true } }),
       ]);
 

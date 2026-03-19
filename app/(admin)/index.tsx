@@ -27,9 +27,9 @@ export default function AdminDashboardScreen() {
     // Aggregate dashboard stats from multiple endpoints
     Promise.allSettled([
       apiClient.get(ENDPOINTS.BUSES.ACTIVE),
-      apiClient.get(`${ENDPOINTS.DRIVERS.LIST}?status=approved&page_size=1`),
-      apiClient.get(`${ENDPOINTS.TRACKING.TRIPS}?is_completed=false&page_size=1`),
-      apiClient.get(`${ENDPOINTS.TRACKING.ANOMALIES}?page_size=1`),
+      apiClient.get(ENDPOINTS.DRIVERS.LIST, { params: { status: 'approved', page_size: 1 } }),
+      apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: false, page_size: 1 } }),
+      apiClient.get(ENDPOINTS.TRACKING.ANOMALIES, { params: { page_size: 1 } }),
     ]).then(([activeBuses, drivers, activeTrips, anomalies]) => {
       const busData = activeBuses.status === 'fulfilled' ? activeBuses.value.data : null;
       setStats({

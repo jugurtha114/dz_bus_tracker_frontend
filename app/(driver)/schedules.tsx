@@ -41,7 +41,7 @@ export default function DriverSchedulesScreen() {
       try {
         const [schedRes, lineRes] = await Promise.all([
           ScheduleService.list({ page_size: 200 }),
-          apiClient.get(`${ENDPOINTS.LINES.LIST}?page_size=200`),
+          apiClient.get(ENDPOINTS.LINES.LIST, { params: { page_size: 200 } }),
         ]);
 
         const items: Schedule[] = schedRes.results ?? [];

@@ -13,7 +13,7 @@ export const LineService = {
   async getById(id: string): Promise<LineDetail> {
     const [{ data: line }, stopsRes] = await Promise.allSettled([
       apiClient.get(ENDPOINTS.LINES.DETAIL(id)),
-      apiClient.get(`${ENDPOINTS.STOPS.LIST}?line_id=${id}&page_size=50`),
+      apiClient.get(ENDPOINTS.STOPS.LIST, { params: { line_id: id, page_size: 50 } }),
     ]).then(([l, s]) => [
       l.status === 'fulfilled' ? l.value : { data: {} },
       s.status === 'fulfilled' ? s.value.data : { count: 0, results: [] },
