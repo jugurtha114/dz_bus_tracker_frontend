@@ -8,9 +8,9 @@ export const ENDPOINTS = {
     REFRESH: `/api/token/refresh/`,
     REGISTER: `${BASE}/accounts/register/`,
     DRIVER_REGISTER: `${BASE}/accounts/register-driver/`,
-    FORGOT_PASSWORD: `${BASE}/accounts/users/reset_password_request/`,
-    RESET_PASSWORD: `${BASE}/accounts/users/reset_password_confirm/`,
-    CHANGE_PASSWORD: (id: string) => `${BASE}/accounts/users/${id}/change_password/`,
+    FORGOT_PASSWORD: `${BASE}/accounts/users/reset-password-request/`,
+    RESET_PASSWORD: `${BASE}/accounts/users/reset-password-confirm/`,
+    CHANGE_PASSWORD: (id: string) => `${BASE}/accounts/users/${id}/change-password/`,
     ME: `${BASE}/accounts/users/me/`,
   },
 
@@ -18,8 +18,8 @@ export const ENDPOINTS = {
   USERS: {
     LIST: `${BASE}/accounts/users/`,
     DETAIL: (id: string) => `${BASE}/accounts/users/${id}/`,
-    UPDATE_PROFILE: `${BASE}/accounts/profiles/update_me/`,
-    UPLOAD_AVATAR: `${BASE}/accounts/profiles/update_me/`,
+    UPDATE_PROFILE: `${BASE}/accounts/profiles/update-me/`,
+    UPLOAD_AVATAR: `${BASE}/accounts/profiles/update-me/`,
     DEVICE_TOKENS: `${BASE}/notifications/device-tokens/`,
   },
 
@@ -58,7 +58,7 @@ export const ENDPOINTS = {
     CREATE: `${BASE}/lines/lines/`,
     UPDATE: (id: string) => `${BASE}/lines/lines/${id}/`,
     DELETE: (id: string) => `${BASE}/lines/lines/${id}/`,
-    ACTIVE_BUSES: (id: string) => `${BASE}/lines/lines/${id}/active_buses/`,
+    ACTIVE_BUSES: (id: string) => `${BASE}/tracking/active-buses/?line_id=${id}`,
   },
 
   // Stops
@@ -68,14 +68,13 @@ export const ENDPOINTS = {
     CREATE: `${BASE}/lines/stops/`,
     UPDATE: (id: string) => `${BASE}/lines/stops/${id}/`,
     NEARBY: `${BASE}/lines/stops/nearby/`,
-    BUSES_AT_STOP: (id: string) => `${BASE}/lines/stops/${id}/buses/`,
   },
 
   // Tracking
   TRACKING: {
     TRIPS: `${BASE}/tracking/trips/`,
     TRIP_DETAIL: (id: string) => `${BASE}/tracking/trips/${id}/`,
-    START_TRIP: `${BASE}/tracking/trips/start/`,
+    START_TRIP: `${BASE}/tracking/trips/`,
     END_TRIP: (id: string) => `${BASE}/tracking/trips/${id}/end/`,
     ACTIVE_TRIP: `${BASE}/tracking/trips/?is_completed=false&page_size=1`,
     WAITING_REPORTS: `${BASE}/tracking/waiting-reports/`,
@@ -103,8 +102,8 @@ export const ENDPOINTS = {
   NOTIFICATIONS: {
     LIST: `${BASE}/notifications/notifications/`,
     DETAIL: (id: string) => `${BASE}/notifications/notifications/${id}/`,
-    MARK_READ: (id: string) => `${BASE}/notifications/notifications/${id}/read/`,
-    MARK_ALL_READ: `${BASE}/notifications/notifications/read-all/`,
+    MARK_READ: (id: string) => `${BASE}/notifications/notifications/${id}/mark-as-read/`,
+    MARK_ALL_READ: `${BASE}/notifications/notifications/mark-all-as-read/`,
     DEVICE_TOKENS: `${BASE}/notifications/device-tokens/`,
     PREFERENCES: `${BASE}/notifications/preferences/`,
   },
