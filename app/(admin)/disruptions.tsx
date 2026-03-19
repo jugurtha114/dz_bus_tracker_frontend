@@ -149,6 +149,18 @@ export default function AdminDisruptionsScreen() {
       Alert.alert('Date requise', 'La date de début est obligatoire (format ISO : 2024-01-15T08:00:00).');
       return;
     }
+    if (isNaN(new Date(form.starts_at).getTime())) {
+      Alert.alert('Date invalide', 'Format de date incorrect. Utilisez le format ISO : 2024-01-15T08:00:00.');
+      return;
+    }
+    if (form.ends_at.trim() && isNaN(new Date(form.ends_at).getTime())) {
+      Alert.alert('Date invalide', 'La date de fin est incorrecte. Utilisez le format ISO : 2024-01-15T18:00:00.');
+      return;
+    }
+    if (form.ends_at.trim() && new Date(form.ends_at) <= new Date(form.starts_at)) {
+      Alert.alert('Dates invalides', 'La date de fin doit être postérieure à la date de début.');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {

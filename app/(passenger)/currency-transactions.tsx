@@ -13,7 +13,7 @@ export default function CurrencyTransactionsScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<CurrencyTransaction>(
     (page, pageSize) => GamificationService.getTransactions({ page, page_size: pageSize })
   );
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   return (
     <ScreenContainer>

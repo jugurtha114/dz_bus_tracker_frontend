@@ -79,8 +79,7 @@ export default function ActivityScreen() {
       .get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params: { page_size: 1 } })
       .then(({ data: d }) => setTotalCount(d.count ?? 0))
       .catch(() => {});
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialLoad]);
 
   const verifiedCount = data.filter((r) => r.verification_status === 'correct' || r.verification_status === 'partially_correct').length;
 

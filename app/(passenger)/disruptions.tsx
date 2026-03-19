@@ -14,7 +14,7 @@ export default function DisruptionsScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<ServiceDisruption>(
     (page, pageSize) => DisruptionService.list({ page, page_size: pageSize, status: 'active' })
   );
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   const toggleExpand = useCallback((id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));

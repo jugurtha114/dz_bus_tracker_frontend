@@ -154,6 +154,20 @@ export default function AdminBusManagementScreen() {
       Alert.alert('Champs requis', 'Plaque et modèle sont obligatoires.');
       return;
     }
+    if (form.capacity.trim()) {
+      const cap = parseInt(form.capacity, 10);
+      if (isNaN(cap) || cap <= 0) {
+        Alert.alert('Valeur invalide', 'La capacité doit être un nombre entier positif.');
+        return;
+      }
+    }
+    if (form.year.trim()) {
+      const yr = parseInt(form.year, 10);
+      if (isNaN(yr) || yr < 1900 || yr > new Date().getFullYear() + 1) {
+        Alert.alert('Année invalide', `L'année doit être comprise entre 1900 et ${new Date().getFullYear() + 1}.`);
+        return;
+      }
+    }
     setCreating(true);
     try {
       const fd = new FormData();

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import type { PaginatedResponse } from '@api/types';
 
 type FetchFn<T> = (page: number, pageSize: number) => Promise<PaginatedResponse<T>>;
@@ -20,12 +20,17 @@ export function usePagination<T>(fetchFn: FetchFn<T>, options: Options = {}) {
   // Monotonic counter — each refresh/initialLoad increments it so stale
   // in-flight loadMore results are discarded rather than appended to fresh data.
   const loadIdRef = useRef(0);
+  // Always keep latest fetchFn accessible without it being a useCallback dep,
+  // so load/initialLoad/refresh/loadMore are stable across renders even when
+  // callers pass inline arrow functions.
+  const fetchFnRef = useRef(fetchFn);
+  useEffect(() => { fetchFnRef.current = fetchFn; });
 
   const load = useCallback(async (page: number, append: boolean) => {
     const loadId = append ? loadIdRef.current : ++loadIdRef.current;
     try {
       setError(null);
-      const result = await fetchFn(page, pageSize);
+      const result = await fetchFnRef.current(page, pageSize);
       // Discard stale results superseded by a newer refresh/initialLoad
       if (loadIdRef.current !== loadId) return;
       setData((prev) => append ? [...prev, ...result.results] : result.results);
@@ -35,7 +40,7 @@ export function usePagination<T>(fetchFn: FetchFn<T>, options: Options = {}) {
       if (loadIdRef.current !== loadId) return;
       setError((err as { message?: string })?.message ?? 'Erreur de chargement');
     }
-  }, [fetchFn, pageSize]);
+  }, [pageSize]); // stable — fetchFn accessed via ref
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);

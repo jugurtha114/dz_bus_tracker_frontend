@@ -37,7 +37,7 @@ export default function AnomalyManagementScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } =
     usePagination<Anomaly>(fetchFn);
 
-  useEffect(() => { initialLoad(); }, [fetchFn]);
+  useEffect(() => { initialLoad(); }, [activeTab, initialLoad]);
 
   const handleResolve = (id: string) => {
     Alert.alert(

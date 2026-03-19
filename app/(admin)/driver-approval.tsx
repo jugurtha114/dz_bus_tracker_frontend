@@ -34,7 +34,7 @@ export default function DriverApprovalScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Driver>(
     (page, pageSize) => DriverService.getPending(page, pageSize)
   );
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   const handleApprove = (id: string, name: string) => {
     Alert.alert(

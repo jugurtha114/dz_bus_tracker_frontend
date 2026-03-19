@@ -34,7 +34,7 @@ export default function BusApprovalScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Bus>(
     (page, pageSize) => BusService.getPending(page, pageSize)
   );
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   const handleApprove = (id: string, plate: string) => {
     Alert.alert(
