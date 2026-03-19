@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { BusService } from '@services/bus.service';
 import { useBusesStore } from '@stores/buses.store';
 import { wsService } from '@services/websocket.service';
@@ -11,7 +11,8 @@ export function useActiveBuses(lineId?: string) {
   const setLoading = useBusesStore((s) => s.setLoading);
   const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
-  const fetchBuses = async () => {
+  // Stable reference so setInterval always calls the latest version
+  const fetchBuses = useCallback(async () => {
     try {
       const buses = await BusService.getActive();
       setBuses(buses);
@@ -20,7 +21,7 @@ export function useActiveBuses(lineId?: string) {
     } catch {
       // Silently fail — keep showing cached data
     }
-  };
+  }, [setBuses]);
 
   useEffect(() => {
     setLoading(true);
@@ -36,7 +37,7 @@ export function useActiveBuses(lineId?: string) {
       clearInterval(intervalRef.current);
       if (lineId) wsService.unsubscribeFromLine(lineId);
     };
-  }, [lineId]);
+  }, [lineId, fetchBuses, setLoading]);
 
   return { refetch: fetchBuses };
 }

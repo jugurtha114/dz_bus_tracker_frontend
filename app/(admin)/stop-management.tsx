@@ -107,13 +107,13 @@ export default function StopManagementScreen() {
     }
     const lat = parseFloat(form.latitude);
     const lng = parseFloat(form.longitude);
-    if (form.latitude && isNaN(lat)) {
-      Alert.alert('Erreur', 'Latitude invalide.');
-      return;
+    if (form.latitude) {
+      if (isNaN(lat)) { Alert.alert('Erreur', 'Latitude invalide.'); return; }
+      if (lat < -90 || lat > 90) { Alert.alert('Erreur', 'La latitude doit être comprise entre -90 et 90.'); return; }
     }
-    if (form.longitude && isNaN(lng)) {
-      Alert.alert('Erreur', 'Longitude invalide.');
-      return;
+    if (form.longitude) {
+      if (isNaN(lng)) { Alert.alert('Erreur', 'Longitude invalide.'); return; }
+      if (lng < -180 || lng > 180) { Alert.alert('Erreur', 'La longitude doit être comprise entre -180 et 180.'); return; }
     }
 
     setSaving(true);

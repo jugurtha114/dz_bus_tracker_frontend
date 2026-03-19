@@ -128,7 +128,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     setUser: (user: User) => {
-      Storage.setJSON(StorageKeys.USER, user);
+      // Fire-and-forget — store update is synchronous, storage write is best-effort
+      Storage.setJSON(StorageKeys.USER, user).catch(() => {});
       set({ user });
     },
 

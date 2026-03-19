@@ -87,6 +87,8 @@ export default function DriverTrackingScreen() {
   const { activeTrip, setActiveTrip, setIsTracking } = useTrackingStore();
   const [anomalyModalVisible, setAnomalyModalVisible] = useState(false);
   const [anomalyText, setAnomalyText] = useState('');
+  const [gpsSyncError, setGpsSyncError] = useState(false);
+  const gpsSyncErrorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { location } = useLocation({ watch: true, distanceInterval: 30, timeInterval: 15000 });
 
   // Keep a stable ref to location so the interval can read it without re-subscribing
@@ -122,11 +124,17 @@ export default function DriverTrackingScreen() {
           heading: loc.heading,
           // expo-location returns speed in m/s — convert to km/h for backend storage
           speed: loc.speed != null ? Math.round(loc.speed * 3.6) : undefined,
-        }).catch(() => {});
+        }).then(() => {
+          setGpsSyncError(false);
+          if (gpsSyncErrorTimer.current) { clearTimeout(gpsSyncErrorTimer.current); gpsSyncErrorTimer.current = null; }
+        }).catch(() => {
+          setGpsSyncError(true);
+        });
       }
     }, 15000);
     return () => {
       clearInterval(id);
+      if (gpsSyncErrorTimer.current) clearTimeout(gpsSyncErrorTimer.current);
       setIsTracking(false);
     };
   }, [activeTrip?.bus_details?.id, setIsTracking]);
@@ -331,6 +339,14 @@ export default function DriverTrackingScreen() {
             <MaterialCommunityIcons name="timer-outline" size={14} color={C.primary} />
             <Text style={styles.timerText}>{formatElapsed(elapsedSeconds)}</Text>
           </GlassCard>
+
+          {/* GPS sync error indicator */}
+          {gpsSyncError && (
+            <GlassCard variant="dark" style={styles.gpsBadge}>
+              <MaterialCommunityIcons name="wifi-off" size={14} color={C.danger} />
+              <Text style={styles.gpsErrorText}>GPS</Text>
+            </GlassCard>
+          )}
         </View>
       </SafeAreaView>
 
@@ -542,6 +558,19 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontVariant: ['tabular-nums'],
     letterSpacing: 1,
+  },
+  gpsBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 5,
+  },
+  gpsErrorText: {
+    color: C.danger,
+    fontWeight: '700',
+    fontSize: 12,
+    letterSpacing: 0.5,
   },
 
   // Bottom panel

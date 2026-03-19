@@ -96,9 +96,15 @@ export default function LineManagementScreen() {
     setShowModal(true);
   };
 
+  const HEX_RE = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
+
   const handleSave = async () => {
     if (!form.name.trim() || !form.code.trim()) {
       Alert.alert('Champs requis', 'Nom et code sont obligatoires.');
+      return;
+    }
+    if (!HEX_RE.test(form.color)) {
+      Alert.alert('Couleur invalide', 'La couleur doit être un code hexadécimal valide (ex: #06B6D4).');
       return;
     }
     setSaving(true);
