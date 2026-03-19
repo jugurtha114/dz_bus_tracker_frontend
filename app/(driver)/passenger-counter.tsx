@@ -21,7 +21,11 @@ export default function PassengerCounterScreen() {
     if (!activeTrip) { router.back(); return; }
     setIsLoading(true);
     try {
-      await apiClient.patch(ENDPOINTS.TRACKING.TRIP_DETAIL(activeTrip.id), { passenger_count: count });
+      // TripUpdateSerializer only allows end_time/end_stop/notes — use the bus action endpoint
+      const busId = activeTrip.bus_details?.id;
+      if (busId) {
+        await apiClient.post(ENDPOINTS.BUSES.UPDATE_PASSENGER_COUNT(busId), { count });
+      }
       setActiveTrip({ ...activeTrip, passenger_count: count });
     } catch {
       // Update locally even if API fails
