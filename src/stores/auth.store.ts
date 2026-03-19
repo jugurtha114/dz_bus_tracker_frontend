@@ -19,8 +19,13 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set, get) => {
-  // Register auth failure handler
-  onAuthFailure(() => {
+  // Register auth failure handler — clear storage so stale tokens don't re-hydrate on next launch
+  onAuthFailure(async () => {
+    await Promise.all([
+      Storage.delete(StorageKeys.ACCESS_TOKEN),
+      Storage.delete(StorageKeys.REFRESH_TOKEN),
+      Storage.delete(StorageKeys.USER),
+    ]).catch(() => {});
     set({ user: null, tokens: null });
   });
 

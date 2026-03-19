@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { AnomalyCard } from '../../src/components/cards/AnomalyCard';
@@ -40,8 +40,12 @@ export default function AnomalyManagementScreen() {
   useEffect(() => { initialLoad(); }, [fetchFn]);
 
   const handleResolve = async (id: string) => {
-    await AnomalyService.resolve(id);
-    refresh();
+    try {
+      await AnomalyService.resolve(id);
+      refresh();
+    } catch {
+      Alert.alert('Erreur', 'Impossible de résoudre cette anomalie.');
+    }
   };
 
   return (

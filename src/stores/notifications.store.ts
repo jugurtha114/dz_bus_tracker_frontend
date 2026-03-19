@@ -25,12 +25,13 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
     })),
 
   markRead: (id) =>
-    set((state) => ({
-      notifications: state.notifications.map((n) =>
-        n.id === id ? { ...n, is_read: true } : n
-      ),
-      unreadCount: Math.max(0, state.unreadCount - 1),
-    })),
+    set((state) => {
+      const wasUnread = state.notifications.some((n) => n.id === id && !n.is_read);
+      return {
+        notifications: state.notifications.map((n) => n.id === id ? { ...n, is_read: true } : n),
+        unreadCount: wasUnread ? Math.max(0, state.unreadCount - 1) : state.unreadCount,
+      };
+    }),
 
   markAllRead: () =>
     set((state) => ({

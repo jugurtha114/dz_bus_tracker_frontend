@@ -76,6 +76,7 @@ class WebSocketService {
 
   disconnect(): void {
     this.isIntentionalClose = true;
+    this.subscribedLines.clear();
     this.stopHeartbeat();
     if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
     this.ws?.close();
