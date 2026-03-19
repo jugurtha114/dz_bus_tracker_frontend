@@ -38,10 +38,6 @@ function AuthGuard() {
     const inPassenger = group === '(passenger)';
     const inDriver = group === '(driver)';
     const inAdmin = group === '(admin)';
-    const inCorrectGroup = user?.role === 'passenger' ? inPassenger
-      : user?.role === 'driver' ? inDriver
-      : user?.role === 'admin' ? inAdmin
-      : false;
 
     setTimeout(() => {
       if (!user) {

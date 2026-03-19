@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, RefreshControl } from 'react-native';
+import { View, RefreshControl, ActivityIndicator } from 'react-native';
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
 import { EmptyState } from '@ui/EmptyState';
 import { ErrorState } from '@ui/ErrorState';
@@ -72,6 +72,9 @@ export function PaginatedList<T>({
     onEndReached: handleEndReached,
     onEndReachedThreshold: 0.3,
     ListHeaderComponent,
+    ListFooterComponent: isLoading && data.length > 0
+      ? <ActivityIndicator color="#06B6D4" style={{ paddingVertical: 16 }} />
+      : null,
     contentContainerStyle: { paddingBottom: 24, ...contentContainerStyle },
     refreshControl: onRefresh
       ? <RefreshControl refreshing={isRefreshing ?? false} onRefresh={onRefresh} tintColor="#06B6D4" />

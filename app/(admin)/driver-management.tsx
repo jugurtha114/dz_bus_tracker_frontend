@@ -293,7 +293,7 @@ export default function DriverManagementScreen() {
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>
                 {reasonModalMode === 'reject' ? 'Rejeter le chauffeur' : 'Suspendre le chauffeur'}
               </Text>
-              <TouchableOpacity onPress={() => setShowReasonModal(false)}>
+              <TouchableOpacity onPress={() => setShowReasonModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>

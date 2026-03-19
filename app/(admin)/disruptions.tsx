@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, Modal,
-  ActivityIndicator, Alert, RefreshControl, FlatList, ScrollView,
+  ActivityIndicator, Alert, RefreshControl, FlatList, ScrollView, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -43,6 +43,94 @@ const TYPE_ICONS: Record<DisruptionType, string> = {
 };
 
 const DISRUPTION_TYPES: DisruptionType[] = ['suspension', 'delay', 'diversion', 'other'];
+
+/** Returns ISO-8601 local datetime string (no timezone) suitable for backend */
+function toIsoLocal(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+}
+
+/** Compact date/time input with quick-fill presets */
+function DateTimeInput({
+  label, value, onChange, required = false,
+}: { label: string; value: string; onChange: (v: string) => void; required?: boolean }) {
+  const parsedDate = value ? new Date(value) : null;
+  const isValid = parsedDate && !isNaN(parsedDate.getTime());
+
+  const presets = [
+    { label: 'Maintenant', ms: 0 },
+    { label: '+1h', ms: 60 * 60 * 1000 },
+    { label: '+24h', ms: 24 * 60 * 60 * 1000 },
+  ];
+
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '600' }}>
+        {label}{required ? ' *' : ''}
+      </Text>
+
+      {/* Quick-fill buttons */}
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {presets.map((p) => (
+          <TouchableOpacity
+            key={p.label}
+            onPress={() => onChange(toIsoLocal(new Date(Date.now() + p.ms)))}
+            style={{
+              paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
+              backgroundColor: 'rgba(6,182,212,0.10)',
+              borderWidth: 1, borderColor: 'rgba(6,182,212,0.25)',
+            }}
+          >
+            <Text style={{ color: '#06B6D4', fontSize: 11, fontWeight: '700' }}>{p.label}</Text>
+          </TouchableOpacity>
+        ))}
+        {value.length > 0 && (
+          <TouchableOpacity
+            onPress={() => onChange('')}
+            style={{
+              paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
+              backgroundColor: 'rgba(100,116,139,0.10)',
+              borderWidth: 1, borderColor: 'rgba(100,116,139,0.20)',
+            }}
+          >
+            <Text style={{ color: '#64748b', fontSize: 11, fontWeight: '600' }}>Effacer</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Text input */}
+      <View style={{
+        flexDirection: 'row', alignItems: 'center', gap: 10,
+        backgroundColor: 'rgba(13,31,53,0.70)', borderRadius: 12,
+        borderWidth: 1, borderColor: value && !isValid ? '#EF4444' : 'rgba(6,182,212,0.18)',
+        paddingHorizontal: 14, height: 46,
+      }}>
+        <MaterialCommunityIcons name="calendar-clock" size={18} color="#64748b" />
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder="2024-01-15T08:00:00"
+          placeholderTextColor="#64748b"
+          style={{ flex: 1, color: '#F0F8FF', fontSize: 13, fontFamily: 'monospace' }}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </View>
+
+      {/* Human-readable preview */}
+      {isValid && (
+        <Text style={{ color: '#06B6D4', fontSize: 11, paddingLeft: 4 }}>
+          {parsedDate!.toLocaleDateString('fr-DZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+          {' à '}
+          {parsedDate!.toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' })}
+        </Text>
+      )}
+      {value.length > 0 && !isValid && (
+        <Text style={{ color: '#EF4444', fontSize: 11, paddingLeft: 4 }}>Date invalide</Text>
+      )}
+    </View>
+  );
+}
 
 interface DisruptionForm {
   title: string;
@@ -146,15 +234,15 @@ export default function AdminDisruptionsScreen() {
       return;
     }
     if (!form.starts_at.trim()) {
-      Alert.alert('Date requise', 'La date de début est obligatoire (format ISO : 2024-01-15T08:00:00).');
+      Alert.alert('Date requise', 'Veuillez renseigner la date de début. Utilisez les boutons de saisie rapide ou entrez la date manuellement.');
       return;
     }
     if (isNaN(new Date(form.starts_at).getTime())) {
-      Alert.alert('Date invalide', 'Format de date incorrect. Utilisez le format ISO : 2024-01-15T08:00:00.');
+      Alert.alert('Date invalide', 'La date de début n\'est pas reconnue. Utilisez les boutons "Maintenant", "+1h" ou "+24h" pour une saisie rapide.');
       return;
     }
     if (form.ends_at.trim() && isNaN(new Date(form.ends_at).getTime())) {
-      Alert.alert('Date invalide', 'La date de fin est incorrecte. Utilisez le format ISO : 2024-01-15T18:00:00.');
+      Alert.alert('Date invalide', 'La date de fin n\'est pas reconnue. Utilisez les boutons de saisie rapide ou corrigez la valeur manuellement.');
       return;
     }
     if (form.ends_at.trim() && new Date(form.ends_at) <= new Date(form.starts_at)) {
@@ -327,7 +415,7 @@ export default function AdminDisruptionsScreen() {
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>
                   {editingDisruption ? 'Modifier perturbation' : 'Nouvelle perturbation'}
                 </Text>
-                <TouchableOpacity onPress={() => setShowModal(false)}>
+                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                   <MaterialCommunityIcons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>
@@ -409,26 +497,18 @@ export default function AdminDisruptionsScreen() {
                 )}
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={{ flex: 1 }}>
-                  <InputField
-                    label="Début (ISO) *"
-                    placeholder="2024-01-15T08:00:00"
-                    value={form.starts_at}
-                    onChangeText={setField('starts_at')}
-                    leftIcon="calendar-start"
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <InputField
-                    label="Fin (ISO)"
-                    placeholder="2024-01-15T18:00:00"
-                    value={form.ends_at}
-                    onChangeText={setField('ends_at')}
-                    leftIcon="calendar-end"
-                  />
-                </View>
-              </View>
+              <DateTimeInput
+                label="Date de début"
+                value={form.starts_at}
+                onChange={setField('starts_at')}
+                required
+              />
+
+              <DateTimeInput
+                label="Date de fin"
+                value={form.ends_at}
+                onChange={setField('ends_at')}
+              />
 
               <PrimaryButton
                 label={editingDisruption ? 'Enregistrer' : 'Créer la perturbation'}

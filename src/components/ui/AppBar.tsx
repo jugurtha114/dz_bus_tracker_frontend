@@ -85,6 +85,7 @@ export function AppBar({ title, subtitle, variant = 'glass', showBack = false, o
               key={i}
               onPress={action.onPress}
               style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' }}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               accessibilityLabel={action.accessibilityLabel}
               accessibilityRole="button"
             >

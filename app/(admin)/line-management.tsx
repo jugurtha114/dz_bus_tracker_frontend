@@ -254,7 +254,7 @@ export default function LineManagementScreen() {
             <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>{editingLine ? 'Modifier la ligne' : 'Nouvelle ligne'}</Text>
-                <TouchableOpacity onPress={() => setShowModal(false)}>
+                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                   <MaterialCommunityIcons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>

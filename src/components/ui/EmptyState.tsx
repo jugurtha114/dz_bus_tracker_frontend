@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface Props {
@@ -20,9 +20,13 @@ export function EmptyState({ icon = 'inbox-outline', title, message, action }: P
         {message && <Text style={{ color: '#64748b', fontSize: 14, textAlign: 'center', lineHeight: 20 }}>{message}</Text>}
       </View>
       {action && (
-        <View style={{ marginTop: 8, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.30)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}>
-          <Text onPress={action.onPress} style={{ color: '#06B6D4', fontSize: 14, fontWeight: '700' }}>{action.label}</Text>
-        </View>
+        <TouchableOpacity
+          onPress={action.onPress}
+          accessibilityRole="button"
+          style={{ marginTop: 8, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.30)', borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 }}
+        >
+          <Text style={{ color: '#06B6D4', fontSize: 14, fontWeight: '700' }}>{action.label}</Text>
+        </TouchableOpacity>
       )}
     </View>
   );

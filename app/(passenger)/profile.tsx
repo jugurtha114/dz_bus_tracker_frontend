@@ -138,6 +138,7 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 onPress={handlePickAvatar}
                 disabled={isUploadingAvatar}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={{
                   position: 'absolute', bottom: 0, right: 0,
                   width: 26, height: 26, borderRadius: 13,
@@ -146,6 +147,7 @@ export default function ProfileScreen() {
                   borderWidth: 2, borderColor: '#030D1A',
                 }}
                 accessibilityLabel="Modifier l'avatar"
+                accessibilityRole="button"
               >
                 {isUploadingAvatar
                   ? <ActivityIndicator size={10} color="#030D1A" />

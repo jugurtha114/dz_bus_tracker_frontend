@@ -345,7 +345,7 @@ export default function AdminBusManagementScreen() {
           <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, gap: 16, borderTopWidth: 1, borderColor: C.border }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>Nouveau bus</Text>
-              <TouchableOpacity onPress={() => { setShowCreate(false); setForm(EMPTY_FORM); }}>
+              <TouchableOpacity onPress={() => { setShowCreate(false); setForm(EMPTY_FORM); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>
@@ -370,7 +370,7 @@ export default function AdminBusManagementScreen() {
           <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>Rejeter le bus</Text>
-              <TouchableOpacity onPress={() => setShowRejectModal(false)}>
+              <TouchableOpacity onPress={() => setShowRejectModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>

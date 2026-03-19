@@ -275,7 +275,7 @@ export default function GamificationManagementScreen() {
             style={{ flex: 1, color: C.text, fontSize: 14 }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Effacer la recherche">
               <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
             </TouchableOpacity>
           )}
@@ -334,7 +334,7 @@ export default function GamificationManagementScreen() {
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>
                 {actionType === 'award' ? 'Attribuer des points' : 'Déduire des points'}
               </Text>
-              <TouchableOpacity onPress={() => setShowPointsModal(false)}>
+              <TouchableOpacity onPress={() => setShowPointsModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>
