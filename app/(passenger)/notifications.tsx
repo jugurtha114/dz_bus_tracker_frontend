@@ -26,7 +26,7 @@ export default function NotificationsScreen() {
     (page, pageSize) => NotificationService.list({ page, page_size: pageSize })
   );
 
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   const handlePress = async (notification: Notification) => {
     // Mark as read

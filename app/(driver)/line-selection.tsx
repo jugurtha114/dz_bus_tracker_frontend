@@ -17,7 +17,7 @@ export default function LineSelectionScreen() {
     (page, pageSize) => LineService.list({ page, page_size: pageSize, search })
   );
 
-  useEffect(() => { initialLoad(); }, [search]);
+  useEffect(() => { initialLoad(); }, [search, initialLoad]);
 
   return (
     <ScreenContainer>

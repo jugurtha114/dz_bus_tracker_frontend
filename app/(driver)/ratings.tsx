@@ -47,7 +47,7 @@ export default function DriverRatingsScreen() {
       : Promise.resolve({ results: [], count: 0, next: null, previous: null })
   );
 
-  useEffect(() => { if (driverId) initialLoad(); }, [driverId]);
+  useEffect(() => { if (driverId) initialLoad(); }, [driverId, initialLoad]);
 
   const maxDist = Math.max(...distribution, 1);
 

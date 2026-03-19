@@ -51,8 +51,7 @@ export default function DriverTripsScreen() {
           setTotalPassengers(perf?.total_passengers ?? 0);
         }),
     ]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialLoad]);
 
   const header: React.ReactElement | undefined =
     totalCount > 0 ? (

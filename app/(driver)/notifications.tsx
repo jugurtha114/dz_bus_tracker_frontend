@@ -25,7 +25,7 @@ export default function DriverNotificationsScreen() {
   const { data, isLoading, isRefreshing, error, hasMore, refresh, loadMore, initialLoad } = usePagination<Notification>(
     (page, pageSize) => NotificationService.list({ page, page_size: pageSize })
   );
-  useEffect(() => { initialLoad(); }, []);
+  useEffect(() => { initialLoad(); }, [initialLoad]);
 
   const handlePress = async (notification: Notification) => {
     if (!notification.is_read) {
