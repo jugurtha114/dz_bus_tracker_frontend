@@ -20,6 +20,7 @@ export default function RegisterScreen() {
     if (!form.first_name.trim()) e.first_name = 'Prénom requis';
     if (!form.last_name.trim()) e.last_name = 'Nom requis';
     if (!form.email.trim()) e.email = 'Email requis';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Email invalide';
     if (!form.phone.trim()) e.phone = 'Téléphone requis';
     if (!form.password) e.password = 'Mot de passe requis';
     else if (form.password.length < 8) e.password = 'Minimum 8 caractères';

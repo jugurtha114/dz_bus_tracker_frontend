@@ -26,7 +26,7 @@ export default function DriverRatingsScreen() {
       if (!id) return;
       setDriverId(id);
       setAverageRating(parseFloat(r.data?.rating ?? 0));
-      return apiClient.get(ENDPOINTS.DRIVERS.RATINGS(id));
+      return apiClient.get(ENDPOINTS.DRIVERS.RATINGS(id), { params: { page_size: 500 } });
     }).then((r) => {
       if (!r) return;
       const items: Rating[] = r.data?.results ?? r.data ?? [];

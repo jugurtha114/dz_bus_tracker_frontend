@@ -33,6 +33,7 @@ export default function DriverRegisterScreen() {
       if (!form.first_name.trim()) { setLocalError('Prénom requis'); return false; }
       if (!form.last_name.trim()) { setLocalError('Nom requis'); return false; }
       if (!form.email.trim()) { setLocalError('Email requis'); return false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) { setLocalError('Email invalide'); return false; }
       if (!form.phone.trim()) { setLocalError('Téléphone requis'); return false; }
       if (!form.password || form.password.length < 8) { setLocalError('Mot de passe minimum 8 caractères'); return false; }
     }

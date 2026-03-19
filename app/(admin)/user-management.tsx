@@ -37,6 +37,7 @@ export default function UserManagementScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState('');
@@ -44,6 +45,7 @@ export default function UserManagementScreen() {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async (pageNum = 1, replace = true) => {
+    setFetchError(null);
     try {
       const params: Record<string, unknown> = { page: pageNum, page_size: 20 };
       if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
@@ -53,7 +55,7 @@ export default function UserManagementScreen() {
       setHasMore(!!res.next);
       setPage(pageNum);
     } catch {
-      /* keep state */
+      setFetchError('Impossible de charger les utilisateurs. Tirez vers le bas pour réessayer.');
     }
   }, [debouncedSearch]);
 
@@ -200,7 +202,10 @@ export default function UserManagementScreen() {
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.3}
           contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}
-          ListEmptyComponent={<EmptyState icon="account-group" title="Aucun utilisateur" message="Aucun résultat pour cette recherche." />}
+          ListEmptyComponent={fetchError
+            ? <EmptyState icon="wifi-off" title="Erreur de chargement" message={fetchError} />
+            : <EmptyState icon="account-group" title="Aucun utilisateur" message="Aucun résultat pour cette recherche." />
+          }
           ListFooterComponent={isLoadingMore ? <ActivityIndicator color={C.primary} style={{ marginVertical: 16 }} /> : null}
         />
       )}

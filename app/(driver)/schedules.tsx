@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -34,53 +34,55 @@ export default function DriverSchedulesScreen() {
   const [groups, setGroups] = useState<DayGroup[]>([]);
   const [lineNames, setLineNames] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  useEffect(() => {
-    const loadAll = async () => {
-      setIsLoading(true);
-      try {
-        const [schedRes, lineRes] = await Promise.all([
-          ScheduleService.list({ page_size: 200 }),
-          apiClient.get(ENDPOINTS.LINES.LIST, { params: { page_size: 200 } }),
-        ]);
+  const loadAll = useCallback(async (refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    else setIsLoading(true);
+    try {
+      const [schedRes, lineRes] = await Promise.all([
+        ScheduleService.list({ page_size: 200 }),
+        apiClient.get(ENDPOINTS.LINES.LIST, { params: { page_size: 200 } }),
+      ]);
 
-        const items: Schedule[] = schedRes.results ?? [];
-        const linesMap: Record<string, string> = {};
-        ((lineRes.data.results ?? lineRes.data) as any[]).forEach((l: any) => {
-          linesMap[l.id] = l.code || l.name;
+      const items: Schedule[] = schedRes.results ?? [];
+      const linesMap: Record<string, string> = {};
+      ((lineRes.data.results ?? lineRes.data) as any[]).forEach((l: any) => {
+        linesMap[l.id] = l.code || l.name;
+      });
+      setLineNames(linesMap);
+
+      // Group by day, sort days starting from today
+      const byDay: Record<number, Schedule[]> = {};
+      items.forEach((s) => {
+        if (!byDay[s.day_of_week]) byDay[s.day_of_week] = [];
+        byDay[s.day_of_week].push(s);
+      });
+
+      // Sort schedules within each day by departure_time
+      Object.values(byDay).forEach((arr) =>
+        arr.sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''))
+      );
+
+      // Reorder days: today first, then upcoming, then past
+      const sortedDays = Object.keys(byDay)
+        .map(Number)
+        .sort((a, b) => {
+          const da = (a - TODAY + 7) % 7;
+          const db = (b - TODAY + 7) % 7;
+          return da - db;
         });
-        setLineNames(linesMap);
 
-        // Group by day, sort days starting from today
-        const byDay: Record<number, Schedule[]> = {};
-        items.forEach((s) => {
-          if (!byDay[s.day_of_week]) byDay[s.day_of_week] = [];
-          byDay[s.day_of_week].push(s);
-        });
-
-        // Sort schedules within each day by departure_time
-        Object.values(byDay).forEach((arr) =>
-          arr.sort((a, b) => (a.start_time ?? '').localeCompare(b.start_time ?? ''))
-        );
-
-        // Reorder days: today first, then upcoming, then past
-        const sortedDays = Object.keys(byDay)
-          .map(Number)
-          .sort((a, b) => {
-            const da = (a - TODAY + 7) % 7;
-            const db = (b - TODAY + 7) % 7;
-            return da - db;
-          });
-
-        setGroups(sortedDays.map((day) => ({ day, schedules: byDay[day] })));
-      } catch {
-        setGroups([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadAll();
+      setGroups(sortedDays.map((day) => ({ day, schedules: byDay[day] })));
+    } catch {
+      setGroups([]);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
   }, []);
+
+  useEffect(() => { loadAll(); }, [loadAll]);
 
   if (isLoading) {
     return (
@@ -120,6 +122,7 @@ export default function DriverSchedulesScreen() {
         data={groups}
         keyExtractor={(item) => String(item.day)}
         contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => loadAll(true)} tintColor="#06B6D4" colors={['#06B6D4']} />}
         ListHeaderComponent={
           <GlassCard style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 }}>
             <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.1)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)', alignItems: 'center', justifyContent: 'center' }}>

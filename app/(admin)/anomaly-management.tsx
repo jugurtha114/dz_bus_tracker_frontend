@@ -39,13 +39,25 @@ export default function AnomalyManagementScreen() {
 
   useEffect(() => { initialLoad(); }, [fetchFn]);
 
-  const handleResolve = async (id: string) => {
-    try {
-      await AnomalyService.resolve(id);
-      refresh();
-    } catch {
-      Alert.alert('Erreur', 'Impossible de résoudre cette anomalie.');
-    }
+  const handleResolve = (id: string) => {
+    Alert.alert(
+      'Résoudre l\'anomalie',
+      'Marquer cette anomalie comme résolue ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Résoudre',
+          onPress: async () => {
+            try {
+              await AnomalyService.resolve(id);
+              refresh();
+            } catch {
+              Alert.alert('Erreur', 'Impossible de résoudre cette anomalie.');
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (

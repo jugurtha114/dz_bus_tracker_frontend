@@ -22,7 +22,9 @@ function mapTrip(raw: any): Trip {
     duration_seconds: raw.duration_seconds ?? undefined,
     distance_km: raw.distance != null ? parseFloat(raw.distance) : raw.distance_km,
     passenger_count: raw.max_passengers ?? raw.passenger_count ?? 0,
-    max_passenger_count: raw.max_passengers ?? raw.max_passenger_count ?? undefined,
+    // Bus capacity is not included in the trip API response — leave undefined so
+    // the fill-rate bar in trip detail is not shown with an incorrect 100% ratio.
+    max_passenger_count: undefined,
     earnings: raw.earnings ?? undefined,
     created_at: raw.created_at,
   };

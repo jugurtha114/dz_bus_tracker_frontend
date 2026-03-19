@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -204,105 +204,102 @@ export default function DriverPerformanceScreen() {
   const router = useRouter();
   const [state, setState] = useState<PerfState | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const cancelledRef = useRef(false);
+
+  const load = useCallback(async (refreshing = false) => {
+    cancelledRef.current = false;
+    if (refreshing) setIsRefreshing(true);
+    else setLoading(true);
+    try {
+      const [profileRes, perfRes, tripsRes, recentTripsRes] = await Promise.allSettled([
+        DriverService.getMyProfile(),
+        apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } }),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 50, ordering: '-start_time' } }),
+      ]);
+
+      if (cancelledRef.current) return;
+
+      const driver = profileRes.status === 'fulfilled' ? profileRes.value : null;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const perfRaw: any =
+        perfRes.status === 'fulfilled'
+          ? Array.isArray(perfRes.value.data)
+            ? perfRes.value.data[0]
+            : (perfRes.value.data?.results?.[0] ?? perfRes.value.data)
+          : null;
+
+      const totalTrips =
+        tripsRes.status === 'fulfilled'
+          ? (tripsRes.value.data?.count ?? 0)
+          : 0;
+
+      // Build week chart data from recent trips (current week)
+      const weekBuckets: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+      if (recentTripsRes.status === 'fulfilled') {
+        const recentList = recentTripsRes.value.data?.results ?? recentTripsRes.value.data ?? [];
+        const now = new Date();
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - now.getDay()); // Sunday
+        weekStart.setHours(0, 0, 0, 0);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        for (const t of recentList as any[]) {
+          const d = new Date(t.start_time ?? t.started_at);
+          if (d >= weekStart) weekBuckets[d.getDay()] = (weekBuckets[d.getDay()] ?? 0) + 1;
+        }
+      }
+      const weekData: WeekEntry[] = DAY_LABELS.map((label, i) => ({ day: label, trips: weekBuckets[i] ?? 0 }));
+
+      const perf: DriverPerformance = {
+        total_trips: totalTrips,
+        total_distance: perfRaw?.total_distance ?? 0,
+        average_rating: driver ? parseFloat(String(driver.rating ?? 0)) : 0,
+        on_time_percentage: perfRaw?.on_time_percentage ?? 0,
+        total_passengers: perfRaw?.total_passengers ?? 0,
+        this_month_trips: perfRaw?.this_month_trips ?? 0,
+        this_month_earnings: perfRaw?.this_month_earnings ?? 0,
+      };
+
+      const score = computeScore(perf);
+      const efficiencyPct =
+        perf.total_passengers > 0
+          ? Math.min(100, Math.round((perf.total_passengers / Math.max(1, perf.total_trips * 40)) * 100))
+          : 0;
+
+      setState({
+        score,
+        onTime: Math.round(perf.on_time_percentage),
+        safety: Math.min(10, parseFloat((perf.average_rating * 2).toFixed(1))),
+        rating: parseFloat(String(perf.average_rating ?? 0)),
+        efficiency: efficiencyPct,
+        streak: perfRaw?.streak_days ?? 0,
+        totalTrips: perf.total_trips,
+        rank: perfRaw?.rank,
+        weekData,
+      });
+    } catch {
+      // Show zeros on error
+      if (!cancelledRef.current) setState({
+        score: 0, onTime: 0, safety: 0, rating: 0,
+        efficiency: 0, streak: 0, totalTrips: 0,
+        weekData: DAY_LABELS.map((day) => ({ day, trips: 0 })),
+      });
+    } finally {
+      if (!cancelledRef.current) { setLoading(false); setIsRefreshing(false); }
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      try {
-        const [profileRes, perfRes, tripsRes, recentTripsRes] = await Promise.allSettled([
-          DriverService.getMyProfile(),
-          apiClient.get(ENDPOINTS.DRIVERS.PERFORMANCE),
-          apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 1 } }),
-          apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { page_size: 50, ordering: '-start_time' } }),
-        ]);
-
-        if (cancelled) return;
-
-        const driver = profileRes.status === 'fulfilled' ? profileRes.value : null;
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const perfRaw: any =
-          perfRes.status === 'fulfilled'
-            ? Array.isArray(perfRes.value.data)
-              ? perfRes.value.data[0]
-              : (perfRes.value.data?.results?.[0] ?? perfRes.value.data)
-            : null;
-
-        const totalTrips =
-          tripsRes.status === 'fulfilled'
-            ? (tripsRes.value.data?.count ?? 0)
-            : 0;
-
-        // Build week chart data from recent trips (current week)
-        const weekBuckets: Record<number, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-        if (recentTripsRes.status === 'fulfilled') {
-          const recentList = recentTripsRes.value.data?.results ?? recentTripsRes.value.data ?? [];
-          const now = new Date();
-          const weekStart = new Date(now);
-          weekStart.setDate(now.getDate() - now.getDay()); // Sunday
-          weekStart.setHours(0, 0, 0, 0);
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          for (const t of recentList as any[]) {
-            const d = new Date(t.start_time ?? t.started_at);
-            if (d >= weekStart) weekBuckets[d.getDay()] = (weekBuckets[d.getDay()] ?? 0) + 1;
-          }
-        }
-        const weekData: WeekEntry[] = DAY_LABELS.map((label, i) => ({ day: label, trips: weekBuckets[i] ?? 0 }));
-
-        const perf: DriverPerformance = {
-          total_trips: totalTrips,
-          total_distance: perfRaw?.total_distance ?? 0,
-          average_rating: driver ? parseFloat(String(driver.rating ?? 0)) : 0,
-          on_time_percentage: perfRaw?.on_time_percentage ?? 0,
-          total_passengers: perfRaw?.total_passengers ?? 0,
-          this_month_trips: perfRaw?.this_month_trips ?? 0,
-          this_month_earnings: perfRaw?.this_month_earnings ?? 0,
-        };
-
-        const score = computeScore(perf);
-        const efficiencyPct =
-          perf.total_passengers > 0
-            ? Math.min(100, Math.round((perf.total_passengers / Math.max(1, perf.total_trips * 40)) * 100))
-            : 0;
-
-        setState({
-          score,
-          onTime: Math.round(perf.on_time_percentage),
-          safety: Math.min(10, parseFloat((perf.average_rating * 2).toFixed(1))),
-          rating: parseFloat(String(perf.average_rating ?? 0)),
-          efficiency: efficiencyPct,
-          streak: perfRaw?.streak_days ?? 0,
-          totalTrips: perf.total_trips,
-          rank: perfRaw?.rank,
-          weekData,
-        });
-      } catch {
-        // Show zeros on error
-        setState({
-          score: 0,
-          onTime: 0,
-          safety: 0,
-          rating: 0,
-          efficiency: 0,
-          streak: 0,
-          totalTrips: 0,
-          weekData: DAY_LABELS.map((day) => ({ day, trips: 0 })),
-        });
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
     load();
-    return () => { cancelled = true; };
-  }, []);
+    return () => { cancelledRef.current = true; };
+  }, [load]);
 
   const s = state;
 
   return (
-    <ScreenContainer scrollable>
+    <ScreenContainer scrollable onRefresh={() => load(true)} refreshing={isRefreshing}>
       <AppBar title="Performances" showBack variant="glass" />
 
       <View style={styles.content}>
@@ -369,21 +366,21 @@ export default function DriverPerformanceScreen() {
           />
         </View>
 
-        {/* ── Leaderboard card ───────────────────────────────────────────────── */}
+        {/* ── Passenger reviews card ─────────────────────────────────────────── */}
         <GlassCard variant="primary" style={styles.leaderboardCard}>
           <View style={styles.leaderboardLeft}>
             <View style={styles.rankBadge}>
-              <MaterialCommunityIcons name="trophy-outline" size={20} color={C.amber} />
-              {s?.rank != null && (
-                <Text style={styles.rankNumber}>#{s.rank}</Text>
+              <MaterialCommunityIcons name="star-outline" size={20} color={C.amber} />
+              {s?.rating != null && s.rating > 0 && (
+                <Text style={styles.rankNumber}>{s.rating.toFixed(1)}</Text>
               )}
             </View>
             <View style={styles.leaderboardTextBlock}>
-              <Text style={styles.leaderboardTitle}>Classement Général</Text>
+              <Text style={styles.leaderboardTitle}>Avis passagers</Text>
               <Text style={styles.leaderboardSub}>
-                {s?.rank != null
-                  ? `Rang #${s.rank} dans le classement global`
-                  : 'Consultez votre position dans le classement'}
+                {s?.rating != null && s.rating > 0
+                  ? `Note moyenne de ${s.rating.toFixed(1)} / 5`
+                  : 'Consultez les avis de vos passagers'}
               </Text>
             </View>
           </View>
@@ -391,7 +388,7 @@ export default function DriverPerformanceScreen() {
             style={styles.leaderboardBtn}
             onPress={() => router.push('/(driver)/ratings' as never)}
             accessibilityRole="button"
-            accessibilityLabel="Voir le classement"
+            accessibilityLabel="Voir mes avis passagers"
           >
             <Text style={styles.leaderboardBtnText}>Voir</Text>
           </TouchableOpacity>

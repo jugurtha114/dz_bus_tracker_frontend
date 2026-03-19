@@ -36,17 +36,29 @@ export default function DriverApprovalScreen() {
   );
   useEffect(() => { initialLoad(); }, []);
 
-  const handleApprove = async (id: string) => {
-    setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
-    try {
-      await DriverService.approve(id);
-      removeDriver(id);
-      refresh();
-    } catch {
-      Alert.alert('Erreur', "Impossible d'approuver ce chauffeur. Vérifiez votre connexion.");
-    } finally {
-      setLoadingIds((prev) => ({ ...prev, [id]: null }));
-    }
+  const handleApprove = (id: string, name: string) => {
+    Alert.alert(
+      'Approuver le chauffeur',
+      `Confirmer l'approbation de ${name} ?`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Approuver',
+          onPress: async () => {
+            setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
+            try {
+              await DriverService.approve(id);
+              removeDriver(id);
+              refresh();
+            } catch {
+              Alert.alert('Erreur', "Impossible d'approuver ce chauffeur. Vérifiez votre connexion.");
+            } finally {
+              setLoadingIds((prev) => ({ ...prev, [id]: null }));
+            }
+          },
+        },
+      ]
+    );
   };
 
   const openRejectModal = (driver: Driver) => {
@@ -113,7 +125,7 @@ export default function DriverApprovalScreen() {
 
         <View className="flex-row gap-2 pt-1">
           <TouchableOpacity
-            onPress={() => handleApprove(item.id)}
+            onPress={() => handleApprove(item.id, name)}
             disabled={isLoading}
             className="flex-1 bg-primary/15 border border-primary/30 py-2 rounded-lg items-center min-h-[44px] justify-center"
             accessibilityLabel="Approuver le chauffeur"

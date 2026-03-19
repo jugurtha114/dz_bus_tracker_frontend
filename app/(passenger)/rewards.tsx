@@ -20,14 +20,19 @@ export default function RewardsScreen() {
   const router = useRouter();
   const { reputation, currency, setReputation, setCurrency, rewards, setRewards } = useGamificationStore();
   const [isLoading, setIsLoading] = React.useState(!reputation && !currency);
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
 
-  useEffect(() => {
+  const load = React.useCallback((refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    else setIsLoading(true);
     Promise.all([
       GamificationService.getMyReputation().then(setReputation),
       GamificationService.getMyCurrency().then(setCurrency),
       GamificationService.getRewards().then(setRewards),
-    ]).catch(() => {}).finally(() => setIsLoading(false));
-  }, []);
+    ]).catch(() => {}).finally(() => { setIsLoading(false); setIsRefreshing(false); });
+  }, [setReputation, setCurrency, setRewards]);
+
+  useEffect(() => { load(); }, [load]);
 
   const level = reputation?.level ?? 'bronze';
   const levelColor = levelColors[level];
@@ -39,7 +44,7 @@ export default function RewardsScreen() {
   if (isLoading) {
     return (
       <ScreenContainer>
-        <AppBar title="Récompenses" variant="glass" />
+        <AppBar title="Récompenses" showBack variant="glass" />
         <View style={{ padding: 16, gap: 12 }}>
           <SkeletonLoader height={140} borderRadius={14} />
           <SkeletonLoader height={72} borderRadius={14} />
@@ -50,8 +55,8 @@ export default function RewardsScreen() {
   }
 
   return (
-    <ScreenContainer scrollable>
-      <AppBar title="Récompenses" variant="glass" />
+    <ScreenContainer scrollable onRefresh={() => load(true)} refreshing={isRefreshing}>
+      <AppBar title="Récompenses" showBack variant="glass" />
       <View className="px-4 pt-4 gap-4">
         {/* Reputation Card */}
         <GlassCard variant="primary" className="p-5 gap-4">

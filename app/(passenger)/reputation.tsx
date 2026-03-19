@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
@@ -27,7 +27,14 @@ const LEVEL_NEXT: Record<string, string> = {
 
 export default function ReputationScreen() {
   const { reputation, setReputation } = useGamificationStore();
-  useEffect(() => { GamificationService.getMyReputation().then(setReputation).catch(() => {}); }, []);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const load = useCallback((refreshing = false) => {
+    if (refreshing) setIsRefreshing(true);
+    GamificationService.getMyReputation().then(setReputation).catch(() => {}).finally(() => { if (refreshing) setIsRefreshing(false); });
+  }, [setReputation]);
+
+  useEffect(() => { load(); }, [load]);
 
   const level = reputation?.level ?? 'bronze';
   const color = LEVEL_COLORS[level];
@@ -39,7 +46,7 @@ export default function ReputationScreen() {
   const isPlatinum = level === 'platinum';
 
   return (
-    <ScreenContainer scrollable>
+    <ScreenContainer scrollable onRefresh={() => load(true)} refreshing={isRefreshing}>
       <AppBar title="Ma réputation" showBack variant="glass" />
       <View className="px-4 pt-4 gap-4">
         {/* Hero Card */}

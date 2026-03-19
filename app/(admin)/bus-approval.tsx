@@ -36,17 +36,29 @@ export default function BusApprovalScreen() {
   );
   useEffect(() => { initialLoad(); }, []);
 
-  const handleApprove = async (id: string) => {
-    setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
-    try {
-      await BusService.approve(id);
-      removeBus(id);
-      refresh();
-    } catch {
-      Alert.alert('Erreur', "Impossible d'approuver ce bus. Vérifiez votre connexion.");
-    } finally {
-      setLoadingIds((prev) => ({ ...prev, [id]: null }));
-    }
+  const handleApprove = (id: string, plate: string) => {
+    Alert.alert(
+      'Approuver le bus',
+      `Confirmer l'approbation du bus ${plate} ?`,
+      [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Approuver',
+          onPress: async () => {
+            setLoadingIds((prev) => ({ ...prev, [id]: 'approve' }));
+            try {
+              await BusService.approve(id);
+              removeBus(id);
+              refresh();
+            } catch {
+              Alert.alert('Erreur', "Impossible d'approuver ce bus. Vérifiez votre connexion.");
+            } finally {
+              setLoadingIds((prev) => ({ ...prev, [id]: null }));
+            }
+          },
+        },
+      ]
+    );
   };
 
   const openRejectModal = (bus: Bus) => {
@@ -58,10 +70,11 @@ export default function BusApprovalScreen() {
 
   const confirmReject = async () => {
     if (!rejectTargetId) return;
+    const targetId = rejectTargetId;
     setIsRejecting(true);
     try {
-      await BusService.reject(rejectTargetId, rejectReason.trim() || 'Non conforme');
-      removeBus(rejectTargetId);
+      await BusService.reject(targetId, rejectReason.trim() || 'Non conforme');
+      removeBus(targetId);
       setShowRejectModal(false);
       setRejectTargetId(null);
       refresh();
@@ -69,7 +82,7 @@ export default function BusApprovalScreen() {
       Alert.alert('Erreur', 'Impossible de rejeter ce bus. Vérifiez votre connexion.');
     } finally {
       setIsRejecting(false);
-      setLoadingIds((prev) => ({ ...prev, [rejectTargetId ?? '']: null }));
+      setLoadingIds((prev) => ({ ...prev, [targetId]: null }));
     }
   };
 
@@ -100,7 +113,7 @@ export default function BusApprovalScreen() {
               </View>
               <View className="flex-row gap-2">
                 <TouchableOpacity
-                  onPress={() => handleApprove(item.id)}
+                  onPress={() => handleApprove(item.id, item.license_plate)}
                   disabled={loadingIds[item.id] != null}
                   className="flex-1 bg-primary/15 border border-primary/30 py-2 rounded-lg items-center min-h-[44px] justify-center"
                   accessibilityLabel="Approuver le bus"

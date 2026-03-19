@@ -74,6 +74,10 @@ export default function DriverProfileScreen() {
   };
 
   const handleSave = async () => {
+    if (!editForm.first_name.trim() || !editForm.last_name.trim()) {
+      Alert.alert('Champs requis', 'Le prénom et le nom sont obligatoires.');
+      return;
+    }
     setIsSaving(true);
     try {
       await apiClient.patch(ENDPOINTS.USERS.UPDATE_PROFILE, {

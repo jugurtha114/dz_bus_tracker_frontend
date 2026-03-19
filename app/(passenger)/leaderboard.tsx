@@ -63,15 +63,18 @@ export default function LeaderboardScreen() {
   const { leaderboard, setLeaderboard } = useGamificationStore();
   const [isLoading, setIsLoading] = useState(leaderboard.length === 0);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('weekly');
 
   const load = async (refreshing = false, p: Period = period) => {
     if (refreshing) setIsRefreshing(true);
+    setError(null);
     try {
       const data = await GamificationService.getLeaderboard(p);
       setLeaderboard(data);
-    } catch {}
-    finally {
+    } catch {
+      setError('Impossible de charger le classement. Tirez vers le bas pour réessayer.');
+    } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
@@ -153,7 +156,12 @@ export default function LeaderboardScreen() {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={
-          top3.length === 0 ? (
+          error ? (
+            <View style={{ padding: 24, alignItems: 'center', gap: 8 }}>
+              <MaterialCommunityIcons name="wifi-off" size={32} color="#64748b" />
+              <Text style={{ color: '#64748b', fontSize: 13, textAlign: 'center' }}>{error}</Text>
+            </View>
+          ) : top3.length === 0 ? (
             <EmptyState icon="trophy-outline" title="Aucun classement" message="Aucun classement disponible" />
           ) : null
         }
