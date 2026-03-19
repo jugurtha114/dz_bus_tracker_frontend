@@ -32,13 +32,17 @@ function mapTrip(raw: any): Trip {
 
 export const TrackingService = {
   async getTrips(params?: Record<string, unknown>): Promise<PaginatedResponse<Trip>> {
-    const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params });
+    const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIPS, {
+      params: { expand_bus: true, expand_line: true, ...params },
+    });
     return { ...data, results: (data.results ?? []).map(mapTrip) };
   },
 
   async getActiveTrip(): Promise<Trip | null> {
     try {
-      const { data } = await apiClient.get(ENDPOINTS.TRACKING.ACTIVE_TRIP);
+      const { data } = await apiClient.get(ENDPOINTS.TRACKING.ACTIVE_TRIP, {
+        params: { expand_bus: true, expand_line: true },
+      });
       // Returns paginated list — take first result
       const raw = data?.results?.[0] ?? (Array.isArray(data) ? data[0] : data);
       return raw?.id ? mapTrip(raw) : null;
@@ -48,12 +52,19 @@ export const TrackingService = {
   },
 
   async getTripById(id: string): Promise<Trip> {
-    const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIP_DETAIL(id));
+    const { data } = await apiClient.get(ENDPOINTS.TRACKING.TRIP_DETAIL(id), {
+      params: { expand_bus: true, expand_line: true },
+    });
     return mapTrip(data);
   },
 
   async startTrip(payload: StartTripPayload): Promise<Trip> {
-    const { data } = await apiClient.post(ENDPOINTS.TRACKING.START_TRIP, payload);
+    const postData = await apiClient.post(ENDPOINTS.TRACKING.START_TRIP, payload);
+    // Re-fetch with expand params so bus_details/line_details are populated
+    const { data } = await apiClient.get(
+      ENDPOINTS.TRACKING.TRIP_DETAIL(postData.data.id),
+      { params: { expand_bus: true, expand_line: true } }
+    );
     return mapTrip(data);
   },
 
@@ -83,7 +94,9 @@ export const TrackingService = {
   },
 
   async getWaitingReports(params?: Record<string, unknown>): Promise<PaginatedResponse<WaitingReport>> {
-    const { data } = await apiClient.get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params });
+    const { data } = await apiClient.get(ENDPOINTS.TRACKING.WAITING_REPORTS, {
+      params: { expand_stop: true, ...params },
+    });
     return data;
   },
 };

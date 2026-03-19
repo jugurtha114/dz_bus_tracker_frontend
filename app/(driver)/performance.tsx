@@ -274,7 +274,7 @@ export default function DriverPerformanceScreen() {
         safety: Math.min(10, parseFloat((perf.average_rating * 2).toFixed(1))),
         rating: parseFloat(String(perf.average_rating ?? 0)),
         efficiency: efficiencyPct,
-        streak: perfRaw?.streak_days ?? 0,
+        streak: perfRaw?.current_streak ?? perfRaw?.streak_days ?? 0,
         totalTrips: perf.total_trips,
         rank: perfRaw?.rank,
         weekData,

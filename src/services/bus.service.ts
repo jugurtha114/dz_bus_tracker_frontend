@@ -52,11 +52,8 @@ export const BusService = {
 
   async getMyBuses(): Promise<Bus[]> {
     try {
-      // Get driver profile to find driver ID, then filter buses
-      const { data: profile } = await apiClient.get(ENDPOINTS.DRIVERS.MY_PROFILE);
-      const driverId = profile?.id;
-      if (!driverId) return [];
-      const { data } = await apiClient.get(ENDPOINTS.BUSES.MY_BUSES, { params: { driver: driverId } });
+      // Backend automatically filters buses to the authenticated driver's own buses
+      const { data } = await apiClient.get(ENDPOINTS.BUSES.LIST);
       return Array.isArray(data) ? data : (data?.results ?? []);
     } catch {
       return [];

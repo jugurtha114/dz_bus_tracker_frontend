@@ -198,9 +198,13 @@ export default function BusTrackingScreen() {
     const line = getLine(bus.current_line);
     if (!line) return { routeCoords: undefined, lineStops: undefined, line: undefined };
 
-    const resolved = (line.stops ?? [])
-      .map((stopId) => allStops.find((s) => s.id === stopId))
-      .filter((s): s is NonNullable<typeof s> => !!s && s.latitude != null && s.longitude != null);
+    // line.stops is null when backend didn't receive ?expand_stops=true.
+    // Fall back to allStops (populated from LineService.getById stops_details fetch).
+    const resolved: Stop[] = (line.stops?.length
+      ? line.stops
+          .map((stopId) => allStops.find((s) => s.id === stopId))
+          .filter((s): s is Stop => !!s && s.latitude != null && s.longitude != null)
+      : allStops.filter((s): s is Stop => s.latitude != null && s.longitude != null));
 
     if (resolved.length < 2) return { routeCoords: undefined, lineStops: undefined, line };
     const coords: [number, number][] = resolved.map((s) => [s.latitude, s.longitude]);
