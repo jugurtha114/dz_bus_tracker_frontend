@@ -18,6 +18,17 @@ import { ENDPOINTS } from '../../src/api/endpoints';
 export default function DriverProfileScreen() {
   const router = useRouter();
   const { user, logout, setUser } = useAuthStore();
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Déconnexion',
+      'Voulez-vous vraiment vous déconnecter ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Déconnecter', style: 'destructive', onPress: logout },
+      ]
+    );
+  };
   const [showEdit, setShowEdit] = useState(false);
   const [editForm, setEditForm] = useState({ first_name: '', last_name: '', phone: '' });
   const [isSaving, setIsSaving] = useState(false);
@@ -160,7 +171,7 @@ export default function DriverProfileScreen() {
           ))}
         </GlassCard>
 
-        <DangerButton label="Se déconnecter" onPress={logout} icon="logout" />
+        <DangerButton label="Se déconnecter" onPress={handleLogout} icon="logout" />
       </View>
 
       {/* Edit Profile Modal */}

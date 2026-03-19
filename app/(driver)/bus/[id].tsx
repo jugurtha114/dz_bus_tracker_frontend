@@ -63,11 +63,16 @@ export default function BusDetailScreen() {
 
   const handleSave = async () => {
     if (!id) return;
+    const cap = parseInt(capacity, 10);
+    if (capacity.trim() && (isNaN(cap) || cap <= 0)) {
+      Alert.alert('Valeur invalide', 'La capacité doit être un nombre supérieur à 0.');
+      return;
+    }
     setIsSaving(true);
     try {
       const updated = await BusService.update(id, {
         model,
-        capacity: parseInt(capacity, 10) || bus?.capacity,
+        capacity: !isNaN(cap) && cap > 0 ? cap : bus?.capacity,
       } as any);
       setBus(updated);
       setIsEditing(false);
