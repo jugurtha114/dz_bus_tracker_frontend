@@ -136,11 +136,14 @@ export default function DriverTrackingScreen() {
     activeTrip?.passenger_count ?? 0
   );
   const passengerSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Ref tracks the latest count so rapid taps don't stale-close over an old value
+  const passengerCountRef = useRef(activeTrip?.passenger_count ?? 0);
 
   const updatePassengers = useCallback(
     (delta: number) => {
       if (!activeTrip) return;
-      const next = Math.max(0, passengerCount + delta);
+      const next = Math.max(0, passengerCountRef.current + delta);
+      passengerCountRef.current = next;
       setPassengerCount(next);
       if (passengerSyncTimer.current) clearTimeout(passengerSyncTimer.current);
       passengerSyncTimer.current = setTimeout(() => {
@@ -149,12 +152,12 @@ export default function DriverTrackingScreen() {
           // Backend: POST /buses/{id}/update_passenger_count/ with { count }
           // TripUpdateSerializer only allows end_time/end_stop/notes — do NOT patch trip directly
           apiClient
-            .post(ENDPOINTS.BUSES.UPDATE_PASSENGER_COUNT(busId), { count: next })
+            .post(ENDPOINTS.BUSES.UPDATE_PASSENGER_COUNT(busId), { count: passengerCountRef.current })
             .catch(() => {});
         }
       }, 1000);
     },
-    [activeTrip, passengerCount]
+    [activeTrip]
   );
 
   // Cleanup on unmount

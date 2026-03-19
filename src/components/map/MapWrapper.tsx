@@ -52,6 +52,24 @@ function occPct(bus: Bus): number {
 }
 
 export function MapWrapper(props: Props) {
+  // Hooks must be called unconditionally (before any conditional return)
+  const mapRef = React.useRef<any>(null);
+
+  // Follow selected bus — animate camera when followBusId changes (native only)
+  React.useEffect(() => {
+    if (Platform.OS === 'web' || !props.followBusId || !mapRef.current) return;
+    const bus = props.buses.find((b) => b.id === props.followBusId);
+    if (bus?.latitude != null && bus?.longitude != null) {
+      mapRef.current.animateToRegion({
+        latitude: bus.latitude as number,
+        longitude: bus.longitude as number,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }, 600);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.followBusId]);
+
   if (Platform.OS === 'web') {
     // Map native lat/lng field names to the ones WebMapView expects
     const webBuses = props.buses.map((b) => ({
@@ -91,22 +109,6 @@ export function MapWrapper(props: Props) {
   const { RoutePolyline } = require('./RoutePolyline') as typeof import('./RoutePolyline');
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { StopMarker } = require('./StopMarker') as typeof import('./StopMarker');
-  const mapRef = React.useRef<any>(null);
-
-  // Follow selected bus — animate camera when followBusId changes
-  React.useEffect(() => {
-    if (!props.followBusId || !mapRef.current) return;
-    const bus = props.buses.find((b) => b.id === props.followBusId);
-    if (bus?.latitude != null && bus?.longitude != null) {
-      mapRef.current.animateToRegion({
-        latitude: bus.latitude as number,
-        longitude: bus.longitude as number,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-      }, 600);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.followBusId]);
 
   const routeCoordinates = props.routeCoords?.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
 
