@@ -189,6 +189,7 @@ export default function StopDetailScreen() {
                 <TouchableOpacity
                   key={line.id}
                   onPress={() => router.push(`/(passenger)/line/${line.id}` as never)}
+                  hitSlop={{ top: 8, bottom: 8, left: 0, right: 0 }}
                   style={{
                     backgroundColor: `${line.color || C.primary}15`,
                     borderRadius: 10, borderWidth: 1.5,
@@ -197,6 +198,7 @@ export default function StopDetailScreen() {
                     flexDirection: 'row', alignItems: 'center', gap: 6,
                   }}
                   accessibilityLabel={`Ligne ${line.code}`}
+                  accessibilityRole="button"
                 >
                   <Text style={{ color: line.color || C.primary, fontSize: 13, fontWeight: '800', letterSpacing: 0.3 }}>
                     L{line.code}

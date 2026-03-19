@@ -187,7 +187,7 @@ export default function SearchScreen() {
             onSubmitEditing={() => doSearch(query)}
           />
           {query.length > 0 && (
-            <TouchableOpacity onPress={handleClear} accessibilityLabel="Effacer" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <TouchableOpacity onPress={handleClear} accessibilityLabel="Effacer" accessibilityRole="button" hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}>
               <MaterialCommunityIcons name="close-circle" size={16} color="#475569" />
             </TouchableOpacity>
           )}

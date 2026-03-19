@@ -179,7 +179,7 @@ export default function UserManagementScreen() {
             style={{ flex: 1, color: C.text, fontSize: 14 }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Effacer la recherche">
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 13, bottom: 13, left: 13, right: 13 }} accessibilityLabel="Effacer la recherche" accessibilityRole="button">
               <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
             </TouchableOpacity>
           )}

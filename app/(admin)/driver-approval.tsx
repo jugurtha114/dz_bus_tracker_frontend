@@ -183,7 +183,7 @@ export default function DriverApprovalScreen() {
           <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>Rejeter le chauffeur</Text>
-              <TouchableOpacity onPress={() => setShowRejectModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+              <TouchableOpacity onPress={() => setShowRejectModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>

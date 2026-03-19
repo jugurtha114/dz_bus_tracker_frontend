@@ -124,6 +124,7 @@ export function DrawerMenu({ visible, onClose, items, user }: DrawerMenuProps) {
           style={styles.closeButton}
           accessibilityLabel="Fermer le menu"
           accessibilityRole="button"
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
         >
           <MaterialCommunityIcons name="close" size={20} color="#94a3b8" />
         </TouchableOpacity>

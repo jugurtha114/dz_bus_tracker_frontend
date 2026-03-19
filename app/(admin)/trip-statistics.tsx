@@ -184,6 +184,8 @@ export default function TripStatisticsScreen() {
             {/* Refresh button */}
             <TouchableOpacity
               onPress={handleRefresh}
+              accessibilityLabel="Actualiser les statistiques"
+              accessibilityRole="button"
               style={{ height: 44, borderRadius: 12, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
             >
               <MaterialCommunityIcons name="refresh" size={18} color={C.primary} />

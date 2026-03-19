@@ -75,6 +75,7 @@ export default function AnomalyManagementScreen() {
           <TouchableOpacity
             key={tab.key}
             onPress={() => setActiveTab(tab.key)}
+            hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }}
             style={{
               paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20,
               backgroundColor: activeTab === tab.key ? C.primary : 'rgba(13,31,53,0.70)',

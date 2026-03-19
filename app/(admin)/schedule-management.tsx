@@ -269,7 +269,7 @@ export default function ScheduleManagementScreen() {
             <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>{editingSchedule ? 'Modifier horaire' : 'Nouvel horaire'}</Text>
-                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                   <MaterialCommunityIcons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>
@@ -282,6 +282,9 @@ export default function ScheduleManagementScreen() {
                     <TouchableOpacity
                       key={l.id}
                       onPress={() => setField('line')(l.id)}
+                      hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ligne ${l.code}`}
                       style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: form.line === l.id ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: form.line === l.id ? C.primary : C.border }}
                     >
                       <Text style={{ color: form.line === l.id ? '#030D1A' : C.text, fontWeight: '600', fontSize: 13 }}>{l.code}</Text>

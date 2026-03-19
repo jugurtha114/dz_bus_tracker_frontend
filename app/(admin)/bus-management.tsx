@@ -293,7 +293,7 @@ export default function AdminBusManagementScreen() {
             style={{ flex: 1, color: C.text, fontSize: 14 }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Effacer la recherche">
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 13, bottom: 13, left: 13, right: 13 }} accessibilityLabel="Effacer la recherche" accessibilityRole="button">
               <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
             </TouchableOpacity>
           )}
@@ -306,6 +306,9 @@ export default function AdminBusManagementScreen() {
           <TouchableOpacity
             key={tab}
             onPress={() => setActiveTab(tab)}
+            hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }}
+            accessibilityRole="button"
+            accessibilityLabel={tab}
             style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border }}
           >
             <Text style={{ color: activeTab === tab ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 13 }}>{tab}</Text>
@@ -351,7 +354,7 @@ export default function AdminBusManagementScreen() {
           <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, gap: 16, borderTopWidth: 1, borderColor: C.border }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>Nouveau bus</Text>
-              <TouchableOpacity onPress={() => { setShowCreate(false); setForm(EMPTY_FORM); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+              <TouchableOpacity onPress={() => { setShowCreate(false); setForm(EMPTY_FORM); }} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>
@@ -376,7 +379,7 @@ export default function AdminBusManagementScreen() {
           <View style={{ backgroundColor: '#060F1E', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40, borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>Rejeter le bus</Text>
-              <TouchableOpacity onPress={() => setShowRejectModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+              <TouchableOpacity onPress={() => setShowRejectModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>

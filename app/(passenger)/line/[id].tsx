@@ -200,6 +200,7 @@ export default function LineDetailScreen() {
                     onPress={() => router.push(`/(passenger)/stop/${stop.id}` as never)}
                     style={{ flexDirection: 'row', alignItems: 'stretch', minHeight: 48 }}
                     accessibilityLabel={`Arrêt ${stop.name}`}
+                    accessibilityRole="button"
                   >
                     {/* Route line + dot */}
                     <View style={{ width: 24, alignItems: 'center' }}>

@@ -121,6 +121,7 @@ export default function DriverProfileScreen() {
               <TouchableOpacity
                 onPress={handlePickAvatar}
                 disabled={isUploadingAvatar}
+                hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
                 style={{
                   position: 'absolute', bottom: 0, right: 0,
                   width: 26, height: 26, borderRadius: 13,
@@ -129,6 +130,7 @@ export default function DriverProfileScreen() {
                   borderWidth: 2, borderColor: '#030D1A',
                 }}
                 accessibilityLabel="Modifier l'avatar"
+                accessibilityRole="button"
               >
                 {isUploadingAvatar
                   ? <ActivityIndicator size={10} color="#030D1A" />
@@ -182,7 +184,12 @@ export default function DriverProfileScreen() {
               <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)', marginBottom: 4 }} />
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: '#F0F8FF', fontSize: 18, fontWeight: '700' }}>Modifier le profil</Text>
-                <TouchableOpacity onPress={() => setShowEdit(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setShowEdit(false)}
+                  hitSlop={{ top: 11, bottom: 11, left: 11, right: 11 }}
+                  accessibilityLabel="Fermer"
+                  accessibilityRole="button"
+                >
                   <MaterialCommunityIcons name="close" size={22} color="#64748b" />
                 </TouchableOpacity>
               </View>

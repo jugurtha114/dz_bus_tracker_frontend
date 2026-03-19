@@ -214,7 +214,7 @@ export default function LineManagementScreen() {
             style={{ flex: 1, color: C.text, fontSize: 14 }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Effacer la recherche">
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 13, bottom: 13, left: 13, right: 13 }} accessibilityLabel="Effacer la recherche" accessibilityRole="button">
               <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
             </TouchableOpacity>
           )}
@@ -260,7 +260,7 @@ export default function LineManagementScreen() {
             <ScrollView contentContainerStyle={{ padding: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>{editingLine ? 'Modifier la ligne' : 'Nouvelle ligne'}</Text>
-                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                   <MaterialCommunityIcons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>

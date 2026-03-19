@@ -249,7 +249,7 @@ export default function DriverManagementScreen() {
             style={{ flex: 1, color: C.text, fontSize: 14 }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Effacer la recherche">
+            <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 13, bottom: 13, left: 13, right: 13 }} accessibilityLabel="Effacer la recherche" accessibilityRole="button">
               <MaterialCommunityIcons name="close-circle" size={18} color={C.muted} />
             </TouchableOpacity>
           )}
@@ -262,6 +262,9 @@ export default function DriverManagementScreen() {
           <TouchableOpacity
             key={tab}
             onPress={() => setActiveTab(tab)}
+            hitSlop={{ top: 5, bottom: 5, left: 0, right: 0 }}
+            accessibilityRole="button"
+            accessibilityLabel={tab}
             style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border }}
           >
             <Text style={{ color: activeTab === tab ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 13 }}>{tab}</Text>
@@ -301,7 +304,7 @@ export default function DriverManagementScreen() {
               <Text style={{ color: C.text, fontSize: 18, fontWeight: '700' }}>
                 {reasonModalMode === 'reject' ? 'Rejeter le chauffeur' : 'Suspendre le chauffeur'}
               </Text>
-              <TouchableOpacity onPress={() => setShowReasonModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+              <TouchableOpacity onPress={() => setShowReasonModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                 <MaterialCommunityIcons name="close" size={24} color={C.muted} />
               </TouchableOpacity>
             </View>

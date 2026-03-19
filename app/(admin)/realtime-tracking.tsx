@@ -224,7 +224,7 @@ export default function RealtimeTrackingScreen() {
                 <TouchableOpacity
                   onPress={() => setSelectedBusId(null)}
                   style={{ padding: 6 }}
-                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   accessibilityLabel="Désélectionner"
                 >
                   <MaterialCommunityIcons name="close" size={16} color={C.muted} />

@@ -75,6 +75,9 @@ function DateTimeInput({
           <TouchableOpacity
             key={p.label}
             onPress={() => onChange(toIsoLocal(new Date(Date.now() + p.ms)))}
+            hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
+            accessibilityRole="button"
+            accessibilityLabel={p.label}
             style={{
               paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
               backgroundColor: 'rgba(6,182,212,0.10)',
@@ -87,6 +90,9 @@ function DateTimeInput({
         {value.length > 0 && (
           <TouchableOpacity
             onPress={() => onChange('')}
+            hitSlop={{ top: 10, bottom: 10, left: 4, right: 4 }}
+            accessibilityRole="button"
+            accessibilityLabel="Effacer la date"
             style={{
               paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
               backgroundColor: 'rgba(100,116,139,0.10)',
@@ -420,7 +426,7 @@ export default function AdminDisruptionsScreen() {
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 18 }}>
                   {editingDisruption ? 'Modifier perturbation' : 'Nouvelle perturbation'}
                 </Text>
-                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Fermer">
+                <TouchableOpacity onPress={() => setShowModal(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel="Fermer" accessibilityRole="button">
                   <MaterialCommunityIcons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>
@@ -450,6 +456,9 @@ export default function AdminDisruptionsScreen() {
                     <TouchableOpacity
                       key={type}
                       onPress={() => setField('type')(type)}
+                      hitSlop={{ top: 7, bottom: 7, left: 0, right: 0 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={TYPE_LABELS[type]}
                       style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: form.type === type ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: form.type === type ? C.primary : C.border }}
                     >
                       <Text style={{ color: form.type === type ? '#030D1A' : C.muted, fontSize: 12, fontWeight: '600' }}>
@@ -480,6 +489,9 @@ export default function AdminDisruptionsScreen() {
                         <TouchableOpacity
                           key={line.id}
                           onPress={() => setForm((f) => ({ ...f, affected_line_id: line.id }))}
+                          hitSlop={{ top: 7, bottom: 7, left: 0, right: 0 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Ligne ${line.code}`}
                           style={{
                             paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
                             backgroundColor: selected ? `${lineColor}22` : 'rgba(13,31,53,0.70)',
