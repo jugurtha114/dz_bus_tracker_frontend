@@ -70,6 +70,9 @@ function ConfirmDialogProvider() {
       message={dialog.message}
       onConfirm={dialog.onConfirm}
       onCancel={dialog.onCancel ?? hideConfirm}
+      confirmLabel={dialog.confirmLabel}
+      cancelLabel={dialog.cancelLabel}
+      danger={dialog.danger}
     />
   );
 }

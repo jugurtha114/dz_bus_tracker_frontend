@@ -58,7 +58,7 @@ export default function DriverRatingsScreen() {
       <PaginatedList
         data={data}
         keyExtractor={(item) => item.id}
-        isLoading={isLoading && !driverId}
+        isLoading={isLoading || !driverId}
         error={error}
         hasMore={hasMore}
         onLoadMore={loadMore}

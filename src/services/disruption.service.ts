@@ -8,11 +8,10 @@ function mapDisruption(raw: any): ServiceDisruption {
   return {
     id: raw.id,
     type: raw.disruption_type ?? raw.type ?? 'other',
-    severity: raw.severity ?? 'medium',
     status: raw.is_active ? 'active' : (raw.status ?? 'resolved'),
     title: raw.title ?? '',
     description: raw.description ?? '',
-    affected_lines: raw.affected_lines ?? (raw.line ? [raw.line] : []),
+    affected_lines: raw.affected_lines ?? (raw.line ? [String(raw.line)] : []),
     affected_stops: raw.affected_stops ?? [],
     starts_at: raw.start_time ?? raw.starts_at ?? raw.created_at ?? '',
     ends_at: raw.end_time ?? raw.ends_at ?? undefined,
@@ -48,7 +47,7 @@ function toBackendPayload(payload: Record<string, any>): Record<string, unknown>
   }
   if ('line' in payload)         out.line = payload.line;
 
-  // severity is a frontend-only field — backend model has no severity column, skip it
+  // severity is not a field on the backend ServiceDisruption model — skip it
   return out;
 }
 

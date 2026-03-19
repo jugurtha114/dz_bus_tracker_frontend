@@ -81,12 +81,12 @@ export default function AnalyticsScreen() {
         {isLoading ? (
           <>
             <View className="flex-row gap-3">
-              <SkeletonLoader width="50%" height={80} className="rounded-xl" />
-              <SkeletonLoader width="50%" height={80} className="rounded-xl" />
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
             </View>
             <View className="flex-row gap-3">
-              <SkeletonLoader width="50%" height={80} className="rounded-xl" />
-              <SkeletonLoader width="50%" height={80} className="rounded-xl" />
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
             </View>
           </>
         ) : (
@@ -105,8 +105,8 @@ export default function AnalyticsScreen() {
         <SectionHeader title="Global" />
         {isLoading ? (
           <View className="flex-row gap-3">
-            <SkeletonLoader width="50%" height={80} className="rounded-xl" />
-            <SkeletonLoader width="50%" height={80} className="rounded-xl" />
+            <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+            <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
           </View>
         ) : (
           <View className="flex-row gap-3">

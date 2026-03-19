@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text } from 'react-native';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { MapControls } from '../../src/components/map/MapControls';
@@ -16,6 +16,7 @@ export default function DriverMapScreen() {
   );
   useActiveBuses();
   const { location: userLocation } = useLocation({ watch: false });
+  const [topBarHeight, setTopBarHeight] = useState(90);
 
   return (
     <View style={{ flex: 1 }}>
@@ -26,12 +27,15 @@ export default function DriverMapScreen() {
         userLocation={userLocation}
         showUserLocation={!!userLocation}
       />
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}
+        onLayout={(e) => setTopBarHeight(e.nativeEvent.layout.height)}
+      >
         <AppBar title="Carte" variant="glass" />
       </View>
       {activeBuses.length > 0 && (
         <View style={{
-          position: 'absolute', top: 100, left: 16, zIndex: 1000,
+          position: 'absolute', top: topBarHeight + 8, left: 16, zIndex: 1000,
           backgroundColor: 'rgba(6,15,30,0.88)', borderRadius: 12,
           borderWidth: 1, borderColor: 'rgba(6,182,212,0.25)',
           paddingHorizontal: 12, paddingVertical: 7,

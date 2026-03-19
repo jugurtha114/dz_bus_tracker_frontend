@@ -22,7 +22,7 @@ export function ConfirmDialog({ visible, title, message, confirmLabel = 'Confirm
     <Modal visible={visible} transparent animationType="fade">
       <BlurView intensity={20} tint="dark" style={{ flex: 1 }}>
         <Pressable className="flex-1" onPress={onCancel} />
-        <View className="absolute inset-0 items-center justify-center px-6">
+        <View className="absolute inset-0 items-center justify-center px-6" pointerEvents="box-none">
           <View className="glass rounded-2xl p-6 w-full max-w-sm gap-4">
             <View className="gap-2">
               <Text className="text-text-primary font-bold text-lg">{title}</Text>

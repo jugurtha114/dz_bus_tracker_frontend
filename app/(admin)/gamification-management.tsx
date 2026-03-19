@@ -309,7 +309,7 @@ export default function GamificationManagementScreen() {
       ) : activeTab === 'leaderboard' ? (
         <FlatList
           data={filteredLeaderboard}
-          keyExtractor={(item) => String(item.rank)}
+          keyExtractor={(item) => String(item.user_id ?? item.rank)}
           renderItem={renderLeaderboardItem}
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={C.primary} />}
           contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}

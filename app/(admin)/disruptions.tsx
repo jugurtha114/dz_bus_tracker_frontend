@@ -13,7 +13,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { DisruptionService } from '../../src/services/disruption.service';
 import { LineService } from '../../src/services/line.service';
-import type { ServiceDisruption, DisruptionType, DisruptionSeverity } from '../../src/types/disruption.types';
+import type { ServiceDisruption, DisruptionType } from '../../src/types/disruption.types';
 import type { Line } from '../../src/types/line.types';
 
 const C = {
@@ -28,35 +28,26 @@ const C = {
   success: '#10B981',
 };
 
-const SEVERITY_COLORS: Record<DisruptionSeverity, string> = {
-  low: '#10B981',
-  medium: '#F59E0B',
-  high: '#EF4444',
-};
-
-const SEVERITY_LABELS: Record<DisruptionSeverity, string> = {
-  low: 'Faible',
-  medium: 'Moyen',
-  high: 'Élevé',
-};
-
 const TYPE_LABELS: Record<DisruptionType, string> = {
-  road_closure: 'Route fermée',
-  accident: 'Accident',
-  maintenance: 'Maintenance',
-  weather: 'Météo',
-  event: 'Événement',
+  suspension: 'Suspension',
+  delay: 'Retard majeur',
+  diversion: 'Déviation',
   other: 'Autre',
 };
 
-const DISRUPTION_TYPES: DisruptionType[] = ['road_closure', 'accident', 'maintenance', 'weather', 'event', 'other'];
-const SEVERITIES: DisruptionSeverity[] = ['low', 'medium', 'high'];
+const TYPE_ICONS: Record<DisruptionType, string> = {
+  suspension: 'bus-stop',
+  delay: 'clock-alert-outline',
+  diversion: 'routes',
+  other: 'alert-circle-outline',
+};
+
+const DISRUPTION_TYPES: DisruptionType[] = ['suspension', 'delay', 'diversion', 'other'];
 
 interface DisruptionForm {
   title: string;
   description: string;
   type: DisruptionType;
-  severity: DisruptionSeverity;
   affected_line_id: string;
   starts_at: string;
   ends_at: string;
@@ -66,7 +57,6 @@ const EMPTY_FORM: DisruptionForm = {
   title: '',
   description: '',
   type: 'other',
-  severity: 'medium',
   affected_line_id: '',
   starts_at: '',
   ends_at: '',
@@ -139,7 +129,6 @@ export default function AdminDisruptionsScreen() {
       title: d.title,
       description: d.description,
       type: d.type,
-      severity: d.severity,
       affected_line_id: (d.affected_lines ?? [])[0] ?? '',
       starts_at: d.starts_at ?? '',
       ends_at: d.ends_at ?? '',
@@ -152,15 +141,22 @@ export default function AdminDisruptionsScreen() {
       Alert.alert('Champs requis', 'Titre et description sont obligatoires.');
       return;
     }
+    if (!form.affected_line_id) {
+      Alert.alert('Ligne requise', 'Veuillez sélectionner une ligne affectée.');
+      return;
+    }
+    if (!form.starts_at.trim()) {
+      Alert.alert('Date requise', 'La date de début est obligatoire (format ISO : 2024-01-15T08:00:00).');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
         title: form.title.trim(),
         description: form.description.trim(),
         type: form.type,
-        severity: form.severity,
-        affected_lines: form.affected_line_id ? [form.affected_line_id] : [],
-        ...(form.starts_at ? { starts_at: form.starts_at } : {}),
+        affected_lines: [form.affected_line_id],
+        starts_at: form.starts_at,
         ...(form.ends_at ? { ends_at: form.ends_at } : {}),
       };
 
@@ -209,19 +205,19 @@ export default function AdminDisruptionsScreen() {
   const renderDisruption = ({ item }: { item: ServiceDisruption }) => {
     const isActing = actionLoadingId === item.id;
     const isActive = item.status === 'active';
-    const sevColor = SEVERITY_COLORS[item.severity] ?? C.muted;
+    const typeIcon = TYPE_ICONS[item.type] ?? 'alert-circle-outline';
 
     return (
       <GlassCard style={{ marginHorizontal: 16, marginBottom: 10, padding: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: `${sevColor}18`, borderWidth: 1, borderColor: `${sevColor}44`, alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
-            <MaterialCommunityIcons name="alert-circle-outline" size={22} color={sevColor} />
+          <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.30)', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+            <MaterialCommunityIcons name={typeIcon as never} size={22} color={C.warn} />
           </View>
           <View style={{ flex: 1, gap: 3 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ color: C.text, fontWeight: '700', fontSize: 14, flex: 1 }}>{item.title}</Text>
-              <View style={{ backgroundColor: `${sevColor}22`, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
-                <Text style={{ color: sevColor, fontSize: 10, fontWeight: '700' }}>{SEVERITY_LABELS[item.severity]}</Text>
+              <View style={{ backgroundColor: 'rgba(245,158,11,0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                <Text style={{ color: C.warn, fontSize: 10, fontWeight: '700' }}>{TYPE_LABELS[item.type] ?? item.type}</Text>
               </View>
             </View>
             <Text style={{ color: C.muted, fontSize: 12 }} numberOfLines={2}>{item.description}</Text>
@@ -359,29 +355,9 @@ export default function AdminDisruptionsScreen() {
                 </View>
               </View>
 
-              {/* Severity selector */}
+              {/* Line picker (required) */}
               <View style={{ gap: 8 }}>
-                <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '600' }}>Sévérité</Text>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  {SEVERITIES.map((sev) => {
-                    const col = SEVERITY_COLORS[sev];
-                    const selected = form.severity === sev;
-                    return (
-                      <TouchableOpacity
-                        key={sev}
-                        onPress={() => setField('severity')(sev)}
-                        style={{ flex: 1, height: 42, borderRadius: 10, backgroundColor: selected ? `${col}22` : 'rgba(13,31,53,0.70)', borderWidth: selected ? 2 : 1, borderColor: selected ? col : C.border, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Text style={{ color: selected ? col : C.muted, fontWeight: '700', fontSize: 12 }}>{SEVERITY_LABELS[sev]}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {/* Line picker */}
-              <View style={{ gap: 8 }}>
-                <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '600' }}>Ligne affectée</Text>
+                <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '600' }}>Ligne affectée *</Text>
                 {linesLoading ? (
                   <ActivityIndicator size="small" color={C.primary} />
                 ) : lines.length === 0 ? (
@@ -392,20 +368,6 @@ export default function AdminDisruptionsScreen() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={{ gap: 8, flexDirection: 'row' }}
                   >
-                    {/* "None" option */}
-                    <TouchableOpacity
-                      onPress={() => setForm((f) => ({ ...f, affected_line_id: '' }))}
-                      style={{
-                        paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10,
-                        backgroundColor: form.affected_line_id === '' ? 'rgba(100,116,139,0.30)' : 'rgba(13,31,53,0.70)',
-                        borderWidth: 1,
-                        borderColor: form.affected_line_id === '' ? '#64748b' : C.border,
-                      }}
-                    >
-                      <Text style={{ color: form.affected_line_id === '' ? '#94A3B8' : C.muted, fontSize: 12, fontWeight: '600' }}>
-                        Aucune
-                      </Text>
-                    </TouchableOpacity>
                     {lines.map((line) => {
                       const selected = form.affected_line_id === line.id;
                       const lineColor = line.color ?? C.primary;
@@ -438,7 +400,7 @@ export default function AdminDisruptionsScreen() {
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1 }}>
                   <InputField
-                    label="Début (ISO)"
+                    label="Début (ISO) *"
                     placeholder="2024-01-15T08:00:00"
                     value={form.starts_at}
                     onChangeText={setField('starts_at')}

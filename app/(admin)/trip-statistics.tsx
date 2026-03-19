@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  ActivityIndicator, RefreshControl,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
+import { StatCard } from '../../src/components/ui/StatCard';
 import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import apiClient from '../../src/api/client';
@@ -42,17 +43,6 @@ interface Trip {
 
 const DEFAULT_STATS: TripStats = { active_trips: 0, completed_trips: 0, total_trips: 0, total_passengers: 0 };
 
-function StatCard({ icon, label, value, color = C.primary }: { icon: string; label: string; value: number; color?: string }) {
-  return (
-    <GlassCard style={{ flex: 1, padding: 16, gap: 8 }}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: `${color}18`, borderWidth: 1, borderColor: `${color}30`, alignItems: 'center', justifyContent: 'center' }}>
-        <MaterialCommunityIcons name={icon as never} size={20} color={color} />
-      </View>
-      <Text style={{ color: C.text, fontWeight: '800', fontSize: 24 }}>{value}</Text>
-      <Text style={{ color: C.muted, fontSize: 12, fontWeight: '500' }}>{label}</Text>
-    </GlassCard>
-  );
-}
 
 export default function TripStatisticsScreen() {
   const [stats, setStats] = useState<TripStats>(DEFAULT_STATS);
@@ -147,15 +137,15 @@ export default function TripStatisticsScreen() {
             {/* Stats row 1 */}
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 }}>Temps réel</Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <StatCard icon="bus-clock" label="Trajets actifs" value={stats.active_trips} color={C.primary} />
-              <StatCard icon="check-circle" label="Terminés" value={stats.completed_trips} color={C.success} />
+              <StatCard icon="bus-clock" label="Trajets actifs" value={stats.active_trips} iconColor={C.primary} />
+              <StatCard icon="check-circle" label="Terminés" value={stats.completed_trips} iconColor={C.success} />
             </View>
 
             {/* Stats row 2 */}
             <Text style={{ color: C.muted, fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 4 }}>Aujourd'hui</Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <StatCard icon="counter" label="Total trajets" value={stats.total_trips} color={C.warn} />
-              <StatCard icon="account-group" label="Passagers" value={stats.total_passengers} color="#8B5CF6" />
+              <StatCard icon="counter" label="Total trajets" value={stats.total_trips} iconColor={C.warn} />
+              <StatCard icon="account-group" label="Passagers" value={stats.total_passengers} iconColor="#8B5CF6" />
             </View>
 
             {/* Recent trips */}

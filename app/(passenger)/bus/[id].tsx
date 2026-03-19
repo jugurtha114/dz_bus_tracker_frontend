@@ -9,7 +9,6 @@ import { StatusBadge } from '../../../src/components/ui/StatusBadge';
 import { PrimaryButton } from '../../../src/components/ui/PrimaryButton';
 import { InfoRow } from '../../../src/components/ui/InfoRow';
 import { SkeletonLoader } from '../../../src/components/ui/SkeletonLoader';
-import { ProgressBar } from '../../../src/components/ui/ProgressBar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BusService } from '../../../src/services/bus.service';
 import { useBusesStore } from '../../../src/stores/buses.store';

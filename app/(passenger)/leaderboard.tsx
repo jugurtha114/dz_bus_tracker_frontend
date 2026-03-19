@@ -149,7 +149,7 @@ export default function LeaderboardScreen() {
 
       <FlatList
         data={rest}
-        keyExtractor={(item) => String(item.rank)}
+        keyExtractor={(item) => String(item.user_id ?? item.rank)}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={

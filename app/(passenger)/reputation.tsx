@@ -76,7 +76,7 @@ export default function ReputationScreen() {
                 </Text>
               )}
             </View>
-            <ProgressBar progress={progress} color={color} />
+            <ProgressBar progress={progress} color={color} disableAutoColor />
             {!isPlatinum && (
               <Text style={{ color: '#64748b', fontSize: 11, textAlign: 'center' }}>
                 Encore {Math.max(0, maxPts - pts)} pts pour atteindre {LEVEL_NEXT[level]}

@@ -7,6 +7,7 @@ import { AppBar } from '../../src/components/ui/AppBar';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
+import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { useGamificationStore } from '../../src/stores/gamification.store';
 import { GamificationService } from '../../src/services/gamification.service';
 
@@ -18,13 +19,14 @@ const LEVEL_MAX_POINTS: Record<string, number> = { bronze: 100, silver: 500, gol
 export default function RewardsScreen() {
   const router = useRouter();
   const { reputation, currency, setReputation, setCurrency, rewards, setRewards } = useGamificationStore();
+  const [isLoading, setIsLoading] = React.useState(!reputation && !currency);
 
   useEffect(() => {
     Promise.all([
       GamificationService.getMyReputation().then(setReputation),
       GamificationService.getMyCurrency().then(setCurrency),
       GamificationService.getRewards().then(setRewards),
-    ]).catch(() => {});
+    ]).catch(() => {}).finally(() => setIsLoading(false));
   }, []);
 
   const level = reputation?.level ?? 'bronze';
@@ -33,6 +35,19 @@ export default function RewardsScreen() {
   const minPts = LEVEL_MIN_POINTS[level];
   const maxPts = LEVEL_MAX_POINTS[level];
   const progress = maxPts > minPts ? Math.min(1, (pts - minPts) / (maxPts - minPts)) : 1;
+
+  if (isLoading) {
+    return (
+      <ScreenContainer>
+        <AppBar title="Récompenses" variant="glass" />
+        <View style={{ padding: 16, gap: 12 }}>
+          <SkeletonLoader height={140} borderRadius={14} />
+          <SkeletonLoader height={72} borderRadius={14} />
+          <SkeletonLoader height={80} borderRadius={14} />
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer scrollable>
@@ -59,7 +74,7 @@ export default function RewardsScreen() {
               <Text className="text-text-secondary text-xs">Prochain niveau</Text>
               <Text className="text-text-secondary text-xs">{LEVEL_MAX_POINTS[level]} pts</Text>
             </View>
-            <ProgressBar progress={Math.min(progress, 1)} />
+            <ProgressBar progress={Math.min(progress, 1)} disableAutoColor />
           </View>
         </GlassCard>
 

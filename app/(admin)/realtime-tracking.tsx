@@ -46,6 +46,7 @@ export default function RealtimeTrackingScreen() {
 
   const [selectedBusId, setSelectedBusId] = useState<string | null>(null);
   const [showList, setShowList] = useState(false);
+  const [topBarHeight, setTopBarHeight] = useState(90);
 
   const selectedBus = selectedBusId ? activeBuses.find((b) => b.id === selectedBusId) : null;
 
@@ -71,7 +72,10 @@ export default function RealtimeTrackingScreen() {
       />
 
       {/* Top bar */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}>
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1000 }}
+        onLayout={(e) => setTopBarHeight(e.nativeEvent.layout.height)}
+      >
         <SafeAreaView edges={['top']}>
           <View style={{
             flexDirection: 'row', alignItems: 'center',
@@ -125,7 +129,7 @@ export default function RealtimeTrackingScreen() {
       {/* Bus list panel */}
       {showList && (
         <View style={{
-          position: 'absolute', top: 90, left: 16, right: 16,
+          position: 'absolute', top: topBarHeight + 8, left: 16, right: 16,
           zIndex: 1100,
           backgroundColor: 'rgba(6,15,30,0.97)',
           borderRadius: 16, borderWidth: 1, borderColor: C.border,

@@ -1,18 +1,15 @@
+// Backend choices: suspension | delay | diversion | other
 export type DisruptionType =
-  | 'road_closure'
-  | 'accident'
-  | 'maintenance'
-  | 'weather'
-  | 'event'
+  | 'suspension'
+  | 'delay'
+  | 'diversion'
   | 'other';
 
 export type DisruptionStatus = 'active' | 'scheduled' | 'resolved';
-export type DisruptionSeverity = 'low' | 'medium' | 'high';
 
 export interface ServiceDisruption {
   id: string;
   type: DisruptionType;
-  severity: DisruptionSeverity;
   status: DisruptionStatus;
   title: string;
   description: string;
@@ -27,7 +24,6 @@ export interface ServiceDisruption {
 
 export interface CreateDisruptionPayload {
   type: DisruptionType;
-  severity: DisruptionSeverity;
   title: string;
   description: string;
   affected_lines?: string[];

@@ -188,13 +188,13 @@ export default function TripDetailScreen() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ color: C.muted, fontSize: 11, fontWeight: '600' }}>Taux de remplissage</Text>
                 <Text style={{ color: C.primary, fontSize: 11, fontWeight: '700' }}>
-                  {Math.round((trip.passenger_count / trip.max_passenger_count) * 100)}%
+                  {Math.round(((trip.passenger_count ?? 0) / trip.max_passenger_count) * 100)}%
                 </Text>
               </View>
               <View style={{ height: 6, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 3, overflow: 'hidden' }}>
                 <View style={{
                   height: '100%',
-                  width: `${Math.min(100, Math.round((trip.passenger_count / trip.max_passenger_count) * 100))}%`,
+                  width: `${Math.min(100, Math.round(((trip.passenger_count ?? 0) / trip.max_passenger_count) * 100))}%`,
                   backgroundColor: C.primary,
                   borderRadius: 3,
                 }} />
