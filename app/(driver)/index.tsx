@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +21,17 @@ import type { Driver } from '../../src/types/driver.types';
 export default function DriverDashboardScreen() {
   const router = useRouter();
   const { user, logout } = useAuthStore();
+
+  const handleLogout = useCallback(() => {
+    Alert.alert(
+      'Déconnexion',
+      'Voulez-vous vraiment vous déconnecter ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Déconnecter', style: 'destructive', onPress: logout },
+      ]
+    );
+  }, [logout]);
   const { activeTrip, setActiveTrip } = useTrackingStore();
   const [driver, setDriver] = useState<Driver | null>(null);
   const [totalTrips, setTotalTrips] = useState<number>(0);
@@ -35,7 +46,7 @@ export default function DriverDashboardScreen() {
     ]);
   }, []);
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { loadData(); }, [loadData]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -69,7 +80,7 @@ export default function DriverDashboardScreen() {
     {
       icon: 'logout',
       label: 'Déconnexion',
-      onPress: () => logout(),
+      onPress: handleLogout,
       danger: true,
     },
   ];

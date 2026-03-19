@@ -89,7 +89,22 @@ export default function ProfileScreen() {
     }
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Déconnexion',
+      'Voulez-vous vraiment vous déconnecter ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Déconnecter', style: 'destructive', onPress: logout },
+      ]
+    );
+  };
+
   const handleSave = async () => {
+    if (!editForm.first_name.trim() || !editForm.last_name.trim()) {
+      Alert.alert('Champs requis', 'Prénom et nom sont obligatoires.');
+      return;
+    }
     setIsSaving(true);
     try {
       await apiClient.patch(ENDPOINTS.USERS.UPDATE_PROFILE, {
@@ -175,7 +190,7 @@ export default function ProfileScreen() {
           ))}
         </GlassCard>
 
-        <DangerButton label="Se déconnecter" onPress={logout} icon="logout" />
+        <DangerButton label="Se déconnecter" onPress={handleLogout} icon="logout" />
       </View>
 
       {/* Edit Profile Modal */}

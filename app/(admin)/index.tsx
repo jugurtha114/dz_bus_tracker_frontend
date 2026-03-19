@@ -1,11 +1,12 @@
-import React, { useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { DrawerActions } from '@react-navigation/native';
 import { StatCard } from '../../src/components/ui/StatCard';
+import { SkeletonLoader } from '../../src/components/ui/SkeletonLoader';
 import { GlassCard } from '../../src/components/ui/GlassCard';
 import { SectionHeader } from '../../src/components/ui/SectionHeader';
 import { useAdminStore } from '../../src/stores/admin.store';
@@ -18,38 +19,55 @@ export default function AdminDashboardScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const { stats, setStats, pendingDrivers, setPendingDrivers, pendingBuses, setPendingBuses } = useAdminStore();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadData = useCallback(async () => {
+    await Promise.allSettled([
+      DriverService.getPending(1, 5).then((r) => setPendingDrivers(r.results ?? [])),
+      BusService.getPending(1, 5).then((r) => setPendingBuses(r.results ?? [])),
+      Promise.allSettled([
+        apiClient.get(ENDPOINTS.BUSES.ACTIVE),
+        apiClient.get(ENDPOINTS.DRIVERS.LIST, { params: { status: 'approved', page_size: 1 } }),
+        apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: false, page_size: 1 } }),
+        apiClient.get(ENDPOINTS.TRACKING.ANOMALIES, { params: { page_size: 1 } }),
+      ]).then(([activeBuses, drivers, activeTrips, anomalies]) => {
+        const busData = activeBuses.status === 'fulfilled' ? activeBuses.value.data : null;
+        setStats({
+          total_buses: 0,
+          active_buses: busData?.count ?? (Array.isArray(busData?.buses) ? busData.buses.length : 0),
+          total_drivers: drivers.status === 'fulfilled' ? (drivers.value.data?.count ?? 0) : 0,
+          pending_drivers: 0,
+          pending_buses: 0,
+          active_trips: activeTrips.status === 'fulfilled' ? (activeTrips.value.data?.count ?? 0) : 0,
+          total_passengers_today: 0,
+          open_anomalies: anomalies.status === 'fulfilled' ? (anomalies.value.data?.count ?? 0) : 0,
+        });
+      }),
+    ]);
+  }, [setStats, setPendingDrivers, setPendingBuses]);
 
   useEffect(() => {
-    // Load pending queues using service layer (correct status=pending_approval filter)
-    DriverService.getPending(1, 5).then((r) => setPendingDrivers(r.results ?? [])).catch(() => {});
-    BusService.getPending(1, 5).then((r) => setPendingBuses(r.results ?? [])).catch(() => {});
+    setIsLoading(true);
+    loadData().finally(() => setIsLoading(false));
+  }, [loadData]);
 
-    // Aggregate dashboard stats from multiple endpoints
-    Promise.allSettled([
-      apiClient.get(ENDPOINTS.BUSES.ACTIVE),
-      apiClient.get(ENDPOINTS.DRIVERS.LIST, { params: { status: 'approved', page_size: 1 } }),
-      apiClient.get(ENDPOINTS.TRACKING.TRIPS, { params: { is_completed: false, page_size: 1 } }),
-      apiClient.get(ENDPOINTS.TRACKING.ANOMALIES, { params: { page_size: 1 } }),
-    ]).then(([activeBuses, drivers, activeTrips, anomalies]) => {
-      const busData = activeBuses.status === 'fulfilled' ? activeBuses.value.data : null;
-      setStats({
-        total_buses: 0,
-        active_buses: busData?.count ?? (Array.isArray(busData?.buses) ? busData.buses.length : 0),
-        total_drivers: drivers.status === 'fulfilled' ? (drivers.value.data?.count ?? 0) : 0,
-        pending_drivers: 0,
-        pending_buses: 0,
-        active_trips: activeTrips.status === 'fulfilled' ? (activeTrips.value.data?.count ?? 0) : 0,
-        total_passengers_today: 0,
-        open_anomalies: anomalies.status === 'fulfilled' ? (anomalies.value.data?.count ?? 0) : 0,
-      });
-    }).catch(() => {});
-  }, []);
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await loadData();
+    setIsRefreshing(false);
+  }, [loadData]);
 
   const openDrawer = () => navigation.dispatch(DrawerActions.openDrawer());
 
   return (
     <SafeAreaView className="flex-1 bg-background-dark" edges={['top']}>
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, gap: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ padding: 16, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor="#06B6D4" />}
+      >
         {/* Header */}
         <View className="flex-row items-center gap-3">
           <TouchableOpacity onPress={openDrawer} className="min-w-[44px] min-h-[44px] items-center justify-center" accessibilityLabel="Menu" accessibilityRole="button">
@@ -87,14 +105,29 @@ export default function AdminDashboardScreen() {
 
         {/* Stats Grid */}
         <SectionHeader title="Vue d'ensemble" />
-        <View className="flex-row gap-3">
-          <StatCard icon="bus" label="Bus actifs" value={stats?.active_buses ?? 0} />
-          <StatCard icon="account-tie" label="Chauffeurs" value={stats?.total_drivers ?? 0} />
-        </View>
-        <View className="flex-row gap-3">
-          <StatCard icon="bus-clock" label="Trajets actifs" value={stats?.active_trips ?? 0} iconColor="#3b82f6" />
-          <StatCard icon="alert" label="Anomalies" value={stats?.open_anomalies ?? 0} iconColor="#ef4444" />
-        </View>
+        {isLoading ? (
+          <>
+            <View className="flex-row gap-3">
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+            </View>
+            <View className="flex-row gap-3">
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+              <View className="flex-1"><SkeletonLoader height={80} borderRadius={12} /></View>
+            </View>
+          </>
+        ) : (
+          <>
+            <View className="flex-row gap-3">
+              <StatCard icon="bus" label="Bus actifs" value={stats?.active_buses ?? 0} />
+              <StatCard icon="account-tie" label="Chauffeurs" value={stats?.total_drivers ?? 0} />
+            </View>
+            <View className="flex-row gap-3">
+              <StatCard icon="bus-clock" label="Trajets actifs" value={stats?.active_trips ?? 0} iconColor="#3b82f6" />
+              <StatCard icon="alert" label="Anomalies" value={stats?.open_anomalies ?? 0} iconColor="#ef4444" />
+            </View>
+          </>
+        )}
 
         {/* Quick Links */}
         <SectionHeader title="Actions rapides" />

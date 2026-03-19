@@ -1,7 +1,7 @@
 import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  Dimensions, PanResponder, Animated,
+  Dimensions, PanResponder, Animated, Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -39,6 +39,17 @@ export default function PassengerHomeScreen() {
   const [isDrawerVisible, setIsDrawerVisible] = useState(false);
   const { location: userLocation } = useLocation({ watch: false });
   const [disruptionCount, setDisruptionCount] = useState(0);
+
+  const handleLogout = useCallback(() => {
+    Alert.alert(
+      'Déconnexion',
+      'Voulez-vous vraiment vous déconnecter ?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Déconnecter', style: 'destructive', onPress: logout },
+      ]
+    );
+  }, [logout]);
 
   useEffect(() => {
     DisruptionService.getActive()
@@ -105,7 +116,7 @@ export default function PassengerHomeScreen() {
     { icon: 'trophy-outline', label: 'Classement', onPress: () => router.push('/(passenger)/leaderboard' as never) },
     { icon: 'information-outline', label: 'À propos', onPress: () => router.push('/(passenger)/about' as never) },
     { icon: 'help-circle-outline', label: 'Aide', onPress: () => router.push('/(passenger)/help' as never) },
-    { icon: 'logout', label: 'Déconnexion', onPress: () => logout(), danger: true },
+    { icon: 'logout', label: 'Déconnexion', onPress: handleLogout, danger: true },
   ];
 
   return (
