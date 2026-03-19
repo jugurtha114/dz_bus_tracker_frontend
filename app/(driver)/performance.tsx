@@ -406,7 +406,7 @@ export default function DriverPerformanceScreen() {
               <Text style={styles.leaderboardTitle}>Classement Général</Text>
               <Text style={styles.leaderboardSub}>
                 {s?.rank != null
-                  ? `Vous êtes dans le top ${Math.ceil((s.rank / Math.max(1, s.totalTrips)) * 100)}% cette semaine`
+                  ? `Rang #${s.rank} dans le classement global`
                   : 'Consultez votre position dans le classement'}
               </Text>
             </View>

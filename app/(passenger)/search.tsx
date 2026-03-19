@@ -39,6 +39,7 @@ export default function SearchScreen() {
   const [nearbyStops, setNearbyStops] = useState<Array<Stop & { distance_m: number }> | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [activeBusesMode, setActiveBusesMode] = useState(false);
+  const [linesMode, setLinesMode] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
 
@@ -72,9 +73,23 @@ export default function SearchScreen() {
     setQuery('');
     setBuses([]); setLines([]); setStops([]);
     setShowAllLines(false); setAllLines([]);
-    setActiveBusesMode(false);
+    setActiveBusesMode(false); setLinesMode(false);
     inputRef.current?.focus();
   };
+
+  const handleShowLines = useCallback(async () => {
+    setLinesMode(true);
+    setActiveBusesMode(false);
+    setQuery('');
+    setIsLoading(true);
+    try {
+      const r = await LineService.list({ page_size: 50, is_active: true });
+      setLines(r.results ?? []);
+      setBuses([]); setStops([]);
+    } catch { /* ignore */ } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   const handleActiveBuses = useCallback(async () => {
     setActiveBusesMode(true);
@@ -125,7 +140,7 @@ export default function SearchScreen() {
   };
 
   const hasResults = buses.length > 0 || lines.length > 0 || stops.length > 0;
-  const showResults = hasResults || activeBusesMode;
+  const showResults = hasResults || activeBusesMode || linesMode;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
@@ -177,7 +192,7 @@ export default function SearchScreen() {
           <View style={{ gap: 10, paddingTop: 4 }}>
             {[0, 1, 2, 3].map((i) => <SkeletonLoader key={i} height={76} borderRadius={12} />)}
           </View>
-        ) : !query && !activeBusesMode ? (
+        ) : !query && !activeBusesMode && !linesMode ? (
           /* ── No query: show popular lines ── */
           <View style={{ gap: 14 }}>
             {/* Quick filter chips */}
@@ -189,6 +204,7 @@ export default function SearchScreen() {
                     if (chip === 'Perturbations') router.push('/(passenger)/disruptions' as never);
                     else if (chip === 'Arrêts proches') handleNearbyStops();
                     else if (chip === 'Bus actifs') handleActiveBuses();
+                    else if (chip === 'Lignes') handleShowLines();
                     else handleChange(chip);
                   }}
                   style={{
@@ -246,11 +262,18 @@ export default function SearchScreen() {
           <EmptyState
             icon="magnify"
             title="Aucun résultat"
-            message={activeBusesMode ? 'Aucun bus actif en ce moment.' : `Aucun résultat pour "${query}"`}
+            message={activeBusesMode ? 'Aucun bus actif en ce moment.' : linesMode ? 'Aucune ligne active.' : `Aucun résultat pour "${query}"`}
           />
         ) : (
-          /* ── Search results / Active buses ── */
+          /* ── Search results / Active buses / Lines mode ── */
           <View style={{ gap: 16, paddingTop: 4 }}>
+            {!isLoading && !hasResults && (
+              <EmptyState
+                icon="magnify"
+                title="Aucun résultat"
+                message={activeBusesMode ? 'Aucun bus actif en ce moment.' : linesMode ? 'Aucune ligne active.' : `Aucun résultat pour "${query}"`}
+              />
+            )}
             {activeBusesMode && buses.length > 0 && (
               <SectionHeader title={`Bus actifs (${buses.length})`} />
             )}

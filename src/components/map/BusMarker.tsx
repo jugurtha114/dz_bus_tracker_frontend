@@ -14,7 +14,7 @@ const occupancyColors = { low: '#06B6D4', medium: '#f59e0b', high: '#ef4444' };
 
 export function BusMarker({ bus, onPress, selected = false }: Props) {
   if (bus.latitude == null || bus.longitude == null) return null;
-  const color = occupancyColors[bus.occupancy_level];
+  const color = occupancyColors[bus.occupancy_level] ?? '#06B6D4';
 
   return (
     <Marker

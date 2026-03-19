@@ -144,9 +144,14 @@ export default function DriverTrackingScreen() {
       setPassengerCount(next);
       if (passengerSyncTimer.current) clearTimeout(passengerSyncTimer.current);
       passengerSyncTimer.current = setTimeout(() => {
-        apiClient
-          .patch(`${ENDPOINTS.TRACKING.TRIPS}${activeTrip.id}/`, { passenger_count: next })
-          .catch(() => {});
+        const busId = activeTrip?.bus_details?.id;
+        if (busId) {
+          // Backend: POST /buses/{id}/update_passenger_count/ with { count }
+          // TripUpdateSerializer only allows end_time/end_stop/notes — do NOT patch trip directly
+          apiClient
+            .post(ENDPOINTS.BUSES.UPDATE_PASSENGER_COUNT(busId), { count: next })
+            .catch(() => {});
+        }
       }, 1000);
     },
     [activeTrip, passengerCount]
@@ -343,9 +348,9 @@ export default function DriverTrackingScreen() {
 
             {/* Destination */}
             <View style={styles.nextStopBlock}>
-              <Text style={styles.sectionLabel}>DESTINATION</Text>
+              <Text style={styles.sectionLabel}>LIGNE</Text>
               <Text style={styles.nextStopName} numberOfLines={1}>
-                {activeTrip.end_stop ?? '—'}
+                {activeTrip.line_details?.name ?? activeTrip.line_details?.code ?? lineName}
               </Text>
               {distanceTraveled != null && (
                 <Text style={styles.nextStopSub}>

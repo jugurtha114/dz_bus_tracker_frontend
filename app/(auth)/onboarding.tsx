@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { SecondaryButton } from '../../src/components/ui/SecondaryButton';
+import { Storage, StorageKeys } from '../../src/utils/storage';
 
 const { width } = Dimensions.get('window');
 
@@ -90,9 +91,14 @@ export default function OnboardingScreen() {
     })
   ).current;
 
+  const goToLogin = () => {
+    Storage.set(StorageKeys.ONBOARDING_COMPLETE, 'true').catch(() => {});
+    router.replace('/(auth)/login');
+  };
+
   const next = () => {
     if (current < slides.length - 1) goToSlide(current + 1);
-    else router.replace('/(auth)/login');
+    else goToLogin();
   };
 
   const slide = slides[current];
@@ -173,7 +179,7 @@ export default function OnboardingScreen() {
           onPress={next}
         />
         {current < slides.length - 1 && (
-          <SecondaryButton label="Passer" onPress={() => router.replace('/(auth)/login')} />
+          <SecondaryButton label="Passer" onPress={goToLogin} />
         )}
       </View>
     </SafeAreaView>

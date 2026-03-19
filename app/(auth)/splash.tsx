@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Image, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Storage, StorageKeys } from '../../src/utils/storage';
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -17,8 +18,20 @@ export default function SplashScreen() {
       ])
     ).start();
 
-    const t = setTimeout(() => router.replace('/(auth)/onboarding'), 2500);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    const target = { route: '/(auth)/onboarding' as const };
+
+    // Check onboarding flag concurrently with the splash delay
+    const flagPromise = Storage.get(StorageKeys.ONBOARDING_COMPLETE).then((val) => {
+      if (val === 'true') target.route = '/(auth)/login' as const;
+    }).catch(() => {});
+
+    const t = setTimeout(async () => {
+      await flagPromise;
+      if (!cancelled) router.replace(target.route as never);
+    }, 2500);
+
+    return () => { cancelled = true; clearTimeout(t); };
   }, []);
 
   return (

@@ -68,6 +68,7 @@ export const useUIStore = create<UIState>((set, get) => ({
 
   setLocale: (locale) => {
     set({ locale, isRTL: locale === 'ar' });
+    i18next.changeLanguage(locale).catch(() => {});
     const s = get();
     Storage.setJSON<PersistedSettings>(StorageKeys.THEME, {
       darkMode: s.darkMode, locationBg: s.locationBg,

@@ -12,12 +12,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '../src/stores/auth.store';
 import { useNetworkStatus } from '../src/hooks/useNetworkStatus';
+import { useWebSocket } from '../src/hooks/useWebSocket';
 import { useUIStore } from '../src/stores/ui.store';
 import { useBusesStore } from '../src/stores/buses.store';
 import { useLinesStore } from '../src/stores/lines.store';
 import { ConfirmDialog } from '../src/components/shared/ConfirmDialog';
 import { PushNotificationsService } from '../src/services/push-notifications.service';
 import { OfflineCacheService } from '../src/services/offline-cache.service';
+import { LineService } from '../src/services/line.service';
+import { StopService } from '../src/services/stop.service';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -93,17 +96,42 @@ function OfflineCacheSetup() {
   const setBuses = useBusesStore((s) => s.setBuses);
   const setLines = useLinesStore((s) => s.setLines);
   const setStops = useLinesStore((s) => s.setStops);
+  const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
-    if (isNetworkAvailable) return;
+    if (!isNetworkAvailable) {
+      // Offline: hydrate stores from local cache
+      OfflineCacheService.hydrateStores(false).then(({ buses, lines, stops }) => {
+        if (buses) setBuses(buses);
+        if (lines) setLines(lines);
+        if (stops) setStops(stops);
+      });
+      return;
+    }
 
-    OfflineCacheService.hydrateStores(false).then(({ buses, lines, stops }) => {
-      if (buses) setBuses(buses);
-      if (lines) setLines(lines);
-      if (stops) setStops(stops);
-    });
-  }, [isNetworkAvailable]);
+    // Online + logged in: prefetch and cache lines/stops for offline use
+    if (!user) return;
+    LineService.list({ page_size: 200, is_active: true })
+      .then((r) => {
+        const lines = r.results ?? [];
+        setLines(lines);
+        OfflineCacheService.saveLines(lines);
+      })
+      .catch(() => {});
+    StopService.list({ page_size: 500 })
+      .then((r) => {
+        const stops = r.results ?? [];
+        setStops(stops);
+        OfflineCacheService.saveStops(stops);
+      })
+      .catch(() => {});
+  }, [isNetworkAvailable, user?.id]);
 
+  return null;
+}
+
+function WebSocketSetup() {
+  useWebSocket();
   return null;
 }
 
@@ -173,6 +201,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthGuard />
+        <WebSocketSetup />
         <PushNotificationSetup />
         <LocationPermissionSetup />
         <OfflineCacheSetup />

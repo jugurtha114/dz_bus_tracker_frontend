@@ -32,7 +32,8 @@ function navigateFromNotification(data: NotificationData): void {
 
   switch (data.type) {
     case 'trip_update':
-      if (data.trip_id) router.push(`/(driver)/trips`);
+      if (data.trip_id) router.push(`/(driver)/trip/${data.trip_id}` as never);
+      else router.push('/(driver)/trips' as never);
       break;
     case 'driver_approved':
     case 'driver_rejected':
@@ -49,7 +50,7 @@ function navigateFromNotification(data: NotificationData): void {
       router.push('/(passenger)/rewards');
       break;
     case 'waiting_verified':
-      router.push('/(passenger)/activity');
+      router.push('/(passenger)/reputation');
       break;
     case 'system':
       router.push('/(passenger)/notifications');

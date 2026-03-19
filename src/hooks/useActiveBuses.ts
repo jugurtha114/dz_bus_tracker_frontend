@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { BusService } from '@services/bus.service';
 import { useBusesStore } from '@stores/buses.store';
 import { wsService } from '@services/websocket.service';
+import { OfflineCacheService } from '@services/offline-cache.service';
 
 const POLL_INTERVAL = 30000;
 
@@ -14,6 +15,8 @@ export function useActiveBuses(lineId?: string) {
     try {
       const buses = await BusService.getActive();
       setBuses(buses);
+      // Cache for offline use (fire-and-forget)
+      OfflineCacheService.saveBuses(buses);
     } catch {
       // Silently fail — keep showing cached data
     }

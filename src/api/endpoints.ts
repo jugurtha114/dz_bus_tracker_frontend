@@ -32,6 +32,7 @@ export const ENDPOINTS = {
     APPROVE: (id: string) => `${BASE}/buses/buses/${id}/approve/`,
     REJECT: (id: string) => `${BASE}/buses/buses/${id}/approve/`,
     UPDATE_LOCATION: (id: string) => `${BASE}/buses/buses/${id}/update_location/`,
+    UPDATE_PASSENGER_COUNT: (id: string) => `${BASE}/buses/buses/${id}/update_passenger_count/`,
     PENDING: `${BASE}/buses/buses/?is_approved=false`,
     ACTIVE: `${BASE}/tracking/active-buses/`,
     MY_BUSES: `${BASE}/buses/buses/`,  // filtered by driver param in service

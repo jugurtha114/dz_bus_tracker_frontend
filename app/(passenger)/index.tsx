@@ -237,7 +237,7 @@ export default function PassengerHomeScreen() {
 
         {/* Disruption banner (if any) */}
         {disruptionCount > 0 && (
-          <View style={{ paddingHorizontal: 16, paddingBottom: 4 }}>
+          <View style={{ paddingBottom: 4 }}>
             <DisruptionBanner count={disruptionCount} route="/(passenger)/disruptions" />
           </View>
         )}

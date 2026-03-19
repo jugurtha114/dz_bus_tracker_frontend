@@ -21,11 +21,11 @@ export default function LineSelectionScreen() {
 
   return (
     <ScreenContainer>
-      <AppBar title="Sélectionner une ligne" showBack variant="glass" />
+      <AppBar title="Lignes disponibles" showBack variant="glass" />
       <View className="px-4 pt-3 pb-2"><SearchBar placeholder="Rechercher une ligne..." onSearch={setSearch} /></View>
       <PaginatedList
         data={data}
-        renderItem={({ item }) => <View className="px-4"><LineCard line={item} onPress={() => router.back()} /></View>}
+        renderItem={({ item }) => <View className="px-4"><LineCard line={item} onPress={() => router.push(`/(driver)/trip-start?lineId=${item.id}` as never)} /></View>}
         keyExtractor={(item) => item.id}
         isLoading={isLoading} error={error} hasMore={hasMore}
         onLoadMore={loadMore} onRefresh={refresh} isRefreshing={isRefreshing}

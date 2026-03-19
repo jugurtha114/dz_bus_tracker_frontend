@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Alert, ActivityIndicator } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppBar } from '../../src/components/ui/AppBar';
@@ -29,6 +29,7 @@ const C = {
 
 export default function TripStartScreen() {
   const router = useRouter();
+  const { lineId: preselectedLineId } = useLocalSearchParams<{ lineId?: string }>();
   const { setActiveTrip } = useTrackingStore();
   const [buses, setBuses] = useState<Bus[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
@@ -49,6 +50,14 @@ export default function TripStartScreen() {
       StopService.list({ page_size: 200 }).then((r) => setStops(r.results ?? [])),
     ]).finally(() => setIsLoadingData(false));
   }, []);
+
+  // Pre-select line when navigated from line-selection screen
+  useEffect(() => {
+    if (preselectedLineId && !isLoadingData) {
+      handleLineChange(preselectedLineId);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectedLineId, isLoadingData]);
 
   const handleStart = async () => {
     if (!busId) {

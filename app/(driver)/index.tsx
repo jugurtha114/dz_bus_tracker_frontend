@@ -172,6 +172,7 @@ export default function DriverDashboardScreen() {
         <View className="flex-row gap-3 flex-wrap">
           {[
             { icon: 'bus', label: 'Mes bus', route: '/(driver)/bus-management' },
+            { icon: 'routes', label: 'Lignes', route: '/(driver)/line-selection' },
             { icon: 'calendar-clock', label: 'Horaires', route: '/(driver)/schedules' },
             { icon: 'star-outline', label: 'Avis', route: '/(driver)/ratings' },
             { icon: 'bus-clock', label: 'Mes trajets', route: '/(driver)/trips' },
