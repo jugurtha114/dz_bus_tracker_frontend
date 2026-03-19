@@ -60,19 +60,25 @@ const slides = [
 export default function OnboardingScreen() {
   const router = useRouter();
   const [current, setCurrent] = useState(0);
+  // Keep a ref to always read the latest current value inside PanResponder callbacks
+  const currentRef = useRef(0);
+  currentRef.current = current;
 
   // Translate X for slide content
   const slideAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
+  const goToSlideRef = useRef<(next: number) => void>(null as never);
+
   const goToSlide = (next: number) => {
-    const direction = next > current ? 1 : -1;
+    const direction = next > currentRef.current ? 1 : -1;
     // Fade out + slide out current, then fade in + slide in next
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 0, duration: 180, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: -direction * width * 0.25, duration: 180, useNativeDriver: true }),
     ]).start(() => {
       setCurrent(next);
+      currentRef.current = next;
       slideAnim.setValue(direction * width * 0.25);
       Animated.parallel([
         Animated.timing(fadeAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
@@ -80,13 +86,15 @@ export default function OnboardingScreen() {
       ]).start();
     });
   };
+  goToSlideRef.current = goToSlide;
 
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > Math.abs(g.dy) && Math.abs(g.dx) > 12,
       onPanResponderRelease: (_, g) => {
-        if (g.dx < -40 && current < slides.length - 1) goToSlide(current + 1);
-        else if (g.dx > 40 && current > 0) goToSlide(current - 1);
+        const cur = currentRef.current;
+        if (g.dx < -40 && cur < slides.length - 1) goToSlideRef.current(cur + 1);
+        else if (g.dx > 40 && cur > 0) goToSlideRef.current(cur - 1);
       },
     })
   ).current;
@@ -97,7 +105,7 @@ export default function OnboardingScreen() {
   };
 
   const next = () => {
-    if (current < slides.length - 1) goToSlide(current + 1);
+    if (currentRef.current < slides.length - 1) goToSlide(currentRef.current + 1);
     else goToLogin();
   };
 

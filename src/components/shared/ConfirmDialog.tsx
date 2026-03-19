@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, View, Text, Pressable } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { PrimaryButton } from '@ui/PrimaryButton';
+import { DangerButton } from '@ui/DangerButton';
 import { SecondaryButton } from '@ui/SecondaryButton';
 
 interface Props {
@@ -29,7 +30,9 @@ export function ConfirmDialog({ visible, title, message, confirmLabel = 'Confirm
             </View>
             <View className="flex-row gap-3">
               <SecondaryButton label={cancelLabel} onPress={onCancel} className="flex-1" />
-              <PrimaryButton label={confirmLabel} onPress={onConfirm} loading={loading} className="flex-1" />
+              {danger
+                ? <DangerButton label={confirmLabel} onPress={onConfirm} loading={loading} className="flex-1" />
+                : <PrimaryButton label={confirmLabel} onPress={onConfirm} loading={loading} className="flex-1" />}
             </View>
           </View>
         </View>

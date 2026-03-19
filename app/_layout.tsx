@@ -69,7 +69,7 @@ function ConfirmDialogProvider() {
       title={dialog.title}
       message={dialog.message}
       onConfirm={dialog.onConfirm}
-      onCancel={hideConfirm}
+      onCancel={dialog.onCancel ?? hideConfirm}
     />
   );
 }

@@ -6,10 +6,12 @@ export function useConfirm() {
 
   const confirm = (title: string, message: string): Promise<boolean> => {
     return new Promise((resolve) => {
-      showConfirm(title, message, () => {
-        hideConfirm();
-        resolve(true);
-      });
+      showConfirm(
+        title,
+        message,
+        () => { hideConfirm(); resolve(true); },
+        () => { hideConfirm(); resolve(false); },
+      );
     });
   };
 

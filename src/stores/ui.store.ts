@@ -16,6 +16,7 @@ interface UIState {
     title: string;
     message: string;
     onConfirm: () => void;
+    onCancel?: () => void;
   } | null;
 
   loadSettings: () => Promise<void>;
@@ -25,7 +26,7 @@ interface UIState {
   setDriverBgTracking: (value: boolean) => void;
   setDriverNotifications: (value: boolean) => void;
   setNetworkAvailable: (available: boolean) => void;
-  showConfirm: (title: string, message: string, onConfirm: () => void) => void;
+  showConfirm: (title: string, message: string, onConfirm: () => void, onCancel?: () => void) => void;
   hideConfirm: () => void;
 }
 
@@ -114,8 +115,8 @@ export const useUIStore = create<UIState>((set, get) => ({
 
   setNetworkAvailable: (isNetworkAvailable) => set({ isNetworkAvailable }),
 
-  showConfirm: (title, message, onConfirm) =>
-    set({ confirmDialog: { visible: true, title, message, onConfirm } }),
+  showConfirm: (title, message, onConfirm, onCancel) =>
+    set({ confirmDialog: { visible: true, title, message, onConfirm, onCancel } }),
 
   hideConfirm: () => set({ confirmDialog: null }),
 }));

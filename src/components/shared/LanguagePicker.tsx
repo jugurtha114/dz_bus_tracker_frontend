@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { I18nManager } from 'react-native';
-import i18next from '@i18n/index';
 import { SUPPORTED_LOCALES, LOCALE_LABELS, type SupportedLocale } from '@i18n/index';
 import { useUIStore } from '@stores/ui.store';
 
@@ -9,13 +8,8 @@ export function LanguagePicker() {
   const { locale, setLocale } = useUIStore();
 
   const changeLocale = (l: SupportedLocale) => {
-    i18next.changeLanguage(l);
-    setLocale(l);
-    if (l === 'ar') {
-      I18nManager.forceRTL(true);
-    } else {
-      I18nManager.forceRTL(false);
-    }
+    setLocale(l); // also calls i18next.changeLanguage internally
+    I18nManager.forceRTL(l === 'ar');
   };
 
   return (
