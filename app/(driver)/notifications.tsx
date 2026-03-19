@@ -12,7 +12,7 @@ import type { Notification } from '../../src/types/notification.types';
 
 function resolveRoute(notification: Notification): string | null {
   const { type, data } = notification;
-  if (type === 'driver_approved') return '/(driver)/';
+  if (type === 'driver_approved' || type === 'driver_rejected') return '/(driver)/';
   if (type === 'bus_approved' || type === 'bus_rejected') return '/(driver)/bus-management';
   if (type === 'trip_update' && data?.trip_id) return `/(driver)/trip/${data.trip_id}`;
   return null;
