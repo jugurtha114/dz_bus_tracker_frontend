@@ -393,6 +393,7 @@ export default function DriverTrackingScreen() {
                 onPress={() => updatePassengers(-1)}
                 accessibilityRole="button"
                 accessibilityLabel="Diminuer passagers"
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               >
                 <MaterialCommunityIcons name="minus" size={18} color={C.text} />
               </TouchableOpacity>
@@ -402,6 +403,7 @@ export default function DriverTrackingScreen() {
                 onPress={() => updatePassengers(1)}
                 accessibilityRole="button"
                 accessibilityLabel="Augmenter passagers"
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               >
                 <MaterialCommunityIcons name="plus" size={18} color={C.bgDark} />
               </TouchableOpacity>

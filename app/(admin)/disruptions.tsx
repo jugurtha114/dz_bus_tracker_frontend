@@ -341,7 +341,9 @@ export default function AdminDisruptionsScreen() {
             <TouchableOpacity
               onPress={() => handleResolve(item)}
               disabled={isActing}
-              style={{ flex: 1, height: 34, borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+              accessibilityLabel="Résoudre la perturbation"
+              accessibilityRole="button"
+              style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
             >
               {isActing
                 ? <ActivityIndicator size="small" color={C.success} />
@@ -355,6 +357,9 @@ export default function AdminDisruptionsScreen() {
           )}
           <TouchableOpacity
             onPress={() => openEdit(item)}
+            accessibilityLabel="Modifier la perturbation"
+            accessibilityRole="button"
+            hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
             style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
           >
             <MaterialCommunityIcons name="pencil-outline" size={16} color={C.primary} />

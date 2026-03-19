@@ -97,7 +97,13 @@ export default function LoginScreen() {
                 error={errors.password}
               />
 
-              <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')} style={{ alignSelf: 'flex-end' }}>
+              <TouchableOpacity
+                onPress={() => router.push('/(auth)/forgot-password')}
+                hitSlop={{ top: 14, bottom: 14, left: 16, right: 16 }}
+                style={{ alignSelf: 'flex-end' }}
+                accessibilityLabel="Mot de passe oublié"
+                accessibilityRole="link"
+              >
                 <Text style={{ color: '#06B6D4', fontSize: 13, fontWeight: '600' }}>Mot de passe oublié ?</Text>
               </TouchableOpacity>
 
@@ -109,7 +115,11 @@ export default function LoginScreen() {
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 <Text style={{ color: '#64748b', fontSize: 14 }}>Pas encore de compte ?</Text>
                 <Link href="/(auth)/register" asChild>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
+                    accessibilityLabel="Créer un compte"
+                    accessibilityRole="link"
+                  >
                     <Text style={{ color: '#06B6D4', fontSize: 14, fontWeight: '700' }}>Créer un compte</Text>
                   </TouchableOpacity>
                 </Link>

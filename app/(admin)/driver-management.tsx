@@ -174,7 +174,9 @@ export default function DriverManagementScreen() {
               <TouchableOpacity
                 onPress={() => handleApprove(item)}
                 disabled={isActing}
-                style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+                accessibilityLabel="Approuver le chauffeur"
+                accessibilityRole="button"
+                style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
               >
                 {isActing
                   ? <ActivityIndicator size="small" color={C.primary} />
@@ -188,7 +190,9 @@ export default function DriverManagementScreen() {
               <TouchableOpacity
                 onPress={() => openRejectModal(item)}
                 disabled={isActing}
-                style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+                accessibilityLabel="Rejeter le chauffeur"
+                accessibilityRole="button"
+                style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
               >
                 <MaterialCommunityIcons name="close" size={16} color={C.danger} />
                 <Text style={{ color: C.danger, fontWeight: '700', fontSize: 13 }}>Rejeter</Text>
@@ -199,7 +203,9 @@ export default function DriverManagementScreen() {
             <TouchableOpacity
               onPress={() => openSuspendModal(item)}
               disabled={isActing}
-              style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(100,116,139,0.10)', borderWidth: 1, borderColor: 'rgba(100,116,139,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+              accessibilityLabel="Suspendre le chauffeur"
+              accessibilityRole="button"
+              style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(100,116,139,0.10)', borderWidth: 1, borderColor: 'rgba(100,116,139,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
             >
               {isActing
                 ? <ActivityIndicator size="small" color="#64748b" />
@@ -212,7 +218,9 @@ export default function DriverManagementScreen() {
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.08)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityLabel="Voir les détails du chauffeur"
+            accessibilityRole="button"
             onPress={() => Alert.alert(
               name,
               `Email: ${item.user_details?.email ?? '-'}\nTél: ${item.user_details?.phone_number ?? item.phone_number ?? '-'}\nPermis: ${item.driver_license_number ?? '-'}\nTrajets: ${item.total_trips ?? 0}${item.rejection_reason ? `\nRaison: ${item.rejection_reason}` : ''}`

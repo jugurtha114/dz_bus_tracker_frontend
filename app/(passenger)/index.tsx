@@ -140,6 +140,7 @@ export default function PassengerHomeScreen() {
             {/* Hamburger */}
             <TouchableOpacity
               onPress={() => setIsDrawerVisible(true)}
+              hitSlop={{ top: 1, bottom: 1, left: 1, right: 1 }}
               accessibilityLabel="Ouvrir le menu"
               accessibilityRole="button"
               style={{
@@ -155,11 +156,13 @@ export default function PassengerHomeScreen() {
             {/* Search bar */}
             <TouchableOpacity
               onPress={() => router.push('/(passenger)/search' as never)}
+              accessibilityLabel="Rechercher une ligne ou arrêt"
+              accessibilityRole="search"
               style={{
                 flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8,
                 backgroundColor: 'rgba(6,15,30,0.88)',
                 borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
-                borderRadius: 13, paddingHorizontal: 14, paddingVertical: 11,
+                borderRadius: 13, paddingHorizontal: 14, minHeight: 44,
               }}
             >
               <MaterialCommunityIcons name="magnify" size={16} color="#475569" />
@@ -169,6 +172,7 @@ export default function PassengerHomeScreen() {
             {/* Notifications bell */}
             <TouchableOpacity
               onPress={() => router.push('/(passenger)/notifications' as never)}
+              hitSlop={{ top: 1, bottom: 1, left: 1, right: 1 }}
               style={{
                 width: 42, height: 42, borderRadius: 13,
                 backgroundColor: 'rgba(6,15,30,0.88)',

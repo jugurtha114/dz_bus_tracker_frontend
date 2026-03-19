@@ -83,7 +83,12 @@ export default function BusDetailScreen() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
         <MaterialCommunityIcons name="bus-alert" size={48} color={C.muted} />
         <Text style={{ color: C.muted, fontSize: 15 }}>Bus introuvable</Text>
-        <TouchableOpacity onPress={() => router.back()} style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          accessibilityLabel="Retour"
+          accessibilityRole="button"
+          style={{ paddingHorizontal: 20, minHeight: 44, justifyContent: 'center' }}
+        >
           <Text style={{ color: C.primary }}>Retour</Text>
         </TouchableOpacity>
       </View>

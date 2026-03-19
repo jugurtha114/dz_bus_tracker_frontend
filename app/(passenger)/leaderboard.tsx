@@ -136,7 +136,7 @@ export default function LeaderboardScreen() {
             key={opt.key}
             onPress={() => handlePeriodChange(opt.key)}
             style={{
-              flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+              flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
               backgroundColor: period === opt.key ? '#06B6D4' : 'rgba(6,15,30,0.8)',
               borderWidth: 1, borderColor: period === opt.key ? '#06B6D4' : 'rgba(6,182,212,0.2)',
             }}

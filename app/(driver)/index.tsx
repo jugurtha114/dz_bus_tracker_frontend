@@ -98,6 +98,7 @@ export default function DriverDashboardScreen() {
           {/* Hamburger menu button */}
           <TouchableOpacity
             onPress={() => setIsDrawerVisible(true)}
+            hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
             accessibilityLabel="Ouvrir le menu"
             accessibilityRole="button"
             style={{

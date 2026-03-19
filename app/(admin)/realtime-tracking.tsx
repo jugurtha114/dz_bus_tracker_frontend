@@ -83,6 +83,7 @@ export default function RealtimeTrackingScreen() {
           }}>
             <TouchableOpacity
               onPress={() => router.back()}
+              hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
               style={{
                 width: 40, height: 40, borderRadius: 12,
                 backgroundColor: 'rgba(6,15,30,0.88)',
@@ -112,6 +113,7 @@ export default function RealtimeTrackingScreen() {
             {/* Bus list toggle */}
             <TouchableOpacity
               onPress={() => setShowList((s) => !s)}
+              hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
               style={{
                 width: 40, height: 40, borderRadius: 12,
                 backgroundColor: showList ? 'rgba(6,182,212,0.2)' : 'rgba(6,15,30,0.88)',

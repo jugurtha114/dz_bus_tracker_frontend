@@ -168,6 +168,9 @@ export default function LineManagementScreen() {
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <TouchableOpacity
               onPress={() => openEdit(item)}
+              accessibilityLabel="Modifier la ligne"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
             >
               <MaterialCommunityIcons name="pencil-outline" size={16} color={C.primary} />
@@ -175,6 +178,9 @@ export default function LineManagementScreen() {
             <TouchableOpacity
               onPress={() => handleDelete(item)}
               disabled={isActing}
+              accessibilityLabel="Supprimer la ligne"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center', justifyContent: 'center' }}
             >
               {isActing
@@ -277,6 +283,9 @@ export default function LineManagementScreen() {
                     <TouchableOpacity
                       key={color}
                       onPress={() => setField('color')(color)}
+                      accessibilityLabel={`Choisir la couleur ${color}`}
+                      accessibilityRole="button"
+                      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                       style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color, borderWidth: form.color === color ? 3 : 0, borderColor: '#F0F8FF', alignItems: 'center', justifyContent: 'center' }}
                     >
                       {form.color === color && <MaterialCommunityIcons name="check" size={18} color="#030D1A" />}

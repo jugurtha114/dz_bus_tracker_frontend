@@ -88,13 +88,23 @@ export default function AdminDashboardScreen() {
             </View>
             <View className="flex-row gap-4">
               {pendingDrivers.length > 0 && (
-                <TouchableOpacity onPress={() => router.push('/(admin)/driver-approval' as never)} className="flex-row items-center gap-1">
+                <TouchableOpacity
+                  onPress={() => router.push('/(admin)/driver-approval' as never)}
+                  accessibilityLabel={`${pendingDrivers.length} chauffeur${pendingDrivers.length > 1 ? 's' : ''} en attente`}
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-1 min-h-[44px] pr-2"
+                >
                   <Text className="text-text-primary font-bold">{pendingDrivers.length}</Text>
                   <Text className="text-text-secondary text-sm">chauffeur{pendingDrivers.length > 1 ? 's' : ''}</Text>
                 </TouchableOpacity>
               )}
               {pendingBuses.length > 0 && (
-                <TouchableOpacity onPress={() => router.push('/(admin)/bus-approval' as never)} className="flex-row items-center gap-1">
+                <TouchableOpacity
+                  onPress={() => router.push('/(admin)/bus-approval' as never)}
+                  accessibilityLabel={`${pendingBuses.length} bus en attente`}
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-1 min-h-[44px] pr-2"
+                >
                   <Text className="text-text-primary font-bold">{pendingBuses.length}</Text>
                   <Text className="text-text-secondary text-sm">bus</Text>
                 </TouchableOpacity>

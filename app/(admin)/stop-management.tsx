@@ -188,6 +188,9 @@ export default function StopManagementScreen() {
           <View style={{ flexDirection: 'row', gap: 6 }}>
             <TouchableOpacity
               onPress={() => openEdit(item)}
+              accessibilityLabel="Modifier l'arrêt"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
             >
               <MaterialCommunityIcons name="pencil-outline" size={16} color={C.primary} />
@@ -195,6 +198,9 @@ export default function StopManagementScreen() {
             <TouchableOpacity
               onPress={() => handleDelete(item)}
               disabled={isActing}
+              accessibilityLabel="Supprimer l'arrêt"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center', justifyContent: 'center' }}
             >
               {isActing

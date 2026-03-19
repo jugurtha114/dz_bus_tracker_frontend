@@ -43,7 +43,13 @@ export default function ForgotPasswordScreen() {
                 Vérifiez votre boîte mail et suivez les instructions pour réinitialiser votre mot de passe.
               </Text>
             </View>
-            <TouchableOpacity onPress={() => setSent(false)} className="mt-2">
+            <TouchableOpacity
+              onPress={() => setSent(false)}
+              hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}
+              accessibilityLabel="Utiliser une autre adresse email"
+              accessibilityRole="button"
+              className="mt-2"
+            >
               <Text className="text-primary text-sm font-semibold">Utiliser une autre adresse email</Text>
             </TouchableOpacity>
           </View>

@@ -161,6 +161,7 @@ export default function SearchScreen() {
         <TouchableOpacity
           onPress={() => router.back()}
           style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
           accessibilityLabel="Retour"
           accessibilityRole="button"
         >
@@ -222,7 +223,8 @@ export default function SearchScreen() {
                   style={{
                     backgroundColor: 'rgba(6,182,212,0.08)', borderRadius: 20,
                     borderWidth: 1, borderColor: 'rgba(6,182,212,0.2)',
-                    paddingHorizontal: 14, paddingVertical: 7,
+                    paddingHorizontal: 14, paddingVertical: 11,
+                    minHeight: 44, justifyContent: 'center',
                   }}
                 >
                   <Text style={{ color: C.primary, fontSize: 13, fontWeight: '600' }}>{chip}</Text>

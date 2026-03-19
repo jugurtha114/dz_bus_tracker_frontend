@@ -223,7 +223,9 @@ export default function AdminBusManagementScreen() {
                 <TouchableOpacity
                   onPress={() => handleApprove(item)}
                   disabled={isActing}
-                  style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+                  accessibilityLabel="Approuver le bus"
+                  accessibilityRole="button"
+                  style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.15)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
                 >
                   {isActing
                     ? <ActivityIndicator size="small" color={C.primary} />
@@ -237,7 +239,9 @@ export default function AdminBusManagementScreen() {
                 <TouchableOpacity
                   onPress={() => handleReject(item)}
                   disabled={isActing}
-                  style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+                  accessibilityLabel="Rejeter le bus"
+                  accessibilityRole="button"
+                  style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
                 >
                   <MaterialCommunityIcons name="close" size={16} color={C.danger} />
                   <Text style={{ color: C.danger, fontWeight: '700', fontSize: 13 }}>Rejeter</Text>
@@ -248,7 +252,9 @@ export default function AdminBusManagementScreen() {
               <TouchableOpacity
                 onPress={() => handleSuspend(item)}
                 disabled={isActing}
-                style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(100,116,139,0.10)', borderWidth: 1, borderColor: 'rgba(100,116,139,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+                accessibilityLabel="Suspendre le bus"
+                accessibilityRole="button"
+                style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(100,116,139,0.10)', borderWidth: 1, borderColor: 'rgba(100,116,139,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
               >
                 {isActing
                   ? <ActivityIndicator size="small" color="#64748b" />

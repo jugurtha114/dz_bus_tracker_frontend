@@ -59,6 +59,7 @@ export function AppBar({ title, subtitle, variant = 'glass', showBack = false, o
           {showBack ? (
             <TouchableOpacity
               onPress={handleBack}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: 'rgba(6,182,212,0.20)', alignItems: 'center', justifyContent: 'center' }}
               accessibilityLabel="Retour"
               accessibilityRole="button"

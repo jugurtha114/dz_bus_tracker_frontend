@@ -196,6 +196,9 @@ export default function ScheduleManagementScreen() {
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.is_active ? C.primary : C.muted }} />
             <TouchableOpacity
               onPress={() => openEdit(item)}
+              accessibilityLabel="Modifier l'horaire"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(6,182,212,0.10)', borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
             >
               <MaterialCommunityIcons name="pencil-outline" size={16} color={C.primary} />
@@ -203,6 +206,9 @@ export default function ScheduleManagementScreen() {
             <TouchableOpacity
               onPress={() => handleDelete(item)}
               disabled={isActing}
+              accessibilityLabel="Supprimer l'horaire"
+              accessibilityRole="button"
+              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
               style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center', justifyContent: 'center' }}
             >
               {isActing
@@ -292,7 +298,7 @@ export default function ScheduleManagementScreen() {
                     <TouchableOpacity
                       key={idx}
                       onPress={() => setField('day_of_week')(idx)}
-                      style={{ flex: 1, height: 36, borderRadius: 8, backgroundColor: form.day_of_week === idx ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: form.day_of_week === idx ? C.primary : C.border, alignItems: 'center', justifyContent: 'center' }}
+                      style={{ flex: 1, minHeight: 44, borderRadius: 8, backgroundColor: form.day_of_week === idx ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: form.day_of_week === idx ? C.primary : C.border, alignItems: 'center', justifyContent: 'center' }}
                     >
                       <Text style={{ color: form.day_of_week === idx ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 11 }}>{day}</Text>
                     </TouchableOpacity>

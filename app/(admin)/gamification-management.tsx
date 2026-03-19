@@ -209,14 +209,18 @@ export default function GamificationManagementScreen() {
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
           <TouchableOpacity
             onPress={() => openPointsModal(item, 'award')}
-            style={{ flex: 1, height: 34, borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+            accessibilityLabel="Attribuer des points"
+            accessibilityRole="button"
+            style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.30)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
           >
             <MaterialCommunityIcons name="plus-circle-outline" size={15} color={C.success} />
             <Text style={{ color: C.success, fontWeight: '700', fontSize: 12 }}>Attribuer</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => openPointsModal(item, 'deduct')}
-            style={{ flex: 1, height: 34, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+            accessibilityLabel="Déduire des points"
+            accessibilityRole="button"
+            style={{ flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: 'rgba(239,68,68,0.10)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.25)', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
           >
             <MaterialCommunityIcons name="minus-circle-outline" size={15} color={C.danger} />
             <Text style={{ color: C.danger, fontWeight: '700', fontSize: 12 }}>Déduire</Text>
@@ -288,7 +292,7 @@ export default function GamificationManagementScreen() {
           <TouchableOpacity
             key={tab}
             onPress={() => setActiveTab(tab)}
-            style={{ flex: 1, height: 40, borderRadius: 12, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border, alignItems: 'center', justifyContent: 'center' }}
+            style={{ flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: activeTab === tab ? C.primary : 'rgba(13,31,53,0.70)', borderWidth: 1, borderColor: activeTab === tab ? C.primary : C.border, alignItems: 'center', justifyContent: 'center' }}
           >
             <Text style={{ color: activeTab === tab ? '#030D1A' : C.muted, fontWeight: '700', fontSize: 13 }}>
               {tab === 'leaderboard' ? 'Classement' : 'Réputation'}

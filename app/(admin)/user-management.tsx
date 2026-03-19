@@ -141,12 +141,14 @@ export default function UserManagementScreen() {
           <TouchableOpacity
             onPress={() => handleToggleActive(item)}
             disabled={isActing}
+            accessibilityRole="button"
+            accessibilityLabel={isActive ? 'Suspendre l\'utilisateur' : 'Activer l\'utilisateur'}
             style={{
-              paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10,
+              paddingHorizontal: 12, borderRadius: 10,
               backgroundColor: isActive ? 'rgba(100,116,139,0.12)' : 'rgba(6,182,212,0.12)',
               borderWidth: 1,
               borderColor: isActive ? 'rgba(100,116,139,0.25)' : 'rgba(6,182,212,0.30)',
-              alignItems: 'center', justifyContent: 'center', minWidth: 80,
+              alignItems: 'center', justifyContent: 'center', minWidth: 80, minHeight: 44,
             }}
           >
             {isActing ? (

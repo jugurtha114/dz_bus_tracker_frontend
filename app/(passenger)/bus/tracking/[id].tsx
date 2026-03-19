@@ -294,7 +294,9 @@ export default function BusTrackingScreen() {
         </Text>
         <TouchableOpacity
           onPress={() => router.back()}
-          style={{ backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 }}
+          accessibilityLabel="Retour"
+          accessibilityRole="button"
+          style={{ backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 24, minHeight: 44, justifyContent: 'center' }}
         >
           <Text style={{ color: C.bg, fontWeight: '700', fontSize: 15 }}>Retour</Text>
         </TouchableOpacity>
@@ -326,6 +328,7 @@ export default function BusTrackingScreen() {
           }}>
             <TouchableOpacity
               onPress={() => router.back()}
+              hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
               style={{
                 width: 40, height: 40, borderRadius: 12,
                 backgroundColor: 'rgba(6,15,30,0.85)',
@@ -367,8 +370,10 @@ export default function BusTrackingScreen() {
         {/* Drag handle */}
         <TouchableOpacity
           onPress={() => setPanelExpanded((e) => !e)}
+          hitSlop={{ top: 14, bottom: 14, left: 60, right: 60 }}
           style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}
-          accessibilityLabel={panelExpanded ? 'Réduire' : 'Agrandir'}
+          accessibilityLabel={panelExpanded ? 'Réduire le panneau' : 'Agrandir le panneau'}
+          accessibilityRole="button"
         >
           <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)' }} />
         </TouchableOpacity>
@@ -464,10 +469,12 @@ export default function BusTrackingScreen() {
         {!panelExpanded && stopsWithEta.length > 0 && (
           <TouchableOpacity
             onPress={() => setPanelExpanded(true)}
+            accessibilityLabel="Voir les arrêts à venir"
+            accessibilityRole="button"
             style={{
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
               gap: 6, paddingBottom: Platform.OS === 'ios' ? 20 : 12,
-              paddingTop: 0,
+              minHeight: 44,
             }}
           >
             <MaterialCommunityIcons name="map-marker-path" size={13} color={C.muted} />
