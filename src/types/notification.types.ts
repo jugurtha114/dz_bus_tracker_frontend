@@ -12,12 +12,15 @@ export type NotificationType =
 export interface Notification {
   id: string;
   user: string;
-  type: NotificationType;
+  notification_type: NotificationType;
   title: string;
-  body: string;
+  message: string;
+  channel?: string;
   is_read: boolean;
-  data?: Record<string, string>;
+  read_at?: string;
+  data?: Record<string, unknown>;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface DeviceToken {

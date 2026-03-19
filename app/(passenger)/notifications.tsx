@@ -11,11 +11,11 @@ import { usePagination } from '../../src/hooks/usePagination';
 import type { Notification } from '../../src/types/notification.types';
 
 function resolveRoute(notification: Notification): string | null {
-  const { type, data } = notification;
-  if (type === 'trip_update' && data?.bus_id) return `/(passenger)/bus/tracking/${data.bus_id}`;
-  if (type === 'disruption') return '/(passenger)/disruptions';
-  if (type === 'reward') return '/(passenger)/rewards';
-  if (type === 'waiting_verified') return '/(passenger)/reputation';
+  const { notification_type, data } = notification;
+  if (notification_type === 'trip_update' && data?.bus_id) return `/(passenger)/bus/tracking/${data.bus_id}`;
+  if (notification_type === 'disruption') return '/(passenger)/disruptions';
+  if (notification_type === 'reward') return '/(passenger)/rewards';
+  if (notification_type === 'waiting_verified') return '/(passenger)/reputation';
   return null;
 }
 

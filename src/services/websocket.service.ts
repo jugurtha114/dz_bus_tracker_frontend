@@ -9,18 +9,8 @@ import type { BusLocation } from '@app-types/bus.types';
 import type { Notification } from '@app-types/notification.types';
 import type { Trip } from '@app-types/trip.types';
 
-type MessageType =
-  | 'bus_location_update'
-  | 'trip_update'
-  | 'notification'
-  | 'gamification_update'
-  | 'disruption_update'
-  | 'waiting_count_update';
-
-interface WSMessage {
-  type: MessageType;
-  data: Record<string, unknown>;
-}
+// Raw message from the server — fields vary by type
+type WSRawMessage = Record<string, unknown> & { type: string };
 
 class WebSocketService {
   private ws: WebSocket | null = null;
@@ -56,7 +46,7 @@ class WebSocketService {
 
     this.ws.onmessage = (event) => {
       try {
-        const msg: WSMessage = JSON.parse(event.data);
+        const msg: WSRawMessage = JSON.parse(event.data);
         this.handleMessage(msg);
       } catch {
         logger.warn('[WS] Invalid message', event.data);
@@ -109,26 +99,65 @@ class WebSocketService {
     }
   }
 
-  private handleMessage(msg: WSMessage): void {
+  private handleMessage(msg: WSRawMessage): void {
     switch (msg.type) {
-      case 'bus_location_update':
-        useBusesStore.getState().updateBusLocation(msg.data as unknown as BusLocation);
+      case 'bus_location_update': {
+        // Backend sends: { type, bus_id, location: { latitude, longitude, speed, heading, ... }, timestamp }
+        const loc = msg.location as Record<string, unknown> | undefined;
+        if (!loc || typeof msg.bus_id !== 'string') break;
+        const busLocation: BusLocation = {
+          bus_id: msg.bus_id,
+          latitude: loc.latitude as number,
+          longitude: loc.longitude as number,
+          heading: loc.heading as number | undefined,
+          speed: loc.speed as number | undefined,
+          passenger_count: loc.passenger_count as number | undefined,
+          timestamp: msg.timestamp as string,
+        };
+        useBusesStore.getState().updateBusLocation(busLocation);
         break;
+      }
 
       case 'notification':
-        useNotificationsStore.getState().addNotification(msg.data as unknown as Notification);
+      case 'user_notification': {
+        // Backend sends: { type, notification_id?, title, message, notification_type?, data?, timestamp }
+        // Map to Notification shape expected by the store
+        const notif: Notification = {
+          id: (msg.notification_id as string | undefined) ?? String(Date.now()),
+          user: '',
+          notification_type: (msg.notification_type as Notification['notification_type'] | undefined) ?? 'system',
+          title: msg.title as string,
+          message: (msg.message as string | undefined) ?? '',
+          is_read: false,
+          data: msg.data as Record<string, unknown> | undefined,
+          created_at: (msg.timestamp as string | undefined) ?? new Date().toISOString(),
+        };
+        useNotificationsStore.getState().addNotification(notif);
         break;
+      }
 
       case 'gamification_update': {
-        const delta = (msg.data as { delta?: number }).delta;
+        // Backend sends: { type, delta, new_balance?, reason?, timestamp }
+        const delta = msg.delta as number | undefined;
         if (typeof delta === 'number') {
           useGamificationStore.getState().updateBalance(delta);
         }
         break;
       }
 
-      case 'trip_update':
-        useTrackingStore.getState().setActiveTrip(msg.data as unknown as Trip);
+      case 'trip_update': {
+        // Backend sends: { type, trip: {...}, timestamp }
+        const trip = msg.trip as Trip | undefined;
+        if (trip) useTrackingStore.getState().setActiveTrip(trip);
+        break;
+      }
+
+      case 'connection_established':
+      case 'subscription_confirmed':
+      case 'unsubscription_confirmed':
+      case 'heartbeat_response':
+        // Control messages — no store update needed
+        logger.ws('Control message', msg.type);
         break;
 
       default:
@@ -138,7 +167,7 @@ class WebSocketService {
 
   private startHeartbeat(): void {
     this.heartbeatInterval = setInterval(() => {
-      this.send({ type: 'ping' });
+      this.send({ type: 'heartbeat' });
     }, 30000);
   }
 

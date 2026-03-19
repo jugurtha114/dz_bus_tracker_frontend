@@ -22,7 +22,7 @@ const typeIcons: Record<string, string> = {
 };
 
 export function NotificationCard({ notification, onPress }: Props) {
-  const icon = typeIcons[notification.type] ?? 'bell';
+  const icon = typeIcons[notification.notification_type] ?? 'bell';
   const timeAgo = new Date(notification.created_at).toLocaleString('fr-DZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
@@ -37,7 +37,7 @@ export function NotificationCard({ notification, onPress }: Props) {
               <Text className="text-text-primary font-semibold text-sm flex-1" numberOfLines={1}>{notification.title}</Text>
               {!notification.is_read && <View className="w-2 h-2 rounded-full bg-primary mt-1 flex-shrink-0" />}
             </View>
-            <Text className="text-text-secondary text-xs" numberOfLines={2}>{notification.body}</Text>
+            <Text className="text-text-secondary text-xs" numberOfLines={2}>{notification.message}</Text>
             <Text className="text-text-muted text-xs">{timeAgo}</Text>
           </View>
         </View>

@@ -11,10 +11,10 @@ import { useNotificationsStore } from '../../src/stores/notifications.store';
 import type { Notification } from '../../src/types/notification.types';
 
 function resolveRoute(notification: Notification): string | null {
-  const { type, data } = notification;
-  if (type === 'driver_approved' || type === 'driver_rejected') return '/(driver)/';
-  if (type === 'bus_approved' || type === 'bus_rejected') return '/(driver)/bus-management';
-  if (type === 'trip_update' && data?.trip_id) return `/(driver)/trip/${data.trip_id}`;
+  const { notification_type, data } = notification;
+  if (notification_type === 'driver_approved' || notification_type === 'driver_rejected') return '/(driver)/';
+  if (notification_type === 'bus_approved' || notification_type === 'bus_rejected') return '/(driver)/bus-management';
+  if (notification_type === 'trip_update' && data?.trip_id) return `/(driver)/trip/${data.trip_id}`;
   return null;
 }
 
