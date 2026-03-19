@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBar } from '../../src/components/ui/AppBar';
 import { InputField } from '../../src/components/ui/InputField';
 import { PrimaryButton } from '../../src/components/ui/PrimaryButton';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
@@ -41,6 +43,9 @@ export default function ForgotPasswordScreen() {
                 Vérifiez votre boîte mail et suivez les instructions pour réinitialiser votre mot de passe.
               </Text>
             </View>
+            <TouchableOpacity onPress={() => setSent(false)} className="mt-2">
+              <Text className="text-primary text-sm font-semibold">Utiliser une autre adresse email</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <>
@@ -57,7 +62,7 @@ export default function ForgotPasswordScreen() {
               autoCapitalize="none"
               leftIcon="email-outline"
             />
-            <PrimaryButton label="Envoyer le lien" onPress={handleSubmit} loading={loading} disabled={!email.trim()} />
+            <PrimaryButton label="Envoyer le lien" onPress={handleSubmit} loading={loading} disabled={!email.trim() || !EMAIL_RE.test(email.trim())} />
           </>
         )}
       </View>

@@ -44,7 +44,7 @@ export function SelectField<T = string>({ label, placeholder = 'Sélectionner...
             </View>
             <FlatList
               data={options}
-              keyExtractor={(_, i) => String(i)}
+              keyExtractor={(item) => String(item.value)}
               style={{ maxHeight: 360 }}
               renderItem={({ item }) => (
                 <TouchableOpacity

@@ -23,7 +23,7 @@ const typeIcons: Record<string, string> = {
 
 export function NotificationCard({ notification, onPress }: Props) {
   const icon = typeIcons[notification.type] ?? 'bell';
-  const timeAgo = new Date(notification.created_at).toLocaleDateString('fr-DZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const timeAgo = new Date(notification.created_at).toLocaleString('fr-DZ', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="min-h-[44px]">

@@ -17,7 +17,7 @@ export const AnomalyService = {
     // Backend filters by `resolved` boolean, not `status` string
     const mappedParams = { ...params };
     if ('status' in mappedParams) {
-      mappedParams.resolved = mappedParams.status === 'resolved' ? 'true' : 'false';
+      mappedParams.resolved = mappedParams.status === 'resolved';
       delete mappedParams.status;
     }
     const { data } = await apiClient.get(ENDPOINTS.TRACKING.ANOMALIES, { params: mappedParams });
