@@ -135,5 +135,5 @@ export const ENDPOINTS = {
   },
 } as const;
 
-export const WS_BASE = 'ws://192.168.114.253:8007/ws';
-export const API_BASE_URL = 'http://192.168.114.253:8007';
+export const WS_BASE = 'ws://api.aixofit.com:10000/ws';
+export const API_BASE_URL = 'http://api.aixofit.com:10000';
