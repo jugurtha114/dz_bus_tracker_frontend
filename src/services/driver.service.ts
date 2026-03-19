@@ -32,12 +32,13 @@ export const DriverService = {
   },
 
   async reject(id: string, reason: string): Promise<Driver> {
-    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.REJECT(id), { approve: false, reason });
+    // Backend DriverApprovalSerializer expects 'rejection_reason' field
+    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.REJECT(id), { rejection_reason: reason });
     return data;
   },
 
   async suspend(id: string, reason: string): Promise<Driver> {
-    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.SUSPEND(id), { approve: false, reason });
+    const { data } = await apiClient.post(ENDPOINTS.DRIVERS.SUSPEND(id), { reason });
     return data;
   },
 

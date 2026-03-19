@@ -79,4 +79,9 @@ export const TrackingService = {
     const { data } = await apiClient.post(ENDPOINTS.TRACKING.RESOLVE_ANOMALY(id));
     return data;
   },
+
+  async getWaitingReports(params?: Record<string, unknown>): Promise<PaginatedResponse<WaitingReport>> {
+    const { data } = await apiClient.get(ENDPOINTS.TRACKING.WAITING_REPORTS, { params });
+    return data;
+  },
 };
